@@ -1,0 +1,13 @@
+.tools/
+.superpowers/
+*.log
+Microsoft/
+node_modules/
+
+# never commit Paperclip state, keys or backups
+.paperclip/
+*.key
+*-backup.tar.gz
+
+# built by scripts/build-packages.mjs at release time
+site/downloads/

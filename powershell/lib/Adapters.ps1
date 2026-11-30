@@ -1,0 +1,43 @@
+# The agent types Paperclip can run (see docs/paperclip-api.md) and what each one needs before it is offered.
+function New-Adapter { param([string]$Key, [string]$Label, [string]$Type, [string]$Kind, [string]$Exe = '') return [pscustomobject]@{ Key = $Key; Label = $Label; Type = $Type; Kind = $Kind; Exe = $Exe } }
+$script:Adapters = @(
+  (New-Adapter 'claude' 'Claude Code' 'claude_local' 'local' 'claude'), (New-Adapter 'codex' 'Codex' 'codex_local' 'local' 'codex'),
+  (New-Adapter 'gemini' 'Gemini CLI' 'gemini_local' 'local' 'gemini'), (New-Adapter 'cursor' 'Cursor Agent' 'cursor' 'local' 'cursor-agent'),
+  (New-Adapter 'opencode' 'OpenCode' 'opencode_local' 'local' 'opencode'), (New-Adapter 'pi' 'Pi' 'pi_local' 'local' 'pi'),
+  (New-Adapter 'hermes' 'Hermes Agent' 'hermes_local' 'local' 'hermes'), (New-Adapter 'grok' 'Grok Build' 'grok_local' 'local' 'grok'),
+  (New-Adapter 'kimi' 'Kimi Code' 'kimi_local' 'local' 'kimi'), (New-Adapter 'openclaw' 'OpenClaw (remote gateway)' 'openclaw_gateway' 'ws'),
+  (New-Adapter 'process' 'Custom command' 'process' 'process'), (New-Adapter 'http' 'Webhook (HTTP)' 'http' 'http'))
+function Get-AdapterByKey { param([string]$Key) return ($script:Adapters | Where-Object { $_.Key -eq $Key } | Select-Object -First 1) }
+
+# -> @{ Available; Why }. Local agents need their program installed; the other kinds need nothing on this PC.
+function Test-AdapterAvailable {
+  param($A)
+  if ($A.Kind -ne 'local' -or (Get-Exe $A.Exe)) { return [pscustomobject]@{ Available = $true; Why = '' } }
+  return [pscustomobject]@{ Available = $false; Why = (Get-Text "$($A.Label) is not installed (the command `"$($A.Exe)`" was not found). Install it, then run QuickClip again.") }
+}
+# Turns the answers into Paperclip's adapterConfig. -> @{ Config; Error }
+# assumption: config keys are cwd/model (local), command/args (process) and url (http, gateway); unknown keys would be
+# rejected by Paperclip's own validation, which New-PcAgent reports.
+function New-AdapterConfig {
+  param($A, [hashtable]$Answers = @{})
+  function Fail([string]$m) { return [pscustomobject]@{ Config = $null; Error = (Get-Text $m) } }
+  function Ok($c) { return [pscustomobject]@{ Config = $c; Error = $null } }
+  function Ans([string]$k) { if ($Answers.ContainsKey($k) -and $null -ne $Answers[$k]) { return ([string]$Answers[$k]).Trim() } else { return '' } }
+  if (Get-UnsafeText $Answers) { return (Fail 'That text is not allowed (it contains one of & | % < > ^ or a backtick).') }
+  if ($A.Kind -eq 'local') {
+    $cwd = Ans 'cwd'; $model = Ans 'model'
+    if (-not $cwd) { return (Fail 'Choose a work folder for this agent.') }
+    if (-not [IO.Path]::IsPathRooted($cwd)) { return (Fail 'Give the full path of the folder (for example C:\Users\you\work).') }
+    $c = @{ cwd = $cwd }; if ($model) { $c['model'] = $model }
+    return (Ok $c)
+  }
+  if ($A.Kind -eq 'process') {
+    $t = @((Ans 'command') -split '\s+' | Where-Object { $_ })
+    if ($t.Count -eq 0) { return (Fail 'Type the command to run.') }
+    return (Ok @{ command = $t[0]; args = @($t | Select-Object -Skip 1) })
+  }
+  $url = Ans 'url'
+  if ($A.Kind -eq 'ws') { if ($url -notmatch '^(?i)wss?://\S+$') { return (Fail 'The address must start with ws:// or wss://.') } }
+  elseif ($url -notmatch '^(?i)https?://\S+$') { return (Fail 'The address must start with http:// or https://.') }
+  return (Ok @{ url = $url })
+}

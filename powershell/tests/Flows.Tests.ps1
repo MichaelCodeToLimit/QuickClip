@@ -1,0 +1,221 @@
+BeforeAll {
+  . "$PSScriptRoot\TestHelpers.ps1"
+  foreach ($f in 'Ui', 'Paperclip') { . (Join-Path (Join-Path $script:Root 'lib') "$f.ps1") }
+}
+
+Describe 'PowerShell flows' {
+  BeforeEach {
+    $script:Tmp = Join-Path ([IO.Path]::GetTempPath()) ('clip-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force $script:Tmp | Out-Null
+    $script:H = New-TestEnv -Tmp $script:Tmp
+    # company, agent 1 (Claude Code, name, default role), add another, agent 2 (custom command), no more, confirm
+    $script:Happy = "Acme Corp`n1`nBoss`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
+    # Advanced: reach (this computer), version, background service?, board approval? | company | agent 1 also asks folder and model
+    $script:AdvRest = "Acme Corp`n1`nBoss`n`n`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
+    function script:Setup { param([string]$A, [string]$Mode = 'simple') Invoke-Wizard -ScriptName 'clip-setup.ps1' -Answers $A -ExtraArgs @('-Mode', $Mode) }
+    function script:Cust { param([string]$A) Invoke-Wizard -ScriptName 'clip-customize.ps1' -Answers $A }
+    function script:Uninst { param([string]$A) Invoke-Wizard -ScriptName 'clip-uninstall.ps1' -Answers $A }
+    function script:Inst { Join-Path $script:H '.paperclip\instances\default' }
+  }
+  AfterEach { Stop-FakePaperclip; Restore-TestEnv; Remove-Item -Recurse -Force $script:Tmp -ErrorAction SilentlyContinue }
+
+  Context 'Simple' {
+    It 'installs, creates the company and two agents, and proves each one' {
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $s = Get-FakeState $script:H
+      $s.companies[0].name | Should -Be 'Acme Corp'
+      (($s.agents | ForEach-Object { "$($_.name):$($_.adapterType)" }) -join ',') | Should -Be 'Boss:claude_local,Worker:process'
+      $r.Out | Should -Match 'Boss: woke OK'
+      $r.Out | Should -Match "http://localhost:$($env:CLIP_PORT)"
+      Test-Path "$env:CLIP_HOME\agents\Boss.conf" | Should -BeTrue
+    }
+    It 'a foreign program on the port stops the wizard before anything is installed' {
+      $p = Start-Process node -ArgumentList '-e', "`"require('http').createServer((q,r)=>r.end('hello')).listen($env:CLIP_PORT,'127.0.0.1');setTimeout(()=>process.exit(),60000)`"" -WindowStyle Hidden -PassThru
+      try {
+        for ($i = 0; $i -lt 50 -and -not (Test-ServerUp); $i++) { Start-Sleep -Milliseconds 100 }
+        $r = Setup $script:Happy
+        $r.Code | Should -Be 1
+        $r.Out | Should -Match 'something else'
+        Get-FakeState $script:H | Should -BeNullOrEmpty
+      } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    }
+    It 'existing Paperclip data is backed up first and kept' {
+      New-Item -ItemType Directory -Force (Inst) | Out-Null
+      Set-Content -Path (Join-Path (Inst) 'config.json') -Value '{"keep":true}' -NoNewline
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $b = (Get-ChildItem $env:CLIP_BACKUP_ROOT | Select-Object -First 1).FullName
+      (Get-Content -Raw (Join-Path $b 'instance\config.json')) | Should -Be '{"keep":true}'
+      (Get-Content -Raw (Join-Path (Inst) 'config.json')) | Should -Be '{"keep":true}'
+    }
+    It 'an E404 from a private registry is retried with the public one' {
+      $env:STUB_E404 = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'registry\.npmjs\.org'
+    }
+    It 'an agent waiting for board approval is reported pending, not OK' {
+      $env:STUB_PENDING = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Boss: waiting for approval'
+      $r.Out | Should -Not -Match 'woke OK'
+    }
+    It 'a failed wake is reported with its reason and exits 1' {
+      $env:STUB_WAKE_FAIL = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'not logged in'
+      $r.Out | Should -Match 'need attention'
+    }
+    It 'a local agent whose wake takes Paperclip down is reported as stopped, not OK, and exits 1' {
+      $env:STUB_CRASH_ON_WAKE = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'Boss: Paperclip stopped right after the wake'
+      $r.Out | Should -Not -Match 'Boss: woke OK'
+      $r.Out | Should -Match 'Worker: woke OK'
+      $r.Out | Should -Match 'need attention'
+      $r.Out | Should -Match 'Paperclip is not running now'
+      $r.Out | Should -Not -Match 'Open Paperclip'
+    }
+    It 'when sign-in to Paperclip fails, the fresh install is rolled back' {
+      $env:STUB_AUTH_FAIL = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'previous'
+      Test-Path (Inst) | Should -BeFalse
+    }
+    It 'a Paperclip that is already running is stopped for the backup, then setup carries on' {
+      Invoke-PcOnboard | Out-Null; Start-PcServer -WaitSec 20 | Out-Null
+      $r = Setup ("y`n" + $script:Happy)
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'already running'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+    }
+    It 'declining to stop a running Paperclip changes nothing' {
+      Invoke-PcOnboard | Out-Null; Start-PcServer -WaitSec 20 | Out-Null
+      $r = Setup ("n`n" + $script:Happy)
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'Nothing was changed'
+      Get-FakeState $script:H | Should -BeNullOrEmpty
+    }
+    It 'company text with a shell character is refused and asked again' {
+      $r = Setup ("R&D`nAcme`n" + $script:Happy.Substring($script:Happy.IndexOf("`n") + 1))
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'not allowed'
+      (Get-FakeState $script:H).companies[0].name | Should -Be 'Acme'
+    }
+  }
+
+  Context 'Advanced' {
+    It 'asks the extra questions, installs without a background service and creates agents directly' {
+      $r = Setup ("1`n`nn`n" + $script:AdvRest) 'advanced'
+      $r.Code | Should -Be 0
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+      $log = Get-StubLog -Tmp $script:Tmp
+      $log | Should -Match 'onboard --yes --no-install-service'
+      $log | Should -Match 'agent create'
+    }
+    It 'choosing the network option explains why it is not available and asks again' {
+      $r = Setup ("2`n1`n`nn`n" + $script:AdvRest) 'advanced'
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'needs a browser sign-in'
+    }
+    It 'board approval reaches Paperclip, and the background service is not offered on Windows' {
+      $r = Setup ("1`n`ny`n" + $script:AdvRest) 'advanced'
+      $r.Code | Should -Be 0
+      $log = Get-StubLog -Tmp $script:Tmp
+      $log | Should -Match 'agent hire'
+      $log | Should -Match 'onboard --yes --no-install-service'
+      $r.Out | Should -Match 'cannot run as a background service on Windows'
+    }
+    It 'a version that is not latest/canary/x.y.z is refused and asked again' {
+      $r = Setup ("1`nx; rm -rf`n`nn`n" + $script:AdvRest) 'advanced'
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'latest'
+    }
+  }
+
+  Context 'Customise' {
+    It 'lists, adds and tests agents of the company' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n5`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Boss'
+      $r.Out | Should -Match 'Extra: woke OK'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 3
+      Test-Path "$env:CLIP_HOME\agents\Extra.conf" | Should -BeTrue
+    }
+    It 'removing an agent backs up the database first and needs a yes' {
+      (Setup $script:Happy).Code | Should -Be 0
+      (Cust "3`n1`nn`n5`n").Code | Should -Be 0
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+      $r = Cust "3`n1`ny`n5`n"
+      $r.Code | Should -Be 0
+      @((Get-FakeState $script:H).agents).Count | Should -Be 1
+      Get-StubLog -Tmp $script:Tmp | Should -Match 'db:backup'
+      Test-Path "$env:CLIP_HOME\agents\Boss.conf" | Should -BeFalse
+    }
+    It "when Paperclip's own backup fails, QuickClip offers its own copy and then removes" {
+      (Setup $script:Happy).Code | Should -Be 0
+      $env:STUB_DB_BACKUP_FAIL = '1'
+      $r = Cust "3`n1`ny`ny`n5`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'own backup failed'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 1
+      $b = (Get-ChildItem $env:CLIP_BACKUP_ROOT | Select-Object -Last 1).FullName
+      Test-Path (Join-Path $b 'instance\config.json') | Should -BeTrue
+    }
+    It 'testing again reports a refusal with its reason' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $env:STUB_WAKE_FAIL = '1'
+      (Cust "4`n5`n").Out | Should -Match 'Boss: .*not logged in'
+    }
+    It 'with no company set up it says so and exits 1' {
+      $r = Cust ''
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'run the setup first'
+    }
+  }
+
+  Context 'Uninstall' {
+    It 'stopping Paperclip and its service keeps all the data' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Uninst "1`n"
+      $r.Code | Should -Be 0
+      Get-StubLog -Tmp $script:Tmp | Should -Match 'service uninstall'
+      Test-Path (Join-Path (Inst) 'config.json') | Should -BeTrue
+      $r.Out | Should -Match 'kept'
+    }
+    It 'a reset with the wrong typed name deletes nothing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Uninst "2`nnope`n"
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'did not match'
+      Test-Path (Inst) | Should -BeTrue
+    }
+    It 'a confirmed reset backs up first, deletes the instance and QuickClip files, and says what it removed' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Uninst "2`ndefault`n"
+      $r.Code | Should -Be 0
+      Test-Path (Inst) | Should -BeFalse
+      $b = (Get-ChildItem $env:CLIP_BACKUP_ROOT | Select-Object -Last 1).FullName
+      Test-Path (Join-Path $b 'instance\secrets\master.key') | Should -BeTrue
+      Test-Path "$env:CLIP_HOME\agents\Boss.conf" | Should -BeFalse
+      $r.Out | Should -Match 'Removed'
+      $r.Out | Should -Match 'backup'
+    }
+    It 'cancel changes nothing, and with nothing installed it says so' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Uninst "3`n"
+      $r.Code | Should -Be 0
+      Test-Path (Inst) | Should -BeTrue
+      Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'service uninstall'
+      Stop-PcServer | Out-Null
+      Remove-Item -Recurse -Force (Join-Path $script:H '.paperclip')
+      (Uninst "1`n").Out | Should -Match 'Nothing to remove'
+    }
+  }
+}

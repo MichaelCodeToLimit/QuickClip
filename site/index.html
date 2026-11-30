@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickClip: set up Paperclip and hire your agents from the terminal</title>
+<meta name="description" content="A terminal wizard that installs Paperclip, creates your company and hires agents of any type, then checks that each one answers.">
+<meta name="theme-color" content="#0c100d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main"><div class="container">
+  <a class="mark" href="#top">quickclip</a>
+  <ul class="nav__links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#safe">Safety</a></li>
+    <li><a href="#status">Status</a></li>
+  </ul>
+  <a class="btn" href="#install">Download</a>
+</div></nav>
+
+<main id="main">
+<header class="hero" id="top"><div class="container"><div class="cols">
+  <div class="hero__text">
+    <h1>Set up Paperclip without the browser.</h1>
+    <p class="lead">Answer a few questions in the terminal. QuickClip installs Paperclip, creates your company and hires your agents.</p>
+    <div class="hero__actions">
+      <a class="btn" href="downloads/quickclip-powershell.zip" download>Download for Windows</a>
+      <a class="btn btn--quiet" href="downloads/quickclip-mac.zip" download>Download for Mac</a>
+      <a href="#install">Linux and other options</a>
+    </div>
+    <p class="small">Needs Node.js 24.11 or newer.</p>
+  </div>
+  <figure class="hero__session well session">
+<pre id="demo"><span class="l" style="--t:.2s"><span class="q">&gt;</span> <b>Name your company</b> <span class="dim">[My Company]</span>: Acme</span><span class="l" style="--t:.8s"><span class="q">&gt;</span> <b>What kind of agent?</b> <span class="dim">Claude Code</span></span><span class="l" style="--t:1.3s"><span class="q">&gt;</span> <b>Name this agent</b> <span class="dim">[CEO]</span>: Boss</span><span class="l" style="--t:1.9s">Installing Paperclip…</span><span class="l" style="--t:2.6s">Checking each agent…</span><span class="l add" style="--t:3.2s">  + Boss: woke OK</span><span class="l del" style="--t:3.8s">  x Worker: Claude Code is not logged in</span><span class="l" style="--t:4.4s">Open Paperclip: http://localhost:3100 <span class="caret"></span></span></pre>
+    <figcaption>Illustration of a run. Not a recording of a real Paperclip.</figcaption>
+  </figure>
+</div></div></header>
+
+<div class="note"><div class="container"><p><b>AI disclaimer.</b> QuickClip was made with AI (Claude). It may contain mistakes and comes with no warranty. It was run once against a real Paperclip (2026.1117.0, Windows 11); most of it is tested only against fake programs: see <a href="https://github.com/MichaelCodeToLimit/QuickClip/blob/main/wiki/What-Is-Verified.md">What Is Verified</a>.</p></div></div>
+
+<section class="sec sec--m" id="how"><div class="container"><div class="cols">
+  <div class="head">
+    <h2>Everything is asked in the terminal.</h2>
+    <p class="lead">No account, no web form. QuickClip then proves each agent answers.</p>
+  </div>
+  <ol class="body rows">
+    <li><div><h3>It checks your computer</h3><p>Node.js 24.11 or newer, and whether your npm can reach the public registry.</p></div></li>
+    <li><div><h3>You answer a few questions</h3><p>A company name, then the agents you want: their kind, name and role.</p></div></li>
+    <li><div><h3>It installs and creates</h3><p>Your Paperclip data is backed up first. Paperclip is installed and started, then the company and agents are created through Paperclip's own commands.</p></div></li>
+    <li><div><h3>It wakes each agent</h3><p>You see <code>woke OK</code> or the reason it failed. Nothing is called ready unless it passed.</p></div></li>
+  </ol>
+</div></div></section>
+
+<section class="sec sec--l band" id="agents"><div class="container"><div class="cols">
+  <div class="head head--wide">
+    <h2>Not just Claude and OpenAI.</h2>
+    <p class="lead">Every agent type Paperclip documents, including three its web form cannot add.</p>
+  </div>
+  <div class="full body"><p>Claude Code, Codex, Gemini CLI, Cursor Agent, OpenCode, Pi, Hermes Agent, Grok Build and Kimi Code run on your computer. Add an OpenClaw gateway, any command you can run, or a webhook too. Agents that need a program you do not have are shown as not installed.</p></div>
+</div></div></section>
+
+<section class="sec sec--m" id="safe"><div class="container"><div class="cols">
+  <div class="head head--wide">
+    <h2>It can’t leave your setup half-broken.</h2>
+  </div>
+  <div class="full bento" style="padding:0">
+    <article class="tile tile--a"><h3>Backed up first</h3><p>Your Paperclip data is copied before changes and restored if a step fails.</p></article>
+    <article class="tile tile--b"><h3>Careful with a running Paperclip</h3><p>It is stopped before its database is copied, because a live database can not be copied safely.</p></article>
+    <article class="tile tile--c"><h3>Reset needs two keys</h3><p>A backup, and typing the instance name. It tells you exactly what it removed.</p></article>
+    <article class="tile tile--d"><h3>Your keys stay yours</h3><p>QuickClip never reads, stores or forwards API keys.</p></article>
+  </div>
+</div></div></section>
+
+<section class="sec sec--s band" id="status"><div class="container"><div class="cols">
+  <div class="head head--wide">
+    <h2>What’s verified, and what isn’t.</h2>
+  </div>
+  <div class="full tablewrap"><table>
+    <thead><tr><th scope="col">Part</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    <tr><td>Setup, customise and uninstall flows</td><td><span class="badge ok">Tested against fake programs</span></td></tr>
+    <tr><td>Setup, customise and reset on a real Paperclip (one run, Windows 11)</td><td><span class="badge ok">Verified once</span></td></tr><tr><td>Claude, Codex and other agents doing work</td><td><span class="badge no">Not verified</span></td></tr>
+    <tr><td>macOS and Linux</td><td><span class="badge no">Not verified</span></td></tr>
+    </tbody>
+  </table></div>
+</div></div></section>
+
+<section class="sec sec--l band" id="install"><div class="container">
+  <h2>Download, unzip, double-click.</h2>
+  <div class="dl">
+    <div class="well well--pad">
+      <h3>1. Download</h3>
+      <p class="small first-p">Separate packages. You only need one.</p>
+      <div class="dls">
+        <a class="first" href="downloads/quickclip-powershell.zip" download>Windows <span>PowerShell edition</span></a>
+        <a href="downloads/quickclip-mac.zip" download>Mac <span>Node.js edition</span></a>
+        <a href="downloads/quickclip-node.zip" download>Node.js <span>Windows, Mac, Linux</span></a>
+      </div>
+      <p class="small">Want the source, wiki and tests too? <a href="downloads/quickclip.zip" download>Download everything</a>.</p>
+    </div>
+    <div class="well well--pad">
+      <h3>2. Run it</h3>
+      <p class="small first-p">Unzip, then double-click <code>clip-setup.bat</code> (Windows) or <code>clip-setup.command</code> (Mac), or from the folder:</p>
+      <div class="cmd"><code>node bin/quickclip.mjs setup</code><button type="button" data-copy="node bin/quickclip.mjs setup">Copy</button></div>
+      <p class="small">Change agents later with <code>clip-customize</code>.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="container">
+  <div class="foot__lines">
+    <p>MIT licence</p>
+    <p>Made with AI (Claude), no warranty.</p>
+    <p>Not affiliated with Paperclip.</p>
+  </div>
+</div></footer>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+    var t=b.getAttribute('data-copy');
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';b.classList.add('done')},function(){b.textContent='Select and copy'});
+    setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1400)})});
+})();
+</script>
+</body>
+</html>

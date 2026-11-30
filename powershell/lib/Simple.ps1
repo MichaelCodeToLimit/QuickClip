@@ -1,0 +1,220 @@
+# Simple mode: about 6 screens. The helpers here are shared with advanced, customise and uninstall.
+$script:NotAllowed = 'That text is not allowed (it contains one of & | % < > ^ or a backtick).'
+function Get-AgentsDir { $r = $env:CLIP_HOME; if (-not $r) { $r = Join-Path (Get-UserHome) '.quickclip' }; return (Join-Path $r 'agents') }
+function Get-AgentConfPath { param([string]$Name) return (Join-Path (Get-AgentsDir) "$Name.conf") }
+function Get-MainConfPath { return (Join-Path (Split-Path -Parent (Get-AgentsDir)) 'quickclip.conf') }
+# Set-Conf/Get-Conf work on $env:CLIP_CONF, so point it at the file for the call.
+function Set-ConfIn { param([string]$File, [string]$Key, [string]$Value) $old = $env:CLIP_CONF; $env:CLIP_CONF = $File; try { Set-Conf $Key $Value } finally { $env:CLIP_CONF = $old } }
+function Get-ConfFrom { param([string]$File, [string]$Key) $old = $env:CLIP_CONF; $env:CLIP_CONF = $File; try { return (Get-Conf $Key) } finally { $env:CLIP_CONF = $old } }
+function Get-Slug { param([string]$S) $x = ($S.ToLower() -replace '[^a-z0-9]+', '-').Trim('-'); if ($x) { return $x } else { return 'agent' } }
+
+function Read-CompanyName {
+  for ($t = 0; $t -lt 3; $t++) {
+    $n = (Read-Text (Get-Text 'Name your company') 'My Company').Trim()
+    if (-not $n -or $n.Length -gt 60) { Write-Say 'Use 1 to 60 characters.' }
+    elseif (-not (Test-SafeArg $n)) { Write-Say $script:NotAllowed }
+    else { return $n }
+  }
+  return $null
+}
+
+# Asks about one agent. -> @{ Adapter; Name; Role; Config } or $null. $Taken holds lower-case names already used.
+function Read-Agent {
+  param([string[]]$Taken = @(), [switch]$Advanced)
+  $a = $null
+  for ($t = 0; $t -lt 3 -and -not $a; $t++) {
+    $labels = @($script:Adapters | ForEach-Object { if ((Test-AdapterAvailable $_).Available) { $_.Label } else { "$($_.Label) ($(Get-Text 'not installed'))" } })
+    $c = $script:Adapters[(Read-Menu (Get-Text 'What kind of agent?') $labels) - 1]
+    $d = Test-AdapterAvailable $c
+    if ($d.Available) { $a = $c } else { Write-Host $d.Why }
+  }
+  if (-not $a) { return $null }
+  $name = ''
+  for ($t = 0; $t -lt 3 -and -not $name; $t++) {
+    $def = 'CEO'; if ($Taken.Count -gt 0) { $def = "$($a.Key)-agent" }
+    $n = (Read-Text (Get-Text 'Name this agent') $def).Trim()
+    if ($n -notmatch '^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$') { Write-Say 'Use letters, numbers, spaces, - and _ (up to 40 characters).' }
+    elseif ($Taken -contains $n.ToLower()) { Write-Say 'You already have an agent with that name.' }
+    else { $name = $n }
+  }
+  if (-not $name) { return $null }
+  $defRole = 'ceo'; if ($Taken.Count -gt 0) { $defRole = 'engineer' }
+  $role = (Read-Text (Get-Text 'Role') $defRole).Trim()
+  if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; $role = $defRole }
+  for ($t = 0; $t -lt 3; $t++) {
+    $ans = @{}
+    if ($a.Kind -eq 'local') {
+      $def = Join-Path (Join-Path (Get-UserHome) 'paperclip-agents') (Get-Slug $name)
+      if ($Advanced) { $ans['cwd'] = (Read-Text (Get-Text 'Work folder (full path)') $def).Trim(); $ans['model'] = (Read-Text (Get-Text 'Model (leave empty for the default)') '').Trim() }
+      else { $ans['cwd'] = $def }
+    } elseif ($a.Kind -eq 'process') { $ans['command'] = Read-Text (Get-Text 'Command to run (for example: node worker.js)') '' }
+    else {
+      $q = 'Webhook address (http:// or https://)'; if ($a.Kind -eq 'ws') { $q = 'Gateway address (ws:// or wss://)' }
+      $ans['url'] = Read-Text (Get-Text $q) ''
+    }
+    $r = New-AdapterConfig $a $ans
+    if ($r.Error) { Write-Host $r.Error; continue }
+    return [pscustomobject]@{ Adapter = $a; Name = $name; Role = $role; Config = $r.Config }
+  }
+  return $null
+}
+function Read-Agents {
+  param([switch]$Advanced)
+  $agents = @()
+  for ($i = 0; $i -lt 10; $i++) {
+    $ag = Read-Agent -Taken @($agents | ForEach-Object { $_.Name.ToLower() }) -Advanced:$Advanced
+    if (-not $ag) { Write-Say 'Could not read usable answers for that agent, so it was skipped.'; break }
+    $agents += $ag
+    if (-not (Read-YesNo (Get-Text 'Add another agent?') 'n')) { break }
+  }
+  return $agents
+}
+
+# Backs up the Paperclip instance, runs the work; restores it on failure, exception or Ctrl+C. -> @{ Ok; Backup }
+function Invoke-WithRollback {
+  param([scriptblock]$Work)
+  $backup = Backup-Instance; $done = $false
+  try { $done = [bool](& $Work); return [pscustomobject]@{ Ok = $done; Backup = $backup } }
+  finally { if (-not $done) { Stop-PcServer | Out-Null; Restore-Instance $backup } }
+}
+
+# Is it safe to go on? Stops a Paperclip that is already running (a live database cannot be backed up safely).
+# -> @{ Ok; Stopped }
+function Initialize-Server {
+  if (-not (Test-ServerUp)) { return [pscustomobject]@{ Ok = $true; Stopped = $false } }
+  if (-not (Test-IsPaperclip)) {
+    Write-Host ((Get-Text 'Something else is already using port') + " $(Get-ClipPort), " + (Get-Text 'so Paperclip cannot start there. Close that program, then run QuickClip again.'))
+    return [pscustomobject]@{ Ok = $false; Stopped = $false }
+  }
+  Write-Say 'Paperclip is already running. QuickClip stops it for a moment to back up its data safely, then starts it again.'
+  if (-not (Read-YesNo (Get-Text 'Stop Paperclip now?') 'y')) { Write-Say 'Nothing was changed.'; return [pscustomobject]@{ Ok = $false; Stopped = $false } }
+  if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop, so nothing was changed. Stop it yourself, then run QuickClip again.'; return [pscustomobject]@{ Ok = $false; Stopped = $false } }
+  return [pscustomobject]@{ Ok = $true; Stopped = $true }
+}
+
+# Installs (onboard), starts and signs in. -> boolean
+function Install-Paperclip {
+  param([bool]$Service = $false)
+  Write-Say 'Installing Paperclip. The first time this downloads it and can take a few minutes...'
+  $r = Invoke-PcOnboard -Service:$Service
+  if (-not $r.Ok -and $r.E404) {
+    Write-Say 'npm could not find Paperclip on your registry. Trying again with the public registry (https://registry.npmjs.org)...'
+    $r = Invoke-PcOnboard -Registry 'https://registry.npmjs.org' -Service:$Service
+  }
+  if (-not $r.Ok) { Write-Say 'Installing Paperclip failed:'; Write-Host (Get-Last $r.Out); return $false }
+  Write-Say 'Starting Paperclip...'
+  if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Try again, or start it yourself with: npx paperclipai run'; return $false }
+  if (-not (Test-IsPaperclip)) { Write-Say 'Something answered, but it does not look like Paperclip. Nothing more was done.'; return $false }
+  if (-not (Test-PcSignedIn)) { Write-Say 'QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.'; return $false }
+  return $true
+}
+
+# Creates the company and every agent. -> @{ Ok; CompanyId; Created = @(@{ Ag; Id; Pending }) }
+function New-All {
+  param([string]$Company, $Agents, [bool]$Governed = $false)
+  $c = New-PcCompany -Name $Company
+  if (-not $c.Ok) { Write-Say 'Could not create the company:'; Write-Host (Get-Last $c.Out); return [pscustomobject]@{ Ok = $false; CompanyId = ''; Created = @() } }
+  $created = @()
+  foreach ($ag in $Agents) {
+    if ($ag.Adapter.Kind -eq 'local') { New-Item -ItemType Directory -Force $ag.Config.cwd | Out-Null }
+    $r = New-PcAgent -CompanyId $c.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (set up by QuickClip)" -Governed:$Governed
+    if (-not $r.Ok) { Write-Host ((Get-Text 'Could not create the agent') + " $($ag.Name):`n$(Get-Last $r.Out)"); return [pscustomobject]@{ Ok = $false; CompanyId = $c.Id; Created = $created } }
+    $created += [pscustomobject]@{ Ag = $ag; Id = $r.Id; Pending = $r.Pending }
+  }
+  return [pscustomobject]@{ Ok = $true; CompanyId = $c.Id; Created = $created }
+}
+
+# Prints one line per agent. A pending agent is not tested. -> number of agents that failed
+function Test-LocalAgent {
+  param($Ag)
+  $kind = ''
+  if ($Ag.Adapter) { $kind = $Ag.Adapter.Kind }
+  elseif ($Ag.Type) { $a = $script:Adapters | Where-Object { $_.Type -eq $Ag.Type } | Select-Object -First 1; if ($a) { $kind = $a.Kind } }
+  return ($kind -eq 'local')
+}
+# After waking a local agent Paperclip is watched for a while: on a real Windows run its server crashed seconds after
+# such a wake, and "woke OK" alone hid that. -> number of agents that failed
+function Show-Proof {
+  param([string]$CompanyId, $Created)
+  $failed = 0; $watched = @()
+  foreach ($x in @($Created)) {
+    if ($x.Pending) { Write-Host "  - $($x.Ag.Name): $(Get-Text 'waiting for approval in Paperclip (the agent was created, but has not been tested)')"; continue }
+    $t = Test-PcAgent -CompanyId $CompanyId -AgentId $x.Id
+    if (-not $t.Ok) { $failed++; Write-Host "  x $($x.Ag.Name): $($t.Reason)" }
+    elseif (Test-LocalAgent $x.Ag) { $watched += $x.Ag.Name }
+    else { Write-Host "  + $($x.Ag.Name): $(Get-Text 'woke OK')" }
+  }
+  if ($watched.Count -gt 0) {
+    # Real runs: the server died 20 to 24 seconds after the wake, so 40 gives a safe margin.
+    $sec = 40; if ($env:CLIP_WAKE_WATCH) { $sec = [int]$env:CLIP_WAKE_WATCH }
+    if ($sec -gt 0) { Write-Host "  $(Get-Text 'Watching Paperclip for') $sec $(Get-Text 'seconds to be sure it stays up after waking') $($watched -join ', ')..." }
+    $alive = Watch-PcServer -Sec $sec
+    foreach ($n in $watched) {
+      if ($alive) { Write-Host "  + ${n}: $(Get-Text 'woke OK')" }
+      else { $failed++; Write-Host "  x ${n}: $(Get-Text 'Paperclip stopped right after the wake, so the agent did not run. Start it again with: npx paperclipai run')" }
+    }
+  }
+  return $failed
+}
+
+function Save-AgentConf {
+  param($Ag, [string]$Id, [string]$CompanyId, [string]$Mode)
+  $f = Get-AgentConfPath $Ag.Name
+  Set-ConfIn $f 'NAME' $Ag.Name; Set-ConfIn $f 'ID' $Id; Set-ConfIn $f 'COMPANY_ID' $CompanyId; Set-ConfIn $f 'TYPE' $Ag.Adapter.Type; Set-ConfIn $f 'MODE' $Mode
+}
+function Save-Confs {
+  param([string]$Company, [string]$CompanyId, $Created, [string]$Mode, [string]$Backup)
+  $f = Get-MainConfPath
+  Set-ConfIn $f 'COMPANY' $Company; Set-ConfIn $f 'COMPANY_ID' $CompanyId; Set-ConfIn $f 'PORT' ([string](Get-ClipPort)); Set-ConfIn $f 'MODE' $Mode; Set-ConfIn $f 'BACKUP' $Backup
+  foreach ($x in @($Created)) { Save-AgentConf $x.Ag $x.Id $CompanyId $Mode }
+}
+function Show-Summary {
+  param([string]$Company, $Agents)
+  Write-Host ''; Write-Say 'Ready to set up:'
+  Write-Host "  $(Get-Text 'Company'): $Company"
+  foreach ($ag in @($Agents)) { Write-Host "  $(Get-Text 'Agent'): $($ag.Name) ($($ag.Adapter.Label), $($ag.Role))" }
+}
+
+# AskOptions (advanced only) -> @{ Governed; Service; Version } or $null to stop.
+function Invoke-SetupFlow {
+  param([switch]$Advanced, [scriptblock]$AskOptions)
+  if (-not (Invoke-Preflight)) { return 1 }
+  $srv = Initialize-Server
+  if (-not $srv.Ok) { return 1 }
+  $o = [pscustomobject]@{ Governed = $false; Service = $false; Version = '' }
+  if ($AskOptions) {
+    $o = & $AskOptions
+    if (-not $o) { Write-Say 'Nothing was changed.'; if ($srv.Stopped) { Start-PcServer | Out-Null }; return 1 }
+    if ($o.Version) { $env:CLIP_PC_VERSION = $o.Version }
+  }
+  $company = Read-CompanyName
+  if (-not $company) { Write-Say 'No usable company name. Nothing was changed.'; return 1 }
+  $agents = @(Read-Agents -Advanced:$Advanced)
+  if ($agents.Count -eq 0) { Write-Say 'No agents chosen. Nothing was changed.'; return 1 }
+  Show-Summary $company $agents
+  if (-not (Read-YesNo (Get-Text 'Set everything up now?') 'y')) { Write-Say 'Cancelled. Nothing was changed.'; if ($srv.Stopped) { Start-PcServer | Out-Null }; return 1 }
+
+  $script:SetupResult = $null
+  $rb = Invoke-WithRollback {
+    if (-not (Install-Paperclip -Service ([bool]$o.Service))) { return $false }
+    $script:SetupResult = New-All -Company $company -Agents $agents -Governed ([bool]$o.Governed)
+    return $script:SetupResult.Ok
+  }
+  if (-not $rb.Ok) {
+    Write-Say 'Setup failed. Your previous Paperclip data was restored.'
+    if ($srv.Stopped) { Start-PcServer | Out-Null }
+    return 1
+  }
+  $res = $script:SetupResult
+  $mode = 'simple'; if ($Advanced) { $mode = 'advanced' }
+  Save-Confs -Company $company -CompanyId $res.CompanyId -Created $res.Created -Mode $mode -Backup $rb.Backup
+  Write-Host ''; Write-Say 'Checking each agent...'
+  $failed = [int](Show-Proof -CompanyId $res.CompanyId -Created $res.Created)
+  Write-Host ''
+  if ($failed -gt 0) { Write-Host "$failed $(Get-Text 'agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.')" }
+  else { Write-Say 'Done! Your company is ready.' }
+  if (Test-ServerUp) { Write-Host "$(Get-Text 'Open Paperclip'): $(Get-ClipBaseUrl)" }
+  else { Write-Say 'Paperclip is not running now. Start it with: npx paperclipai run' }
+  if ($failed -gt 0) { return 1 } else { return 0 }
+}
+function Invoke-SimpleFlow { return (Invoke-SetupFlow) }

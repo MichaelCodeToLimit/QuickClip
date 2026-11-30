@@ -1,0 +1,261 @@
+# Everything that touches `paperclipai` lives here (see docs/paperclip-api.md). We drive Paperclip's own CLI with --json.
+function Get-Exe {
+  param([string]$Name)
+  $c = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($c) { return $c.Source } else { return $null }
+}
+
+function ConvertTo-ArgString {
+  param([string[]]$Arguments)
+  return (($Arguments | ForEach-Object {
+    if ($_ -eq '' -or $_ -match '[\s"]') {
+      $s = $_ -replace '(\\*)"', '$1$1\"'
+      $s = $s -replace '(\\+)$', '$1$1'
+      '"' + $s + '"'
+    } else { $_ }
+  }) -join ' ')
+}
+function Stop-ProcessTree {
+  param($Proc)
+  try { & taskkill /T /F /PID $Proc.Id 2>&1 | Out-Null } catch { }
+  try { if (-not $Proc.HasExited) { $Proc.Kill() } } catch { }
+}
+
+# Runs a program with captured output and a timeout. ExitCode 124 on timeout.
+function Start-Capture {
+  param([string]$Exe, [string[]]$Arguments, [int]$TimeoutSec = 60)
+  $o = [IO.Path]::GetTempFileName(); $e = [IO.Path]::GetTempFileName()
+  $p = Start-Process -FilePath $Exe -ArgumentList (ConvertTo-ArgString $Arguments) `
+    -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -PassThru
+  $null = $p.Handle
+  return [pscustomobject]@{ Proc = $p; Out = $o; Err = $e; Deadline = (Get-Date).AddSeconds($TimeoutSec) }
+}
+function Wait-Capture {
+  param($H)
+  try {
+    $p = $H.Proc; $timedOut = $false
+    $ms = [int][Math]::Max(0, ($H.Deadline - (Get-Date)).TotalMilliseconds)
+    if (-not $p.WaitForExit($ms)) { $timedOut = $true; Stop-ProcessTree $p } else { $p.WaitForExit() }
+    $out = ''; $err = ''
+    try { $out = [IO.File]::ReadAllText($H.Out) } catch { }
+    try { $err = [IO.File]::ReadAllText($H.Err) } catch { }
+    $code = 124; if (-not $timedOut) { $code = $p.ExitCode }
+    return [pscustomobject]@{ ExitCode = $code; Output = ($out + $err); TimedOut = $timedOut }
+  } finally { Remove-Item -LiteralPath $H.Out, $H.Err -ErrorAction SilentlyContinue }
+}
+function Invoke-Capture {
+  param([string]$Exe, [string[]]$Arguments, [int]$TimeoutSec = 60)
+  return (Wait-Capture (Start-Capture -Exe $Exe -Arguments $Arguments -TimeoutSec $TimeoutSec))
+}
+
+# On Windows the CLI is a .cmd shim, so refuse characters cmd.exe treats specially.
+# shortcut: text with & | % < > ^ ` is refused rather than escaped, upgrade if users need those characters in names.
+function Test-SafeArg { param([string]$A) return ($A -notmatch '[%&|<>^`\r\n]') }
+
+# ---- the server
+function Get-ClipPort { if ($env:CLIP_PORT) { return [int]$env:CLIP_PORT } else { return 3100 } }
+function Get-ClipBaseUrl { return "http://localhost:$(Get-ClipPort)" }
+# -> @{ Status; Body } or $null when nothing answers
+function Get-Http {
+  param([string]$Path)
+  try {
+    $r = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:$(Get-ClipPort)$Path"); $r.Timeout = 1500; $r.ReadWriteTimeout = 1500
+    try { $resp = $r.GetResponse() } catch [System.Net.WebException] { if ($_.Exception.Response) { $resp = $_.Exception.Response } else { return $null } }
+    $sr = New-Object IO.StreamReader($resp.GetResponseStream()); $body = $sr.ReadToEnd(); $sr.Close(); $code = [int]$resp.StatusCode; $resp.Close()
+    return [pscustomobject]@{ Status = $code; Body = $body }
+  } catch { return $null }
+}
+function Test-ServerUp { return [bool](Get-Http '/api/health') }
+# assumption: /api/health answers 200 with a JSON object (docs name the endpoint, not its body).
+function Test-IsPaperclip {
+  $r = Get-Http '/api/health'
+  if (-not $r -or $r.Status -ne 200) { return $false }
+  try { $j = $r.Body | ConvertFrom-Json; return ($j -is [pscustomobject]) } catch { return $false }
+}
+
+# ---- running paperclipai: an installed `paperclipai` if there is one, else npx.
+function Get-PcCli {
+  $exe = Get-Exe 'paperclipai'
+  if ($exe) { return [pscustomobject]@{ Exe = $exe; Pre = @() } }
+  $v = 'latest'; if ($env:CLIP_PC_VERSION) { $v = $env:CLIP_PC_VERSION }
+  return [pscustomobject]@{ Exe = (Get-Exe 'npx'); Pre = @('--yes', "paperclipai@$v") }
+}
+function Invoke-Pc {
+  param([string[]]$Arguments, [int]$TimeoutSec = 120, [hashtable]$Env = @{})
+  $cli = Get-PcCli
+  if (-not $cli.Exe) { return [pscustomobject]@{ ExitCode = 127; Output = 'npx was not found'; TimedOut = $false } }
+  foreach ($a in $Arguments) { if (-not (Test-SafeArg $a)) { return [pscustomobject]@{ ExitCode = 127; Output = "Unsafe argument: $a"; TimedOut = $false } } }
+  $saved = @{}
+  foreach ($k in $Env.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $Env[$k]) }
+  try { return (Invoke-Capture -Exe $cli.Exe -Arguments (@($cli.Pre) + $Arguments) -TimeoutSec $TimeoutSec) }
+  finally { foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } }
+}
+# -> @{ Ok; Data; Out }; parses the JSON the command printed (anything before/after it is ignored)
+function Invoke-PcJson {
+  param([string[]]$Arguments, [int]$TimeoutSec = 120)
+  $r = Invoke-Pc -Arguments $Arguments -TimeoutSec $TimeoutSec
+  $o = [string]$r.Output; $open = $o.IndexOfAny([char[]]'[{'); $close = [Math]::Max($o.LastIndexOf('}'), $o.LastIndexOf(']'))
+  $data = $null; $parsed = $false
+  if ($open -ge 0 -and $close -gt $open) { try { $data = ($o.Substring($open, $close - $open + 1) | ConvertFrom-Json); $parsed = $true } catch { } }
+  return [pscustomobject]@{ Ok = ($r.ExitCode -eq 0 -and $parsed); Data = $data; Out = $o }
+}
+function Read-SharedText {
+  param([string]$Path)
+  try { $fs = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite'); try { return (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Close() } } catch { return '' }
+}
+# Installs/configures Paperclip and starts it. Real `onboard --yes` keeps running as the server and never exits (seen on
+# paperclipai 2026.1117.0), so it is started hidden with its output in files. We return as soon as the server answers,
+# or when onboard exits (ok only on exit code 0). -> @{ Ok; E404; Out }
+function Invoke-PcOnboard {
+  param([string]$Registry = '', [switch]$Service)
+  $svc = '--no-install-service'; if ($Service) { $svc = '--install-service' }
+  $cli = Get-PcCli
+  if (-not $cli.Exe) { return [pscustomobject]@{ Ok = $false; E404 = $false; Out = 'npx was not found' } }
+  $o = [IO.Path]::GetTempFileName(); $e = [IO.Path]::GetTempFileName()
+  $old = $env:npm_config_registry
+  if ($Registry) { $env:npm_config_registry = $Registry }
+  try { $p = Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('onboard', '--yes', $svc))) -RedirectStandardOutput $o -RedirectStandardError $e -WindowStyle Hidden -PassThru }
+  finally { if ($Registry) { if ($null -eq $old) { Remove-Item Env:npm_config_registry -ErrorAction SilentlyContinue } else { $env:npm_config_registry = $old } } }
+  $null = $p.Handle
+  $wait = 600; if ($env:CLIP_ONBOARD_WAIT) { $wait = [int]$env:CLIP_ONBOARD_WAIT }
+  $deadline = (Get-Date).AddSeconds($wait); $ok = $false
+  while ((Get-Date) -lt $deadline) {
+    if ($p.HasExited) { $ok = ($p.ExitCode -eq 0); break }
+    if (Test-IsPaperclip) { $ok = $true; break }
+    Start-Sleep -Milliseconds 700
+  }
+  if (-not $p.HasExited -and -not $ok) { Stop-ProcessTree $p }
+  $out = (Read-SharedText $o) + (Read-SharedText $e)
+  if ($p.HasExited) { Remove-Item -LiteralPath $o, $e -ErrorAction SilentlyContinue }
+  return [pscustomobject]@{ Ok = $ok; E404 = ($out -match 'E404'); Out = $out }
+}
+function Start-PcServer {
+  param([int]$WaitSec = 60)
+  if (Test-ServerUp) { return $true }
+  $cli = Get-PcCli
+  if (-not $cli.Exe) { return $false }
+  try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden | Out-Null } catch { return $false }
+  for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
+  return (Test-ServerUp)
+}
+# Watches the server for -Sec seconds. -> $false as soon as it stops answering (two misses in a row), $true if it kept answering.
+function Watch-PcServer {
+  param([int]$Sec)
+  $end = (Get-Date).AddSeconds($Sec); $misses = 0
+  while ((Get-Date) -lt $end) {
+    if (Test-ServerUp) { $misses = 0 } else { $misses++; if ($misses -ge 2) { return $false } }
+    Start-Sleep -Milliseconds 800
+  }
+  # On Windows a refused connection can take about a second, so a short watch may fit only one miss: check once more.
+  return (Test-ServerUp)
+}
+function Get-ListenerPid {
+  param([int]$Port)
+  $r = Invoke-Capture -Exe 'netstat' -Arguments @('-ano', '-p', 'tcp') -TimeoutSec 20
+  foreach ($l in ([string]$r.Output -split "`r?`n")) {
+    $m = [regex]::Match($l, '^\s*TCP\s+\S+:(\d+)\s+\S+\s+LISTENING\s+(\d+)')
+    if ($m.Success -and [int]$m.Groups[1].Value -eq $Port) { return [int]$m.Groups[2].Value }
+  }
+  return 0
+}
+function Get-CommandLineOf {
+  param([int]$ProcId)
+  $p = Get-CimInstance Win32_Process -Filter "ProcessId=$ProcId" -ErrorAction SilentlyContinue
+  if ($p) { return [string]$p.CommandLine } else { return '' }
+}
+# Stops the server. Only a process whose command line mentions paperclip is ever stopped (CLIP_PROC_MATCH for tests).
+function Stop-PcServer {
+  if (-not (Test-ServerUp)) { return $true }
+  Invoke-Pc -Arguments @('service', 'stop') -TimeoutSec 60 | Out-Null # best effort; assumption: `service stop|status|install|uninstall` exist
+  if (-not (Test-ServerUp)) { return $true }
+  $procId = Get-ListenerPid (Get-ClipPort)
+  if ($procId -gt 0 -and $procId -ne $PID) {
+    $m = 'paperclip'; if ($env:CLIP_PROC_MATCH) { $m = $env:CLIP_PROC_MATCH }
+    if ((Get-CommandLineOf $procId) -match $m) { try { & taskkill /T /F /PID $procId 2>&1 | Out-Null } catch { } }
+  }
+  for ($i = 0; $i -lt 10; $i++) { if (-not (Test-ServerUp)) { return $true }; Start-Sleep -Seconds 1 }
+  return (-not (Test-ServerUp))
+}
+
+# ---- company and agents (control plane). Needs the local_trusted mode that `onboard --yes` sets up.
+function Test-PcSignedIn { return (Invoke-PcJson -Arguments @('auth', 'whoami', '--json') -TimeoutSec 60).Ok }
+function Get-UnsafeText {
+  param($V)
+  if ($null -eq $V) { return $null }
+  if ($V -is [string]) { if (Test-SafeArg $V) { return $null } else { return $V } }
+  if ($V -is [System.Collections.IDictionary]) { foreach ($x in $V.Values) { $b = Get-UnsafeText $x; if ($b) { return $b } }; return $null }
+  if ($V -is [System.Collections.IEnumerable]) { foreach ($x in $V) { $b = Get-UnsafeText $x; if ($b) { return $b } } }
+  return $null
+}
+function New-Refusal {
+  param([string]$Bad)
+  $t = $Bad; if ($t.Length -gt 40) { $t = $t.Substring(0, 40) }
+  return [pscustomobject]@{ Ok = $false; Id = ''; Pending = $false; Out = ((Get-Text 'This text is not allowed (it contains one of & | % < > ^ or a backtick)') + ": $t") }
+}
+function Get-Last {
+  param([string]$Text, [int]$N = 6)
+  return ((([string]$Text).Trim() -split "`r?`n") | Select-Object -Last $N) -join "`n"
+}
+# assumptions: payload {name, issuePrefix} is accepted and the reply has a top-level "id" (docs example shows both).
+function New-PcCompany {
+  param([string]$Name)
+  $bad = Get-UnsafeText $Name; if ($bad) { return (New-Refusal $bad) }
+  $prefix = $Name -replace '[^A-Za-z]', ''; if ($prefix.Length -gt 4) { $prefix = $prefix.Substring(0, 4) }; $prefix = $prefix.ToUpper(); if (-not $prefix) { $prefix = 'CO' }
+  $r = Invoke-PcJson -Arguments @('company', 'create', '--payload-json', (@{ name = $Name; issuePrefix = $prefix } | ConvertTo-Json -Compress), '--json')
+  $id = ''; if ($r.Ok -and $r.Data.id) { $id = [string]$r.Data.id }
+  return [pscustomobject]@{ Ok = ($id -ne ''); Id = $id; Pending = $false; Out = $r.Out }
+}
+# -Governed sends a hire request that waits for board approval; otherwise the agent is created right away.
+function New-PcAgent {
+  param([string]$CompanyId, [string]$Name, [string]$Role, [string]$AdapterType, [hashtable]$AdapterConfig = @{}, [string]$Reason = '', [string]$Instructions = '', [switch]$Governed)
+  $bad = Get-UnsafeText @($CompanyId, $Name, $Role, $AdapterType, $AdapterConfig, $Reason, $Instructions); if ($bad) { return (New-Refusal $bad) }
+  $p = [ordered]@{ name = $Name; role = $Role; adapterType = $AdapterType; adapterConfig = $AdapterConfig }
+  if ($Reason) { $p['reason'] = $Reason }
+  if ($Instructions) { $p['instructionsBundle'] = @{ files = @{ 'AGENTS.md' = $Instructions } } }
+  $verb = 'create'; if ($Governed) { $verb = 'hire' }
+  $r = Invoke-PcJson -Arguments @('agent', $verb, '-C', $CompanyId, '--payload-json', ($p | ConvertTo-Json -Compress -Depth 6), '--json')
+  $id = ''; $pending = $false
+  if ($r.Ok -and $r.Data.id) { $id = [string]$r.Data.id; $pending = (([string]$r.Data.status -match 'pending') -or [bool]$r.Data.approval -or [bool]$r.Data.approvalId) }
+  return [pscustomobject]@{ Ok = ($id -ne ''); Id = $id; Pending = $pending; Out = $r.Out }
+}
+function Get-PcAgents {
+  param([string]$CompanyId)
+  $r = Invoke-PcJson -Arguments @('agent', 'list', '-C', $CompanyId, '--json')
+  if ($null -eq $r.Data) { return @() }
+  return @($r.Data)
+}
+function Remove-PcAgent { param([string]$Id) return ((Invoke-Pc -Arguments @('agent', 'delete', $Id, '--yes') -TimeoutSec 60).ExitCode -eq 0) }
+# Wakes the agent so the server runs its adapter once. A refusal carries the adapter's own reason. -> @{ Ok; Reason }
+# A successful wake means "woke OK", not a full task test.
+function Test-PcAgent {
+  param([string]$CompanyId, [string]$AgentId)
+  $r = Invoke-Pc -Arguments @('agent', 'wake', $AgentId, '-C', $CompanyId, '--reason', 'QuickClip check') -TimeoutSec 120
+  if ($r.ExitCode -eq 0) { return [pscustomobject]@{ Ok = $true; Reason = '' } }
+  $line = Get-Last ([string]$r.Output) 1; if (-not $line) { $line = Get-Text 'failed' }
+  if ($line.Length -gt 200) { $line = $line.Substring(0, 200) }
+  return [pscustomobject]@{ Ok = $false; Reason = $line }
+}
+
+# ---- the instance folder (database and master key live here)
+function Get-PaperclipRoot { return (Join-Path (Get-UserHome) '.paperclip') }
+function Get-InstanceDir { param([string]$Name = 'default') return (Join-Path (Join-Path (Get-PaperclipRoot) 'instances') $Name) }
+function Backup-Instance {
+  param([string]$Name = 'default')
+  $root = $env:CLIP_BACKUP_ROOT; if (-not $root) { $root = Join-Path (Join-Path (Get-UserHome) '.quickclip') 'backups' }
+  $dir = Join-Path $root ((Get-Date -Format 'yyyyMMddHHmmss') + "-$PID-" + (Get-Random -Maximum 100000))
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  Set-Content -LiteralPath (Join-Path $dir 'path.txt') -Value (Get-InstanceDir $Name)
+  if (Test-Path -LiteralPath (Get-InstanceDir $Name)) { Copy-Item -LiteralPath (Get-InstanceDir $Name) -Destination (Join-Path $dir 'instance') -Recurse -Force }
+  else { Set-Content -LiteralPath (Join-Path $dir 'none') -Value '' }
+  return $dir
+}
+function Restore-Instance {
+  param([string]$Dir)
+  $target = ([string](Get-Content -LiteralPath (Join-Path $Dir 'path.txt') | Select-Object -First 1)).Trim()
+  if (-not $target) { return }
+  Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+  if (-not (Test-Path -LiteralPath (Join-Path $Dir 'none'))) {
+    New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $Dir 'instance') -Destination $target -Recurse -Force
+  }
+}

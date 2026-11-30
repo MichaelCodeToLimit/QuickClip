@@ -1,0 +1,19 @@
+# Troubleshooting
+
+**"Paperclip needs Node.js 24.11 or newer."** Install the current LTS from nodejs.org, open a new terminal window, run QuickClip again.
+
+**"E404" while installing.** Your npm points at a private registry (for example GitHub Packages). QuickClip retries once with `https://registry.npmjs.org`. If that also fails, check your internet connection.
+
+**"Something else is already using port 3100."** Another program holds the port. Close it and run QuickClip again.
+
+**"QuickClip could not sign in to Paperclip on its own."** Paperclip is in a mode that needs a browser sign-in (`authenticated`). QuickClip only supports the local mode that `onboard --yes` creates. Your previous data was restored.
+
+**An agent shows "waiting for approval".** Your company requires board approval for new agents. Approve it in Paperclip; QuickClip's Customise tool can test it afterwards.
+
+**An agent failed with a reason.** The reason is Paperclip's own message, for example a harness that is not logged in. Fix it and use Customise, "Test the agents again".
+
+**"This text is not allowed."** Remove `& | % < > ^` or backticks from the name or command.
+
+**Removing an agent says Paperclip's own backup failed.** On a real run Paperclip's `db:backup` failed with `ECONNREFUSED 127.0.0.1:54329` (its database was on port 54330). QuickClip then offers its own copy: it stops Paperclip for a moment, copies the instance folder, and starts Paperclip again before removing the agent.
+
+**Paperclip stopped answering after setup said an agent woke OK.** Seen on one Windows machine with a Claude Code agent: Paperclip's own server crashed (`Error: read ENOTCONN`) about 15 to 20 seconds after the wake, so the agent never ran. QuickClip now watches Paperclip for 40 seconds after waking a local agent and reports this as `Paperclip stopped right after the wake` (exit code 1). `woke OK` alone only means the wake request was accepted. Restart Paperclip with `npx paperclipai run`; a custom-command agent does not trigger it. If this happens to you, please report it to Paperclip.

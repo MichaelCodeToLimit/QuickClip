@@ -1,0 +1,244 @@
+// Everything that touches `paperclipai` lives here (see docs/paperclip-api.md). We drive Paperclip's own CLI with --json.
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { getText, userHome, isPlain } from './ui.mjs';
+
+const WIN = process.platform === 'win32';
+let current = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// On Windows the CLI is a .cmd shim and needs a shell, so refuse characters cmd.exe treats specially.
+// shortcut: text with & | % < > ^ ` is refused rather than escaped, upgrade if users need those characters in names.
+export function isSafeArg(a) { return !/[%&|<>^`\r\n]/.test(a); }
+// Windows command-line quoting (MSVCRT rules): double backslashes that precede a quote, escape the quote itself.
+export function quoteWin(a) {
+  if (a !== '' && /^[\w@+=:,./\\-]+$/.test(a)) return a;
+  let s = '"'; let bs = 0;
+  for (const ch of a) {
+    if (ch === '\\') { bs++; continue; }
+    s += ch === '"' ? '\\'.repeat(bs * 2 + 1) + '"' : '\\'.repeat(bs) + ch;
+    bs = 0;
+  }
+  return s + '\\'.repeat(bs * 2) + '"';
+}
+
+function start(cmd, args, stdio, env) {
+  const opts = { stdio, windowsHide: true, ...(env ? { env: { ...process.env, ...env } } : {}) };
+  if (WIN) {
+    for (const a of args) if (!isSafeArg(a)) throw new Error(`Unsafe argument: ${a}`);
+    return spawn([cmd, ...args.map(quoteWin)].join(' '), { ...opts, shell: true });
+  }
+  return spawn(cmd, args, { ...opts, detached: true });
+}
+function killTree(child) {
+  try {
+    if (WIN) spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore' });
+    else process.kill(-child.pid, 'SIGKILL');
+  } catch { /* already gone */ }
+}
+export function abortCurrent() { if (current) killTree(current); }
+
+export function findExe(name) {
+  const exts = WIN ? (process.env.PATHEXT || '.EXE;.CMD').split(';') : [''];
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+    for (const e of exts) { const f = path.join(dir, name + e); if (fs.existsSync(f)) return f; }
+  }
+  return null;
+}
+
+// -> { code, out, timedOut }; code 124 on timeout
+export function runCapture(cmd, args, timeoutSec = 60, env) {
+  return new Promise((resolve) => {
+    let done = false; let buf = ''; let timedOut = false;
+    const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
+    let child;
+    try { child = start(cmd, args, ['ignore', 'pipe', 'pipe'], env); } catch (e) { return resolve({ code: 127, out: String(e.message), timedOut: false }); }
+    child.stdout.on('data', (d) => (buf += d)); child.stderr.on('data', (d) => (buf += d));
+    const timer = setTimeout(() => { timedOut = true; killTree(child); finish({ code: 124, out: buf, timedOut: true }); }, timeoutSec * 1000);
+    child.on('error', (e) => finish({ code: 127, out: String(e), timedOut: false }));
+    child.on('close', (code) => finish({ code: timedOut ? 124 : code ?? 1, out: buf, timedOut }));
+  });
+}
+// Runs attached to the console so the tool's own prompts work. -> true on exit code 0
+export function runInherit(cmd, args) {
+  return new Promise((resolve) => {
+    let child;
+    try { child = start(cmd, args, [isPlain() ? 'ignore' : 'inherit', 'inherit', 'inherit']); } catch { return resolve(false); }
+    current = child;
+    child.on('error', () => { current = null; resolve(false); });
+    child.on('close', (code) => { current = null; resolve(code === 0); });
+  });
+}
+
+// ---- the server
+export const port = () => Number(process.env.CLIP_PORT || 3100);
+export const baseUrl = () => `http://localhost:${port()}`;
+function httpGet(p, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    const r = http.get({ host: '127.0.0.1', port: port(), path: p, timeout: timeoutMs }, (res) => {
+      let body = ''; res.on('data', (d) => (body += d)); res.on('end', () => resolve({ status: res.statusCode, body }));
+    });
+    r.on('error', () => resolve(null)); r.on('timeout', () => { r.destroy(); resolve(null); });
+  });
+}
+// Does anything answer HTTP on the Paperclip port?
+export async function serverUp() { return !!(await httpGet('/api/health')); }
+// Does it look like Paperclip? assumption: /api/health answers 200 with a JSON object (docs name the endpoint, not its body).
+export async function isPaperclip() {
+  const r = await httpGet('/api/health');
+  if (!r || r.status !== 200) return false;
+  try { const j = JSON.parse(r.body); return !!j && typeof j === 'object'; } catch { return false; }
+}
+async function waitFor(fn, sec) { for (let i = 0; i < sec; i++) { if (await fn()) return true; await sleep(1000); } return !!(await fn()); }
+
+// ---- running paperclipai: an installed `paperclipai` if there is one, else npx.
+const cli = () => (findExe('paperclipai') ? { cmd: 'paperclipai', pre: [] } : { cmd: 'npx', pre: ['--yes', `paperclipai@${process.env.CLIP_PC_VERSION || 'latest'}`] });
+export function pcRun(args, timeoutSec = 120, env) { const c = cli(); return runCapture(c.cmd, [...c.pre, ...args], timeoutSec, env); }
+// -> { ok, data, out }; parses the JSON the command printed (anything before/after it is ignored)
+export async function pcJson(args, timeoutSec = 120) {
+  const r = await pcRun(args, timeoutSec);
+  const open = r.out.search(/[[{]/); const close = Math.max(r.out.lastIndexOf('}'), r.out.lastIndexOf(']'));
+  let data;
+  try { if (open >= 0 && close > open) data = JSON.parse(r.out.slice(open, close + 1)); } catch { /* not JSON */ }
+  return { ok: r.code === 0 && data !== undefined, data, out: r.out };
+}
+const lastLine = (out) => (out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).pop() || getText('failed')).slice(0, 200);
+// First string anywhere in value that cmd.exe could misread, or null.
+function unsafeIn(v) {
+  if (typeof v === 'string') return isSafeArg(v) ? null : v;
+  if (v && typeof v === 'object') for (const x of Object.values(v)) { const bad = unsafeIn(x); if (bad) return bad; }
+  return null;
+}
+const refuse = (bad) => ({ ok: false, out: `${getText('This text is not allowed (it contains one of & | % < > ^ or a backtick)')}: ${bad.slice(0, 40)}` });
+
+// Installs/configures Paperclip and starts it. Real `onboard --yes` keeps running as the server and never exits (seen on
+// paperclipai 2026.1117.0), so it is started detached with its output in a log file. We return as soon as the server
+// answers, or when onboard exits (ok only on exit code 0). -> { ok, e404, out }
+export async function onboard({ registry, service = false } = {}) {
+  const c = cli();
+  const log = path.join(os.tmpdir(), `quickclip-onboard-${process.pid}-${Date.now()}.log`);
+  const fd = fs.openSync(log, 'w');
+  let child; let exit = null;
+  try { child = start(c.cmd, [...c.pre, 'onboard', '--yes', service ? '--install-service' : '--no-install-service'], ['ignore', fd, fd], registry ? { npm_config_registry: registry } : undefined); }
+  catch (e) { fs.closeSync(fd); return { ok: false, e404: false, out: String(e.message) }; }
+  fs.closeSync(fd);
+  child.on('error', () => { exit = { code: 127 }; });
+  child.on('close', (code) => { exit = { code: code ?? 1 }; });
+  const deadline = Date.now() + (Number(process.env.CLIP_ONBOARD_WAIT) || 600) * 1000;
+  let ok = false;
+  while (Date.now() < deadline) {
+    if (exit) { ok = exit.code === 0; break; }
+    if (await isPaperclip()) { ok = true; break; }
+    await sleep(700);
+  }
+  if (!exit && !ok) killTree(child); // gave up waiting
+  if (child.unref) child.unref();
+  let out = ''; try { out = fs.readFileSync(log, 'utf8'); } catch { /* unreadable log */ }
+  if (exit) try { fs.rmSync(log, { force: true }); } catch { /* still in use */ }
+  return { ok, e404: /E404/.test(out), out };
+}
+// Makes sure the server answers. Starts `paperclipai run` hidden and detached if it does not. -> boolean
+export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60)) {
+  if (await serverUp()) return true;
+  try {
+    const c = cli();
+    const child = WIN ? spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true })
+      : spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore' });
+    child.on('error', () => {}); child.unref();
+  } catch { return false; }
+  return waitFor(serverUp, waitSec);
+}
+
+// Watches the server for `sec` seconds. -> false as soon as it stops answering (two misses in a row), true if it kept answering.
+export async function watchServer(sec) {
+  const end = Date.now() + sec * 1000; let misses = 0;
+  while (Date.now() < end) {
+    if (await serverUp()) misses = 0; else if (++misses >= 2) return false;
+    await sleep(800);
+  }
+  return serverUp(); // one last look, in case a short watch only fit one miss
+}
+
+async function listenerPid(p) {
+  if (WIN) {
+    const r = await runCapture('netstat', ['-ano', '-p', 'tcp'], 20);
+    for (const l of r.out.split(/\r?\n/)) {
+      const m = l.match(/^\s*TCP\s+\S+:(\d+)\s+\S+\s+LISTENING\s+(\d+)/i);
+      if (m && Number(m[1]) === p) return Number(m[2]);
+    }
+    return 0;
+  }
+  const r = await runCapture('lsof', ['-ti', `tcp:${p}`, '-sTCP:LISTEN'], 20);
+  return Number(r.out.split(/\s+/).find((x) => /^\d+$/.test(x)) || 0);
+}
+async function commandLineOf(pid) {
+  const r = WIN ? await runCapture('powershell', ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CommandLine`], 30)
+    : await runCapture('ps', ['-p', String(pid), '-o', 'command='], 20);
+  return r.out;
+}
+// Stops the server. Only a process whose command line mentions paperclip is ever stopped (CLIP_PROC_MATCH for tests).
+// -> boolean (it is down)
+export async function stopServer() {
+  if (!(await serverUp())) return true;
+  await pcRun(['service', 'stop'], 60); // best effort; assumption: the service subcommands are `service stop|status|install`
+  if (!(await serverUp())) return true;
+  const pid = await listenerPid(port());
+  if (pid && pid !== process.pid) {
+    if (new RegExp(process.env.CLIP_PROC_MATCH || 'paperclip', 'i').test(await commandLineOf(pid))) {
+      if (WIN) spawnSync('taskkill', ['/T', '/F', '/PID', String(pid)], { stdio: 'ignore' });
+      else { try { process.kill(pid, 'SIGTERM'); } catch { /* gone */ } }
+    }
+  }
+  return waitFor(async () => !(await serverUp()), 10);
+}
+
+// ---- company and agents (control plane). Needs the local_trusted mode that `onboard --yes` sets up.
+export const whoami = async () => (await pcJson(['auth', 'whoami', '--json'], 60)).ok;
+// assumptions: payload {name, issuePrefix} is accepted and the reply has a top-level "id" (docs example shows both).
+export async function createCompany({ name }) {
+  const bad = unsafeIn(name); if (bad) return refuse(bad);
+  const issuePrefix = name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase() || 'CO';
+  const r = await pcJson(['company', 'create', '--payload-json', JSON.stringify({ name, issuePrefix }), '--json']);
+  return { ok: r.ok && typeof r.data.id === 'string', id: r.ok ? r.data.id : '', out: r.out };
+}
+// governed: true sends a hire request that waits for board approval; otherwise the agent is created right away.
+export async function hireAgent(companyId, { name, role, adapterType, adapterConfig = {}, reason = '', instructions = '', governed = false }) {
+  const bad = unsafeIn([companyId, name, role, adapterType, adapterConfig, reason, instructions]); if (bad) return refuse(bad);
+  const payload = { name, role, adapterType, adapterConfig, ...(reason ? { reason } : {}),
+    ...(instructions ? { instructionsBundle: { files: { 'AGENTS.md': instructions } } } : {}) };
+  const r = await pcJson(['agent', governed ? 'hire' : 'create', '-C', companyId, '--payload-json', JSON.stringify(payload), '--json']);
+  const d = r.data || {};
+  return { ok: r.ok && typeof d.id === 'string', id: r.ok ? d.id : '', pending: /pending/i.test(String(d.status || '')) || !!d.approval || !!d.approvalId, out: r.out };
+}
+export async function listAgents(companyId) { const r = await pcJson(['agent', 'list', '-C', companyId, '--json']); return Array.isArray(r.data) ? r.data : []; }
+export const approveAgent = async (id) => (await pcRun(['agent', 'approve', id], 60)).code === 0;
+export const deleteAgent = async (id) => (await pcRun(['agent', 'delete', id, '--yes'], 60)).code === 0;
+// Wakes the agent so the server runs its adapter once. A refusal carries the adapter's own reason. -> { ok, reason }
+// A successful wake means "woke OK", not a full task test.
+export async function testAgent(companyId, agentId) {
+  const r = await pcRun(['agent', 'wake', agentId, '-C', companyId, '--reason', 'QuickClip check'], 120);
+  return r.code === 0 ? { ok: true, reason: '' } : { ok: false, reason: lastLine(r.out) };
+}
+
+// ---- the instance folder (database and master key live here)
+export const paperclipRoot = () => path.join(userHome(), '.paperclip');
+export const instanceDir = (name = 'default') => path.join(paperclipRoot(), 'instances', name);
+const stamp = () => new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+export async function backupInstance(name = 'default') {
+  const root = process.env.CLIP_BACKUP_ROOT || path.join(userHome(), '.quickclip', 'backups');
+  const dir = path.join(root, `${stamp()}-${process.pid}-${Date.now() % 100000}`);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'path.txt'), instanceDir(name) + '\n');
+  if (fs.existsSync(instanceDir(name))) fs.cpSync(instanceDir(name), path.join(dir, 'instance'), { recursive: true });
+  else fs.writeFileSync(path.join(dir, 'none'), '');
+  return dir;
+}
+export async function restoreInstance(dir) {
+  const target = fs.readFileSync(path.join(dir, 'path.txt'), 'utf8').split('\n')[0].trim();
+  if (!target) return;
+  fs.rmSync(target, { recursive: true, force: true });
+  if (!fs.existsSync(path.join(dir, 'none'))) fs.cpSync(path.join(dir, 'instance'), target, { recursive: true });
+}
