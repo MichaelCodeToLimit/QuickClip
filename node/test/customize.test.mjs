@@ -9,12 +9,12 @@ const flow = (answers, before = seed) => runWith(customizeFlow, answers, before)
 // menu: 1 list, 2 add, 3 remove, 4 test again, 5 quit
 
 test('customise: lists the agents of the company', async () => {
-  const r = await flow(['1', '6']);
+  const r = await flow(['1', '7']);
   try { assert.equal(r.code, 0, r.out); assert.match(r.out, /Boss/); } finally { restoreEnv(r.tmp); }
 });
 
 test('customise: adds a custom-command agent, proves it and saves its conf', async () => {
-  const r = await flow(['2', '11', 'Extra', '', 'node x.js', '6']);
+  const r = await flow(['2', '11', 'Extra', 'node x.js', '7']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss', 'Extra']);
@@ -24,7 +24,7 @@ test('customise: adds a custom-command agent, proves it and saves its conf', asy
 });
 
 test('customise: removing an agent backs up the database first and needs a yes', async () => {
-  const r = await flow(['3', '1', 'y', '6']);
+  const r = await flow(['3', '1', 'y', '7']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.equal(r.state.agents.length, 0);
@@ -34,7 +34,7 @@ test('customise: removing an agent backs up the database first and needs a yes',
 });
 
 test("customise: when Paperclip's own backup fails, QuickClip offers its own copy and then removes", async () => {
-  const r = await flow(['3', '1', 'y', 'y', '6'], async () => { await seed(); process.env.STUB_DB_BACKUP_FAIL = '1'; });
+  const r = await flow(['3', '1', 'y', 'y', '7'], async () => { await seed(); process.env.STUB_DB_BACKUP_FAIL = '1'; });
   try {
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /own backup failed/i);
@@ -45,17 +45,17 @@ test("customise: when Paperclip's own backup fails, QuickClip offers its own cop
 });
 
 test("customise: refusing QuickClip's own copy after a failed Paperclip backup removes nothing", async () => {
-  const r = await flow(['3', '1', 'y', 'n', '6'], async () => { await seed(); process.env.STUB_DB_BACKUP_FAIL = '1'; });
+  const r = await flow(['3', '1', 'y', 'n', '7'], async () => { await seed(); process.env.STUB_DB_BACKUP_FAIL = '1'; });
   try { assert.equal(r.state.agents.length, 1); assert.doesNotMatch(log(), /agent delete/); } finally { restoreEnv(r.tmp); }
 });
 
 test('customise: saying no to a removal keeps the agent', async () => {
-  const r = await flow(['3', '1', 'n', '6']);
+  const r = await flow(['3', '1', 'n', '7']);
   try { assert.equal(r.state.agents.length, 1); assert.doesNotMatch(log(), /agent delete/); } finally { restoreEnv(r.tmp); }
 });
 
 test('customise: testing again reports a refusal with its reason', async () => {
-  const r = await flow(['4', '6'], async (e) => { await seed(); process.env.STUB_WAKE_FAIL = '1'; });
+  const r = await flow(['4', '7'], async (e) => { await seed(); process.env.STUB_WAKE_FAIL = '1'; });
   try { assert.match(r.out, /Boss.*not logged in/s); } finally { restoreEnv(r.tmp); }
 });
 
@@ -68,20 +68,31 @@ test('customise: with no company set up it says so and exits 1', async () => {
 const cfgPath = (home) => path.join(home, '.paperclip', 'instances', 'default', 'config.json');
 const modeOf = (home) => JSON.parse(fs.readFileSync(cfgPath(home), 'utf8')).server.deploymentMode;
 
-test('customise: owner login switches Paperclip to login mode, shows the invite link and connects QuickClip', async () => {
-  const r = await flow(['5', 'y', '', '6']);
+test('customise: owner login switches to login mode and shows Paperclip\'s board-claim link (owner of the existing company), then connects QuickClip', async () => {
+  const r = await flow(['5', 'y', '', '7']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.equal(modeOf(r.home), 'authenticated');
-    assert.match(r.out, /http:\/\/127\.0\.0\.1:\d+\/invite\/FAKETOKEN/);
-    assert.match(log(), /auth bootstrap-ceo --force/);
+    assert.match(r.out, /http:\/\/localhost:\d+\/board-claim\/FAKETOKEN\?code=FAKECODE/);
+    assert.match(r.out, /owner of your Paperclip organisation/);
+    assert.doesNotMatch(log(), /bootstrap-ceo/); // the claim link is used instead of a fresh-install invite
     assert.match(log(), /auth login/);
     assert.ok(fs.readdirSync(process.env.CLIP_BACKUP_ROOT).length >= 1, 'a backup was made first');
   } finally { restoreEnv(r.tmp); }
 });
 
+test('customise: without a claim link from Paperclip it falls back to the invite link and says what to do if access is missing', async () => {
+  const r = await flow(['5', 'y', '', '7'], async () => { await seed(); process.env.STUB_NO_CLAIM = '1'; });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /http:\/\/127\.0\.0\.1:\d+\/invite\/FAKETOKEN/);
+    assert.match(log(), /auth bootstrap-ceo --force/);
+    assert.match(r.out, /No organization access/);
+  } finally { restoreEnv(r.tmp); }
+});
+
 test('customise: declining the owner login changes nothing', async () => {
-  const r = await flow(['5', 'n', '6']);
+  const r = await flow(['5', 'n', '7']);
   try {
     assert.equal(modeOf(r.home), 'local_trusted');
     assert.doesNotMatch(log(), /bootstrap-ceo/);
@@ -89,20 +100,39 @@ test('customise: declining the owner login changes nothing', async () => {
   } finally { restoreEnv(r.tmp); }
 });
 
-test('customise: when login mode is already on, it only makes a new invite link', async () => {
-  const r = await flow(['5', '', '6'], async (e) => {
+test('customise: when login mode is already on, it restarts Paperclip (after asking) and shows the claim link again', async () => {
+  const r = await flow(['5', 'y', '', '7'], async (e) => {
     await seed();
     const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
     const sf = path.join(e.home, '.paperclip', 'fake-state.json'); const s = JSON.parse(fs.readFileSync(sf, 'utf8')); s.loggedIn = true; fs.writeFileSync(sf, JSON.stringify(s));
   });
   try {
-    assert.match(r.out, /\/invite\/FAKETOKEN/);
+    assert.match(r.out, /\/board-claim\/FAKETOKEN\?code=FAKECODE/);
+    assert.doesNotMatch(log(), /bootstrap-ceo/);
     assert.doesNotMatch(r.out, /Switch Paperclip to login mode/i);
     assert.doesNotMatch(log(), /auth login/); // already connected
   } finally { restoreEnv(r.tmp); }
 });
 
 test('customise: if connecting QuickClip to the new login fails, it says how to do it later', async () => {
-  const r = await flow(['5', 'y', '', '6'], async () => { await seed(); process.env.STUB_LOGIN_FAIL = '1'; });
+  const r = await flow(['5', 'y', '', '7'], async () => { await seed(); process.env.STUB_LOGIN_FAIL = '1'; });
   try { assert.equal(r.code, 0, r.out); assert.match(r.out, /npx paperclipai auth login/); } finally { restoreEnv(r.tmp); }
+});
+
+// ---- guided Render hosting, menu item 6: prints steps, writes the two secrets to a private file, touches nothing else.
+test('customise: Render hosting prints the account steps and Paperclip settings, and keeps the secrets off the screen', async () => {
+  const r = await flow(['6', '', '7']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /https:\/\/render\.com/);
+    assert.match(r.out, /ghcr\.io\/paperclipai\/paperclip:latest/);
+    assert.match(r.out, /mount path \/paperclip/);
+    assert.match(r.out, /Claim this instance/);
+    const f = path.join(process.env.CLIP_HOME, 'render-paperclip.env.txt');
+    const body = fs.readFileSync(f, 'utf8');
+    const m = body.match(/^BETTER_AUTH_SECRET=([0-9a-f]{64})$/m);
+    assert.ok(m, body);
+    assert.match(body, /^PAPERCLIP_TOOL_ACTION_SIGNING_SECRET=[0-9a-f]{64}$/m);
+    assert.ok(!r.out.includes(m[1]), 'the secret must not be printed');
+  } finally { restoreEnv(r.tmp); }
 });

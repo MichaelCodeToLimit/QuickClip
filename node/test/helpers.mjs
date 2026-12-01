@@ -17,12 +17,12 @@ export function setupEnv() {
     CLIP_HOME: path.join(tmp, 'c h'), CLIP_BACKUP_ROOT: path.join(tmp, 'backups'), CLIP_AUTOSTART_DIR: path.join(tmp, 'autostart'),
     STUB_LOG: path.join(tmp, 'stub.log'),
     PATH: FAKES + path.delimiter + ORIG.PATH,
-    CLIP_TEST_TIMEOUT: '6', CLIP_WAKE_WATCH: '2',
+    CLIP_TEST_TIMEOUT: '6', CLIP_WAKE_WATCH: '2', CLIP_CLAIM_WAIT: '3',
     // Never look at (or stop) a real Paperclip on this machine: use an unused port unless a test picks its own.
     CLIP_PORT: String(30000 + Math.floor(Math.random() * 20000)),
   });
   fs.writeFileSync(process.env.STUB_LOG, '');
-  for (const k of ['STUB_E404', 'STUB_FAIL_ONBOARD', 'STUB_PENDING', 'STUB_WAKE_FAIL', 'STUB_AUTH_FAIL', 'STUB_NO_HEALTH', 'STUB_ONBOARD_BLOCKS', 'STUB_DB_BACKUP_FAIL', 'STUB_CRASH_ON_WAKE', 'STUB_LOGIN_FAIL', 'CLIP_CONF', 'CLIP_LANG', 'CLIP_ROOT',
+  for (const k of ['STUB_E404', 'STUB_FAIL_ONBOARD', 'STUB_PENDING', 'STUB_WAKE_FAIL', 'STUB_AUTH_FAIL', 'STUB_NO_HEALTH', 'STUB_ONBOARD_BLOCKS', 'STUB_DB_BACKUP_FAIL', 'STUB_CRASH_ON_WAKE', 'STUB_LOGIN_FAIL', 'STUB_NO_CLAIM', 'CLIP_CONF', 'CLIP_LANG', 'CLIP_ROOT',
     'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) delete process.env[k];
   return { tmp, home };
 }

@@ -7,7 +7,21 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 3. **Remove an agent.** You must say yes. QuickClip first runs Paperclip's `db:backup`; if that fails, it offers its own copy of the data instead (Paperclip stops for a moment). If neither backup exists, nothing is removed. Paperclip may refuse to delete an agent that has cost history; terminate it from Paperclip instead.
 4. **Test the agents again.**
 5. **Create an owner login (email and password).** Optional. See below.
-6. **Quit.**
+6. **Host Paperclip on Render (guided, costs money).** Optional. See below.
+7. **Quit.**
+
+"Add an agent" asks only the kind and a name. The role is set for you (the first agent `ceo`, the others `engineer`); use `clip-add-agent` flags for anything else. Paperclip accepts only these roles: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general. In the agent-kind menu, **Cancel** backs out when you are adding another agent.
+
+## Host Paperclip on Render (optional, guided)
+
+Prints the steps to put Paperclip on Render so it runs all the time. QuickClip does **not** touch your Render account, password or API key: you click everything in Render yourself.
+
+1. **Account steps:** open render.com, sign up (GitHub, Google, GitLab or email), confirm your email, add a payment method. Press Enter when done.
+2. **Secrets:** QuickClip writes two random secrets (`BETTER_AUTH_SECRET`, `PAPERCLIP_TOOL_ACTION_SIGNING_SECRET`) to `render-paperclip.env.txt` in QuickClip's folder and does not print them. Keep that file private and reuse the same values on every redeploy.
+3. **Service settings:** image `ghcr.io/paperclipai/paperclip:latest`, a paid instance, the two secrets, `PAPERCLIP_PUBLIC_URL=https://<service name>.onrender.com`, `PORT=3100`, a disk mounted at `/paperclip` (10 GB or more), health check `/api/health`.
+4. **Claim it:** open the address, Sign in / Create account, Create one, Claim this instance. The first person to claim it is the admin.
+
+The image, port, secrets and claim steps follow Paperclip's own Docker documentation. Not checked: Render's exact screen names, which instance size is enough, and the price (a disk needs a paid service). QuickClip's other tools only manage the Paperclip on your own computer.
 
 ## Owner login (optional)
 
@@ -19,9 +33,13 @@ What QuickClip does, in order:
 2. Stops Paperclip and **backs up its data**.
 3. Changes `server.deploymentMode` to `authenticated` in the instance's `config.json` (only that one setting, as text).
 4. Starts Paperclip again. If it will not start, the backup is put back.
-5. Runs `paperclipai auth bootstrap-ceo --force` and prints a one-time invite link (valid 24 hours).
-6. You open the link and create the account. QuickClip never sees or types your password.
+5. Paperclip prints a one-time **board-claim link** in its start-up log (only there). QuickClip starts Paperclip with its output saved to `server.log` in QuickClip's folder, reads the link and shows it to you.
+6. You open the link, create your account (or sign in) and press **Claim**. That is Paperclip's own step for handing an existing company to a new owner: your account becomes the instance admin and an active **owner of every existing company**. QuickClip never sees or types your password.
 7. QuickClip then runs `paperclipai auth login --no-browser`, which prints a link you approve in the browser, so the tools keep working.
+
+If Paperclip prints no claim link (for example an owner already exists), QuickClip falls back to `paperclipai auth bootstrap-ceo --force` and shows a one-time invite link instead. An invite alone may leave the account without access to your company ("No organization access"); see Troubleshooting.
+
+Already in login mode? Running the item again asks to restart Paperclip, because the claim link is only printed at start-up. `server.log` can hold that one-time link, so keep it private; "Remove everything" in the uninstall tool deletes it.
 
 QuickClip has no menu item to switch back to local mode. The backup it made holds the old settings.
 

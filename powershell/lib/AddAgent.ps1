@@ -5,7 +5,7 @@ function Invoke-AddAgentFlow {
   $co = Find-Company
   if (-not $co) { Write-Say 'No Paperclip company was found. Run the setup first.'; return 1 }
   $agents = @(Get-PcAgents -CompanyId $co.Id)
-  $ag = Read-Agent -Taken @($agents | ForEach-Object { ([string]$_.name).ToLower() }) -Advanced:($Preset.Count -eq 0) -Preset $Preset
+  $ag = Read-Agent -Taken @($agents | ForEach-Object { ([string]$_.name).ToLower() }) -Preset $Preset
   if (-not $ag) { return 1 }
   if ($ag.Adapter.Kind -eq 'local') { New-Item -ItemType Directory -Force $ag.Config.cwd | Out-Null }
   $r = New-PcAgent -CompanyId $co.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (added by QuickClip)"

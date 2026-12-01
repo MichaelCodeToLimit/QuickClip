@@ -32,7 +32,7 @@ describe('launchers', () => {
     const e = setupEnv();
     process.env.CLIP_PROC_MATCH = 'fake-clip';
     try {
-      const r = await runCli(['setup', '--mode', 'simple'], ['Acme', '1', 'Boss', '', 'n', 'y'].join('\n') + '\n');
+      const r = await runCli(['setup', '--mode', 'simple'], ['Acme', '1', 'Boss', 'n', 'y'].join('\n') + '\n');
       assert.equal(r.code, 0, r.out);
       assert.match(r.out, /Boss: woke OK/);
       assert.match(r.out, /Open Paperclip/);

@@ -129,12 +129,39 @@ function Invoke-PcOnboard {
   if ($p.HasExited) { Remove-Item -LiteralPath $o, $e -ErrorAction SilentlyContinue }
   return [pscustomobject]@{ Ok = $ok; E404 = ($out -match 'E404'); Out = $out }
 }
+function Get-ServerLogPath { return (Join-Path (Split-Path (Get-MainConfPath)) 'server.log') }
+# The one-time link Paperclip prints (to its log) when the only admin is still the local placeholder:
+#   http://localhost:3100/board-claim/<token>?code=<code>. Signing in there and pressing Claim makes that account the instance
+#   admin and an active owner of every existing company. -> the link, or '' when none shows up within -WaitSec.
+function Read-BoardClaimUrl {
+  param([string]$Log, [int]$WaitSec = 20)
+  if ($env:CLIP_CLAIM_WAIT) { $WaitSec = [int]$env:CLIP_CLAIM_WAIT }
+  $end = (Get-Date).AddSeconds($WaitSec)
+  do {
+    foreach ($f in @($Log, "$Log.err")) {
+      if (Test-Path -LiteralPath $f) {
+        $t = ''; try { $t = [IO.File]::ReadAllText($f) } catch { }
+        $m = [regex]::Match(($t -replace '\x1b\[[0-9;?]*[A-Za-z]', ''), 'https?://[^\s"'']+/board-claim/[^\s"'']+\?code=[^\s"'']+')
+        if ($m.Success) { return $m.Value }
+      }
+    }
+    Start-Sleep -Milliseconds 500
+  } while ((Get-Date) -lt $end)
+  return ''
+}
+# -Log: a file that receives Paperclip's output (and "<file>.err" its error output)
 function Start-PcServer {
-  param([int]$WaitSec = 60)
+  param([int]$WaitSec = 60, [string]$Log = '')
   if (Test-ServerUp) { return $true }
   $cli = Get-PcCli
   if (-not $cli.Exe) { return $false }
-  try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden -WorkingDirectory (Get-UserHome) | Out-Null } catch { return $false }
+  $redir = @{}
+  if ($Log) {
+    New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
+    [IO.File]::WriteAllText($Log, ''); [IO.File]::WriteAllText("$Log.err", '')
+    $redir = @{ RedirectStandardOutput = $Log; RedirectStandardError = "$Log.err" }
+  }
+  try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden -WorkingDirectory (Get-UserHome) @redir | Out-Null } catch { return $false }
   for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
   return (Test-ServerUp)
 }

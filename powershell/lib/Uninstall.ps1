@@ -22,6 +22,7 @@ function Invoke-UninstallFlow {
   Remove-Item -LiteralPath (Get-InstanceDir $inst) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-AgentsDir) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-MainConfPath) -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath (Get-ServerLogPath), ((Get-ServerLogPath) + '.err') -Force -ErrorAction SilentlyContinue # Paperclip's output, which can hold a one-time owner link
   Write-Host "$(Get-Text 'Removed'): $(Get-InstanceDir $inst)"
   Write-Host "$(Get-Text 'A backup copy was saved to') $backup. $(Get-Text 'Delete it yourself when you are sure you do not need it.')"
   return 0

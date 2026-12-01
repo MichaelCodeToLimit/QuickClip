@@ -63,15 +63,12 @@ function Read-Agent {
   if ($Preset.ContainsKey('role')) {
     $role = ([string]$Preset['role']).Trim().ToLower()
     if ($script:Roles -notcontains $role) { Write-Host $roleHelp; return $null }
-  } elseif ($Preset.Count -gt 0) {
-    $role = $defRole # a scripted call (flags given) is not quizzed about the optional role
+  } elseif (-not $Advanced -or $Preset.Count -gt 0) {
+    $role = $defRole # only Advanced asks; the default is ceo for the first agent, engineer after that
   } else {
-    $role = ''
-    for ($t = 0; $t -lt 3 -and -not $role; $t++) {
-      $r = (Read-Text "$(Get-Text 'Role') ($($script:Roles -join ', '))" $defRole).Trim().ToLower()
-      if ($script:Roles -contains $r) { $role = $r } else { Write-Host $roleHelp }
-    }
-    if (-not $role) { $role = $defRole }
+    $order = @($defRole) + @($script:Roles | Where-Object { $_ -ne $defRole }) # the default first, so just pressing Enter keeps it
+    $labels = @(for ($i = 0; $i -lt $order.Count; $i++) { if ($i -eq 0) { "$($order[$i]) ($(Get-Text 'recommended'))" } else { $order[$i] } })
+    $role = $order[(Read-Menu (Get-Text 'Role') $labels) - 1]
   }
   $presetKey = 'url'; if ($a.Kind -eq 'local') { $presetKey = 'cwd' } elseif ($a.Kind -eq 'process') { $presetKey = 'command' }
   for ($t = 0; $t -lt 3; $t++) {

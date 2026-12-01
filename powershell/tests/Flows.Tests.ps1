@@ -8,8 +8,8 @@ Describe 'PowerShell flows' {
     $script:Tmp = Join-Path ([IO.Path]::GetTempPath()) ('clip-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $script:Tmp | Out-Null
     $script:H = New-TestEnv -Tmp $script:Tmp
-    # company, agent 1 (Claude Code, name, default role), add another, agent 2 (custom command), no more, confirm
-    $script:Happy = "Acme Corp`n1`nBoss`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
+    # company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. No role question in Simple.
+    $script:Happy = "Acme Corp`n1`nBoss`ny`n11`nWorker`nnode worker.js`nn`ny`n"
     # Advanced: reach (this computer), version, background service?, board approval? | company | agent 1 also asks folder and model
     $script:AdvRest = "Acme Corp`n1`nBoss`n`n`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
     function script:Setup { param([string]$A, [string]$Mode = 'simple') Invoke-Wizard -ScriptName 'clip-setup.ps1' -Answers $A -ExtraArgs @('-Mode', $Mode) }
@@ -43,16 +43,16 @@ Describe 'PowerShell flows' {
       Test-Path $f | Should -BeFalse
     }
     It 'choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on' {
-      $r = Setup "Acme Corp`n1`nBoss`n`ny`n13`ny`nn`n"
+      $r = Setup "Acme Corp`n1`nBoss`ny`n13`ny`nn`n"
       $r.Code | Should -Be 0
       (@((Get-FakeState $script:H).agents | ForEach-Object { $_.name }) -join ',') | Should -Be 'Boss'
       $r.Out | Should -Match 'No more agents were added'
     }
-    It 'a role Paperclip does not accept is asked again, so setup does not fail later' {
-      $r = Setup "Acme Corp`n1`nBoss`nco`ncto`nn`ny`nn`n"
+    It 'asks no role; the first agent is the ceo and the next one an engineer (both valid Paperclip roles)' {
+      $r = Setup $script:Happy
       $r.Code | Should -Be 0
-      $r.Out | Should -Match 'Role must be one of'
-      (@((Get-FakeState $script:H).agents)[0]).role | Should -Be 'cto'
+      $r.Out | Should -Not -Match '\bRole\b'
+      (@((Get-FakeState $script:H).agents | ForEach-Object { $_.role }) -join ',') | Should -Be 'ceo,engineer'
     }
     It 'the start script starts Paperclip and says where it is' {
       (Setup $script:Happy).Code | Should -Be 0
@@ -172,7 +172,7 @@ Describe 'PowerShell flows' {
   Context 'Customise' {
     It 'lists, adds and tests agents of the company' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n6`n"
+      $r = Cust "1`n2`n11`nExtra`nnode x.js`n4`n7`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'Boss'
       $r.Out | Should -Match 'Extra: woke OK'
@@ -181,9 +181,9 @@ Describe 'PowerShell flows' {
     }
     It 'removing an agent backs up the database first and needs a yes' {
       (Setup $script:Happy).Code | Should -Be 0
-      (Cust "3`n1`nn`n6`n").Code | Should -Be 0
+      (Cust "3`n1`nn`n7`n").Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 2
-      $r = Cust "3`n1`ny`n6`n"
+      $r = Cust "3`n1`ny`n7`n"
       $r.Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
       Get-StubLog -Tmp $script:Tmp | Should -Match 'db:backup'
@@ -192,7 +192,7 @@ Describe 'PowerShell flows' {
     It "when Paperclip's own backup fails, QuickClip offers its own copy and then removes" {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_DB_BACKUP_FAIL = '1'
-      $r = Cust "3`n1`ny`ny`n6`n"
+      $r = Cust "3`n1`ny`ny`n7`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'own backup failed'
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
@@ -202,21 +202,44 @@ Describe 'PowerShell flows' {
     It 'testing again reports a refusal with its reason' {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_WAKE_FAIL = '1'
-      (Cust "4`n6`n").Out | Should -Match 'Boss: .*not logged in'
+      (Cust "4`n7`n").Out | Should -Match 'Boss: .*not logged in'
     }
-    It 'owner login switches Paperclip to login mode, shows the invite link and connects QuickClip' {
+    It "owner login switches to login mode and shows Paperclip's board-claim link (owner of the existing company), then connects QuickClip" {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "5`ny`n`n6`n"
+      $r = Cust "5`ny`n`n7`n"
       $r.Code | Should -Be 0
       ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'authenticated'
-      $r.Out | Should -Match 'invite/FAKETOKEN'
+      $r.Out | Should -Match 'board-claim/FAKETOKEN\?code=FAKECODE'
+      $r.Out | Should -Match 'owner of your Paperclip organisation'
       $log = Get-StubLog -Tmp $script:Tmp
-      $log | Should -Match 'auth bootstrap-ceo --force'
+      $log | Should -Not -Match 'bootstrap-ceo'
       $log | Should -Match 'auth login'
+    }
+    It 'without a claim link from Paperclip it falls back to the invite link and says what to do if access is missing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $env:STUB_NO_CLAIM = '1'
+      $r = Cust "5`ny`n`n7`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'invite/FAKETOKEN'
+      $r.Out | Should -Match 'No organization access'
+      Get-StubLog -Tmp $script:Tmp | Should -Match 'auth bootstrap-ceo --force'
+    }
+    It 'Render hosting prints the account steps and Paperclip settings, and keeps the secrets off the screen' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "6`n`n7`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'https://render\.com'
+      $r.Out | Should -Match 'ghcr\.io/paperclipai/paperclip:latest'
+      $r.Out | Should -Match 'mount path /paperclip'
+      $r.Out | Should -Match 'Claim this instance'
+      $body = Get-Content -Raw (Join-Path $env:CLIP_HOME 'render-paperclip.env.txt')
+      $body | Should -Match '(?m)^BETTER_AUTH_SECRET=[0-9a-f]{64}\s*$'
+      $secret = [regex]::Match($body, 'BETTER_AUTH_SECRET=([0-9a-f]{64})').Groups[1].Value
+      $r.Out.Contains($secret) | Should -BeFalse
     }
     It 'declining the owner login changes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "5`nn`n6`n"
+      $r = Cust "5`nn`n7`n"
       ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'local_trusted'
       Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'bootstrap-ceo'
       $r.Out | Should -Match 'Nothing was changed'

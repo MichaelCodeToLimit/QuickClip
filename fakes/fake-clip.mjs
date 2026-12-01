@@ -78,7 +78,12 @@ function startMain() {
     console.log('Paperclip is ready');
     process.exit(0);
   }
-  if (a === 'run') { startServer(); process.exit(0); }
+  if (a === 'run') {
+    startServer();
+    // Real Paperclip, in login mode while the only admin is still the local placeholder, prints a one-time claim link to its log.
+    if (modeNow() === 'authenticated' && !env.STUB_NO_CLAIM) console.log(`Board claim URL: http://localhost:${port}/board-claim/FAKETOKEN?code=FAKECODE`);
+    process.exit(0);
+  }
   if (a === 'doctor' || a === 'configure') process.exit(0);
   if (a === 'test-drive') { if (env.STUB_TESTDRIVE_FAIL) fail('test-drive failed'); console.log('test-drive ok'); process.exit(0); }
   if (a === 'db:backup') { if (env.STUB_DB_BACKUP_FAIL) fail('Backup failed.\nconnect ECONNREFUSED 127.0.0.1:54329'); console.log('backup written'); process.exit(0); }

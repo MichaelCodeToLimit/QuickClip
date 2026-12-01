@@ -69,14 +69,11 @@ export async function askAgent(taken, { advanced = false, preset = {}, allowCanc
   if (preset.role !== undefined) {
     role = String(preset.role).trim().toLowerCase();
     if (!ROLES.includes(role)) { say(roleHelp); return null; }
-  } else if (Object.keys(preset).length > 0) {
-    role = defRole; // a scripted call (flags given) is not quizzed about the optional role
+  } else if (!advanced || Object.keys(preset).length > 0) {
+    role = defRole; // only Advanced asks; the default is ceo for the first agent, engineer after that
   } else {
-    for (let tries = 0; tries < 3 && !role; tries++) {
-      const r = (await text(`${getText('Role')} (${ROLES.join(', ')})`, defRole)).trim().toLowerCase();
-      if (ROLES.includes(r)) role = r; else say(roleHelp);
-    }
-    if (!role) role = defRole;
+    const order = [defRole, ...ROLES.filter((r) => r !== defRole)]; // the default first, so just pressing Enter keeps it
+    role = order[(await menu(getText('Role'), order.map((r, i) => (i === 0 ? `${r} (${getText('recommended')})` : r)))) - 1];
   }
   const presetKey = a.kind === 'local' ? 'cwd' : a.kind === 'process' ? 'command' : 'url';
   for (let tries = 0; tries < 3; tries++) {

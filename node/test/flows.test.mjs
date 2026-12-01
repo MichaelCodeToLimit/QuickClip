@@ -29,8 +29,8 @@ async function run(answers, before = () => {}) {
   }
 }
 const done = (r) => restoreEnv(r.tmp);
-// company, agent 1 (Claude Code, name, default role), add another, agent 2 (custom command), no more, confirm
-const HAPPY = ['Acme Corp', '1', 'Boss', '', 'y', '11', 'Worker', '', 'node worker.js', 'n', 'y'];
+// company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. No role question in Simple.
+const HAPPY = ['Acme Corp', '1', 'Boss', 'y', '11', 'Worker', 'node worker.js', 'n', 'y'];
 
 test('simple setup: saying yes to the automatic start writes the sign-in start entry; saying no writes nothing', async () => {
   const yes = await run([...HAPPY, 'y']);
@@ -52,7 +52,7 @@ test('simple setup: saying yes to the automatic start writes the sign-in start e
 
 test('simple setup: choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on', async () => {
   // company, agent 1, add another = yes, type menu: 13 = Cancel, then confirm
-  const r = await run(['Acme Corp', '1', 'Boss', '', 'y', '13', 'y', 'n']);
+  const r = await run(['Acme Corp', '1', 'Boss', 'y', '13', 'y', 'n']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss']);
@@ -61,13 +61,12 @@ test('simple setup: choosing Cancel in the agent menu after "Add another agent?"
   } finally { done(r); }
 });
 
-test('simple setup: a role Paperclip does not accept is asked again, so setup does not fail later', async () => {
-  // company, agent 1, name, role "co" (invalid) then "cto", no more agents, confirm, automatic start no
-  const r = await run(['Acme Corp', '1', 'Boss', 'co', 'cto', 'n', 'y', 'n']);
+test('simple setup: asks no role; the first agent is the ceo and the next one an engineer (both valid Paperclip roles)', async () => {
+  const r = await run(HAPPY);
   try {
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /Role must be one of/);
-    assert.equal(r.state.agents[0].role, 'cto');
+    assert.doesNotMatch(r.out, /\bRole\b/);
+    assert.deepEqual(r.state.agents.map((a) => a.role), ['ceo', 'engineer']);
   } finally { done(r); }
 });
 

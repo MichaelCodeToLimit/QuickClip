@@ -30,6 +30,7 @@ export async function uninstallFlow() {
   fs.rmSync(pc.instanceDir(INSTANCE), { recursive: true, force: true });
   fs.rmSync(agentsDir(), { recursive: true, force: true });
   fs.rmSync(mainConfPath(), { force: true });
+  fs.rmSync(pc.serverLogPath(), { force: true }); // Paperclip's output, which can hold a one-time owner link
   out(`${getText('Removed')}: ${pc.instanceDir(INSTANCE)}\n`);
   out(`${getText('A backup copy was saved to')} ${backup}. ${getText('Delete it yourself when you are sure you do not need it.')}\n`);
   return 0;

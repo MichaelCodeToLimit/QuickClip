@@ -5,6 +5,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { getText, userHome, isPlain } from './ui.mjs';
+import { agentsDir } from './conf.mjs';
 
 const WIN = process.platform === 'win32';
 let current = null;
@@ -144,15 +145,36 @@ export async function onboard({ registry, service = false } = {}) {
 // The command line that starts Paperclip (used by the sign-in auto-start entry).
 export function startCommandLine() { const c = cli(); return [c.cmd, ...c.pre, 'run'].join(' '); }
 // Makes sure the server answers. Starts `paperclipai run` hidden and detached if it does not. -> boolean
-export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60)) {
+// opts.log: a file that receives Paperclip's output (it prints its one-time board-claim link at start-up, only to its log).
+export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60), { log } = {}) {
   if (await serverUp()) return true;
   try {
     const c = cli();
-    const child = WIN ? spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: userHome() })
-      : spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore', cwd: userHome() });
+    if (log) { fs.mkdirSync(path.dirname(log), { recursive: true }); fs.writeFileSync(log, '', { mode: 0o600 }); }
+    let child;
+    if (log) {
+      // Same way onboard keeps its output: file handles on the shared start() helper. (A detached shell process on Windows loses them.)
+      const fd = fs.openSync(log, 'a');
+      try { child = start(c.cmd, [...c.pre, 'run'], ['ignore', fd, fd]); } finally { fs.closeSync(fd); }
+    } else if (WIN) child = spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: userHome() });
+    else child = spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore', cwd: userHome() });
     child.on('error', () => {}); child.unref();
   } catch { return false; }
   return waitFor(serverUp, waitSec);
+}
+export const serverLogPath = () => path.join(path.dirname(agentsDir()), 'server.log');
+// The one-time link Paperclip prints (to its log) when the only admin is still the local placeholder:
+//   http://localhost:3100/board-claim/<token>?code=<code>. Signing in there and pressing Claim makes that account the instance
+//   admin and an active owner of every existing company. -> the link, or '' when none shows up within waitSec.
+export async function readBoardClaimUrl(log, waitSec = Number(process.env.CLIP_CLAIM_WAIT || 20)) {
+  const end = Date.now() + waitSec * 1000;
+  do {
+    let t = ''; try { t = fs.readFileSync(log, 'utf8'); } catch { /* not written yet */ }
+    const m = t.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').match(/https?:\/\/[^\s"']+\/board-claim\/[^\s"']+\?code=[^\s"']+/);
+    if (m) return m[0];
+    await sleep(500);
+  } while (Date.now() < end);
+  return '';
 }
 
 // Watches the server for `sec` seconds. -> false as soon as it stops answering (two misses in a row), true if it kept answering.
