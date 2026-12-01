@@ -42,6 +42,18 @@ Describe 'PowerShell flows' {
       (Setup ($script:Happy + "n`n")).Code | Should -Be 0
       Test-Path $f | Should -BeFalse
     }
+    It 'choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on' {
+      $r = Setup "Acme Corp`n1`nBoss`n`ny`n13`ny`nn`n"
+      $r.Code | Should -Be 0
+      (@((Get-FakeState $script:H).agents | ForEach-Object { $_.name }) -join ',') | Should -Be 'Boss'
+      $r.Out | Should -Match 'No more agents were added'
+    }
+    It 'a role Paperclip does not accept is asked again, so setup does not fail later' {
+      $r = Setup "Acme Corp`n1`nBoss`nco`ncto`nn`ny`nn`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Role must be one of'
+      (@((Get-FakeState $script:H).agents)[0]).role | Should -Be 'cto'
+    }
     It 'the start script starts Paperclip and says where it is' {
       (Setup $script:Happy).Code | Should -Be 0
       Stop-FakePaperclip
@@ -220,13 +232,20 @@ Describe 'PowerShell flows' {
     BeforeEach { function script:AddAgent { param([string[]]$A, [string]$Ans = '') Invoke-Wizard -ScriptName 'clip-add-agent.ps1' -Answers $Ans -ExtraArgs $A } }
     It 'adds an agent from flags without asking anything' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = AddAgent @('-Type', 'process', '-Name', 'Extra', '-Command', '"node x.js"', '-Role', 'helper')
+      $r = AddAgent @('-Type', 'process', '-Name', 'Extra', '-Command', '"node x.js"', '-Role', 'qa')
       $r.Code | Should -Be 0
       $agents = @((Get-FakeState $script:H).agents)
       $agents.Count | Should -Be 3
-      ($agents | Where-Object { $_.name -eq 'Extra' }).role | Should -Be 'helper'
+      ($agents | Where-Object { $_.name -eq 'Extra' }).role | Should -Be 'qa'
       $r.Out | Should -Match 'Extra: woke OK'
       $r.Out | Should -Not -Match 'What kind of agent'
+    }
+    It 'refuses a role Paperclip does not accept, up front, with the list' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'process', '-Name', 'Extra', '-Command', '"node x.js"', '-Role', 'helper')
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'Role must be one of: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
     }
     It 'asks only for what is missing' {
       (Setup $script:Happy).Code | Should -Be 0

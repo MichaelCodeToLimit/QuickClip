@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { say, out, getText, menu, text, yesNo } from './ui.mjs';
 import { getConf, agentConfPath } from './conf.mjs';
 import * as pc from './pc.mjs';
-import { askAgent, mainConfPath, prove, saveAgentConf } from './simple.mjs';
+import { askAgent, CANCEL, mainConfPath, prove, saveAgentConf } from './simple.mjs';
 
 // Paperclip must be running, ours to talk to, and signed in. -> boolean
 export async function ensureReady() {
@@ -68,8 +68,8 @@ export async function customizeFlow() {
       if (!agents.length) say('There are no agents yet.');
       for (const a of agents) out(`  ${a.name} (${a.adapterType}, ${a.status || '?'})\n`);
     } else if (c === 2) {
-      const ag = await askAgent(agents.map((a) => String(a.name).toLowerCase()), { advanced: true });
-      if (!ag) continue;
+      const ag = await askAgent(agents.map((a) => String(a.name).toLowerCase()), { advanced: true, allowCancel: true });
+      if (!ag || ag === CANCEL) continue;
       if (ag.adapter.kind === 'local') fs.mkdirSync(ag.config.cwd, { recursive: true });
       const r = await pc.hireAgent(co.id, { name: ag.name, role: ag.role, adapterType: ag.adapter.type, adapterConfig: ag.config, reason: `${ag.role} (added by QuickClip)` });
       if (!r.ok) { say('Could not create the agent:'); out(r.out.trim().split(/\r?\n/).slice(-4).join('\n') + '\n'); continue; }

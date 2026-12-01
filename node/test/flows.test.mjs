@@ -50,6 +50,27 @@ test('simple setup: saying yes to the automatic start writes the sign-in start e
   } finally { done(no); }
 });
 
+test('simple setup: choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on', async () => {
+  // company, agent 1, add another = yes, type menu: 13 = Cancel, then confirm
+  const r = await run(['Acme Corp', '1', 'Boss', '', 'y', '13', 'y', 'n']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss']);
+    assert.match(r.out, /No more agents were added/);
+    assert.match(r.out, /Cancel/);
+  } finally { done(r); }
+});
+
+test('simple setup: a role Paperclip does not accept is asked again, so setup does not fail later', async () => {
+  // company, agent 1, name, role "co" (invalid) then "cto", no more agents, confirm, automatic start no
+  const r = await run(['Acme Corp', '1', 'Boss', 'co', 'cto', 'n', 'y', 'n']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Role must be one of/);
+    assert.equal(r.state.agents[0].role, 'cto');
+  } finally { done(r); }
+});
+
 test('start command: starts Paperclip and prints where it is', async () => {
   const e = setupEnv();
   process.env.CLIP_PROC_MATCH = 'fake-clip';

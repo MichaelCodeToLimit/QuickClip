@@ -19,8 +19,11 @@ function Read-CompanyName {
 }
 
 # Asks about one agent. -> @{ Adapter; Name; Role; Config } or $null. $Taken holds lower-case names already used.
+# The only roles Paperclip accepts (from its own error message, real paperclipai 2026.1117.0).
+$script:Roles = @('ceo', 'cto', 'cmo', 'cfo', 'security', 'engineer', 'designer', 'pm', 'qa', 'devops', 'researcher', 'general')
 function Read-Agent {
-  param([string[]]$Taken = @(), [switch]$Advanced, [hashtable]$Preset = @{})
+  # -AllowCancel adds a "Cancel" item to the type menu (for an extra agent); choosing it returns the string 'cancel'.
+  param([string[]]$Taken = @(), [switch]$Advanced, [hashtable]$Preset = @{}, [switch]$AllowCancel)
   # $Preset (from the add-agent flags): type, name, role, cwd, model, command, url. A preset value is never asked about, and
   # a bad one is reported once and gives $null instead of asking again.
   $a = $null
@@ -32,7 +35,10 @@ function Read-Agent {
   }
   for ($t = 0; $t -lt 3 -and -not $a; $t++) {
     $labels = @($script:Adapters | ForEach-Object { if ((Test-AdapterAvailable $_).Available) { $_.Label } else { "$($_.Label) ($(Get-Text 'not installed'))" } })
-    $c = $script:Adapters[(Read-Menu (Get-Text 'What kind of agent?') $labels) - 1]
+    if ($AllowCancel) { $labels += (Get-Text 'Cancel') }
+    $pick = Read-Menu (Get-Text 'What kind of agent?') $labels
+    if ($AllowCancel -and $pick -eq $labels.Count) { return 'cancel' }
+    $c = $script:Adapters[$pick - 1]
     $d = Test-AdapterAvailable $c
     if ($d.Available) { $a = $c } else { Write-Host $d.Why }
   }
@@ -53,14 +59,19 @@ function Read-Agent {
   }
   if (-not $name) { return $null }
   $defRole = 'ceo'; if ($Taken.Count -gt 0) { $defRole = 'engineer' }
+  $roleHelp = "$(Get-Text 'Role must be one of'): $($script:Roles -join ', ')"
   if ($Preset.ContainsKey('role')) {
-    $role = ([string]$Preset['role']).Trim()
-    if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; return $null }
+    $role = ([string]$Preset['role']).Trim().ToLower()
+    if ($script:Roles -notcontains $role) { Write-Host $roleHelp; return $null }
   } elseif ($Preset.Count -gt 0) {
     $role = $defRole # a scripted call (flags given) is not quizzed about the optional role
   } else {
-    $role = (Read-Text (Get-Text 'Role') $defRole).Trim()
-    if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; $role = $defRole }
+    $role = ''
+    for ($t = 0; $t -lt 3 -and -not $role; $t++) {
+      $r = (Read-Text "$(Get-Text 'Role') ($($script:Roles -join ', '))" $defRole).Trim().ToLower()
+      if ($script:Roles -contains $r) { $role = $r } else { Write-Host $roleHelp }
+    }
+    if (-not $role) { $role = $defRole }
   }
   $presetKey = 'url'; if ($a.Kind -eq 'local') { $presetKey = 'cwd' } elseif ($a.Kind -eq 'process') { $presetKey = 'command' }
   for ($t = 0; $t -lt 3; $t++) {
@@ -85,7 +96,8 @@ function Read-Agents {
   param([switch]$Advanced)
   $agents = @()
   for ($i = 0; $i -lt 10; $i++) {
-    $ag = Read-Agent -Taken @($agents | ForEach-Object { $_.Name.ToLower() }) -Advanced:$Advanced
+    $ag = Read-Agent -Taken @($agents | ForEach-Object { $_.Name.ToLower() }) -Advanced:$Advanced -AllowCancel:($agents.Count -gt 0)
+    if ($ag -is [string]) { Write-Say 'No more agents were added.'; break }
     if (-not $ag) { Write-Say 'Could not read usable answers for that agent, so it was skipped.'; break }
     $agents += $ag
     if (-not (Read-YesNo (Get-Text 'Add another agent?') 'n')) { break }

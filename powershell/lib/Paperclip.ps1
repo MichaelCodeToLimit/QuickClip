@@ -26,7 +26,7 @@ function Start-Capture {
   param([string]$Exe, [string[]]$Arguments, [int]$TimeoutSec = 60)
   $o = [IO.Path]::GetTempFileName(); $e = [IO.Path]::GetTempFileName()
   $p = Start-Process -FilePath $Exe -ArgumentList (ConvertTo-ArgString $Arguments) `
-    -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -PassThru
+    -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -PassThru -WorkingDirectory (Get-UserHome)
   $null = $p.Handle
   return [pscustomobject]@{ Proc = $p; Out = $o; Err = $e; Deadline = (Get-Date).AddSeconds($TimeoutSec) }
 }
@@ -114,7 +114,7 @@ function Invoke-PcOnboard {
   $o = [IO.Path]::GetTempFileName(); $e = [IO.Path]::GetTempFileName()
   $old = $env:npm_config_registry
   if ($Registry) { $env:npm_config_registry = $Registry }
-  try { $p = Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('onboard', '--yes', $svc))) -RedirectStandardOutput $o -RedirectStandardError $e -WindowStyle Hidden -PassThru }
+  try { $p = Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('onboard', '--yes', $svc))) -RedirectStandardOutput $o -RedirectStandardError $e -WindowStyle Hidden -PassThru -WorkingDirectory (Get-UserHome) }
   finally { if ($Registry) { if ($null -eq $old) { Remove-Item Env:npm_config_registry -ErrorAction SilentlyContinue } else { $env:npm_config_registry = $old } } }
   $null = $p.Handle
   $wait = 600; if ($env:CLIP_ONBOARD_WAIT) { $wait = [int]$env:CLIP_ONBOARD_WAIT }
@@ -134,7 +134,7 @@ function Start-PcServer {
   if (Test-ServerUp) { return $true }
   $cli = Get-PcCli
   if (-not $cli.Exe) { return $false }
-  try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden | Out-Null } catch { return $false }
+  try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden -WorkingDirectory (Get-UserHome) | Out-Null } catch { return $false }
   for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
   return (Test-ServerUp)
 }

@@ -30,7 +30,8 @@ export function setupEnv() {
 export function restoreEnv(tmp) {
   for (const k of Object.keys(process.env)) if (!(k in ORIG)) delete process.env[k];
   Object.assign(process.env, ORIG);
-  if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+  // Programs QuickClip starts now run in the home folder (so they do not lock the QuickClip folder); give a just-stopped one a moment to let go.
+  if (tmp) fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 }
 
 export const stubLog = () => fs.readFileSync(process.env.STUB_LOG, 'utf8');

@@ -26,7 +26,8 @@ export function quoteWin(a) {
 }
 
 function start(cmd, args, stdio, env) {
-  const opts = { stdio, windowsHide: true, ...(env ? { env: { ...process.env, ...env } } : {}) };
+  // cwd = home: a long-running Paperclip must not keep the QuickClip folder open (it could not be deleted or moved).
+  const opts = { stdio, windowsHide: true, cwd: userHome(), ...(env ? { env: { ...process.env, ...env } } : {}) };
   if (WIN) {
     for (const a of args) if (!isSafeArg(a)) throw new Error(`Unsafe argument: ${a}`);
     return spawn([cmd, ...args.map(quoteWin)].join(' '), { ...opts, shell: true });
@@ -147,8 +148,8 @@ export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60))
   if (await serverUp()) return true;
   try {
     const c = cli();
-    const child = WIN ? spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true })
-      : spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore' });
+    const child = WIN ? spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: userHome() })
+      : spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore', cwd: userHome() });
     child.on('error', () => {}); child.unref();
   } catch { return false; }
   return waitFor(serverUp, waitSec);

@@ -8,15 +8,24 @@ const { addAgentFlow } = await import('../src/addagent.mjs');
 const run = (args, answers = [], before = seed) => runWith(() => addAgentFlow(args), answers, before);
 
 test('add-agent: every answer given as a flag, so nothing is asked', async () => {
-  const r = await run(['--type', 'process', '--name', 'Extra', '--command', 'node x.js', '--role', 'helper']);
+  const r = await run(['--type', 'process', '--name', 'Extra', '--command', 'node x.js', '--role', 'qa']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss', 'Extra']);
-    assert.equal(r.state.agents[1].role, 'helper');
+    assert.equal(r.state.agents[1].role, 'qa');
     assert.deepEqual(r.state.agents[1].adapterConfig, { command: 'node', args: ['x.js'] });
     assert.match(r.out, /Extra: woke OK/);
     assert.doesNotMatch(r.out, /What kind of agent\?/);
     assert.ok(fs.existsSync(path.join(process.env.CLIP_HOME, 'agents', 'Extra.conf')));
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('add-agent: a role Paperclip does not accept is refused up front with the list', async () => {
+  const r = await run(['--type', 'process', '--name', 'Extra', '--command', 'node x.js', '--role', 'helper']);
+  try {
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /Role must be one of: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general/);
+    assert.equal(r.state.agents.length, 1);
   } finally { restoreEnv(r.tmp); }
 });
 

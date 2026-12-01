@@ -27,7 +27,11 @@ export async function askCompanyName() {
 // Asks about one agent. -> { adapter, name, role, config } or null. `taken` holds lower-case names already used.
 // preset (from the add-agent command's flags): { type, name, role, cwd, model, command, url }. A preset value is never
 // asked about, and a bad one is reported once and gives null instead of asking again.
-export async function askAgent(taken, { advanced = false, preset = {} } = {}) {
+// allowCancel adds a "Cancel" item to the type menu (for an extra agent); choosing it returns CANCEL.
+export const CANCEL = 'cancel';
+// The only roles Paperclip accepts (from its own error message, real paperclipai 2026.1117.0).
+export const ROLES = ['ceo', 'cto', 'cmo', 'cfo', 'security', 'engineer', 'designer', 'pm', 'qa', 'devops', 'researcher', 'general'];
+export async function askAgent(taken, { advanced = false, preset = {}, allowCancel = false } = {}) {
   let a = null;
   if (preset.type !== undefined) {
     a = ADAPTERS.find((x) => x.key === String(preset.type).toLowerCase()) || null;
@@ -37,7 +41,10 @@ export async function askAgent(taken, { advanced = false, preset = {} } = {}) {
   }
   for (let tries = 0; tries < 3 && !a; tries++) {
     const labels = ADAPTERS.map((x) => (detect(x).available ? x.label : `${x.label} (${getText('not installed')})`));
-    const c = ADAPTERS[(await menu(getText('What kind of agent?'), labels)) - 1];
+    if (allowCancel) labels.push(getText('Cancel'));
+    const pick = await menu(getText('What kind of agent?'), labels);
+    if (allowCancel && pick === labels.length) return CANCEL;
+    const c = ADAPTERS[pick - 1];
     const d = detect(c);
     if (d.available) a = c; else say(d.why);
   }
@@ -58,14 +65,18 @@ export async function askAgent(taken, { advanced = false, preset = {} } = {}) {
   if (!name) return null;
   const defRole = taken.length ? 'engineer' : 'ceo';
   let role;
+  const roleHelp = `${getText('Role must be one of')}: ${ROLES.join(', ')}`;
   if (preset.role !== undefined) {
-    role = String(preset.role).trim();
-    if (!role || !pc.isSafeArg(role)) { say(NOT_ALLOWED); return null; }
+    role = String(preset.role).trim().toLowerCase();
+    if (!ROLES.includes(role)) { say(roleHelp); return null; }
   } else if (Object.keys(preset).length > 0) {
     role = defRole; // a scripted call (flags given) is not quizzed about the optional role
   } else {
-    role = (await text(getText('Role'), defRole)).trim();
-    if (!role || !pc.isSafeArg(role)) { say(NOT_ALLOWED); role = defRole; }
+    for (let tries = 0; tries < 3 && !role; tries++) {
+      const r = (await text(`${getText('Role')} (${ROLES.join(', ')})`, defRole)).trim().toLowerCase();
+      if (ROLES.includes(r)) role = r; else say(roleHelp);
+    }
+    if (!role) role = defRole;
   }
   const presetKey = a.kind === 'local' ? 'cwd' : a.kind === 'process' ? 'command' : 'url';
   for (let tries = 0; tries < 3; tries++) {
@@ -85,7 +96,8 @@ export async function askAgent(taken, { advanced = false, preset = {} } = {}) {
 export async function askAgents({ advanced = false } = {}) {
   const agents = [];
   for (let i = 0; i < 10; i++) {
-    const ag = await askAgent(agents.map((x) => x.name.toLowerCase()), { advanced });
+    const ag = await askAgent(agents.map((x) => x.name.toLowerCase()), { advanced, allowCancel: agents.length > 0 });
+    if (ag === CANCEL) { say('No more agents were added.'); break; }
     if (!ag) { say('Could not read usable answers for that agent, so it was skipped.'); break; }
     agents.push(ag);
     if (!(await yesNo(getText('Add another agent?'), 'n'))) break;
