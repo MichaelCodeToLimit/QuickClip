@@ -4,6 +4,7 @@ import { say, out, getText, menu, yesNo } from './ui.mjs';
 import { agentsDir } from './conf.mjs';
 import * as pc from './pc.mjs';
 import { mainConfPath } from './simple.mjs';
+import { disableAutostart } from './autostart.mjs';
 
 const INSTANCE = 'default';
 
@@ -17,6 +18,7 @@ export async function uninstallFlow() {
   if (c === 2) {
     if (!(await pc.stopServer())) { say('Paperclip did not stop. Stop it yourself, then run this again.'); return 1; }
     await pc.pcRun(['service', 'uninstall', '--instance', INSTANCE], 60); // best effort: there may be no service
+    if (disableAutostart()) say('Removed the automatic start when you sign in.');
     say('Stopped Paperclip and removed its background service. Your companies, agents and data were kept.');
     return 0;
   }
@@ -24,6 +26,7 @@ export async function uninstallFlow() {
   if (!(await yesNo(getText('Remove everything now?'), 'n'))) { say('Nothing was changed.'); return 0; }
   if (!(await pc.stopServer())) { say('Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.'); return 1; }
   const backup = await pc.backupInstance(INSTANCE);
+  if (disableAutostart()) say('Removed the automatic start when you sign in.');
   fs.rmSync(pc.instanceDir(INSTANCE), { recursive: true, force: true });
   fs.rmSync(agentsDir(), { recursive: true, force: true });
   fs.rmSync(mainConfPath(), { force: true });

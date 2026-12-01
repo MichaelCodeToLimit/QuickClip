@@ -10,6 +10,7 @@ function Invoke-UninstallFlow {
   if ($c -eq 2) {
     if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop. Stop it yourself, then run this again.'; return 1 }
     Invoke-Pc -Arguments @('service', 'uninstall', '--instance', $inst) -TimeoutSec 60 | Out-Null # best effort: there may be no service
+    if (Disable-Autostart) { Write-Say 'Removed the automatic start when you sign in.' }
     Write-Say 'Stopped Paperclip and removed its background service. Your companies, agents and data were kept.'
     return 0
   }
@@ -17,6 +18,7 @@ function Invoke-UninstallFlow {
   if (-not (Read-YesNo (Get-Text 'Remove everything now?') 'n')) { Write-Say 'Nothing was changed.'; return 0 }
   if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.'; return 1 }
   $backup = Backup-Instance $inst
+  if (Disable-Autostart) { Write-Say 'Removed the automatic start when you sign in.' }
   Remove-Item -LiteralPath (Get-InstanceDir $inst) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-AgentsDir) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-MainConfPath) -Force -ErrorAction SilentlyContinue

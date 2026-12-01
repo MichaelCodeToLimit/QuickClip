@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**The Paperclip page says "Paperclip is offline".** Paperclip's server is not running (the page cannot reach it). Run `clip-start` (double-click `clip-start.bat` or `clip-start.command`); it starts Paperclip hidden and prints the address when it answers. At the end of setup QuickClip asks whether Paperclip should start by itself when you sign in. If you said yes, it wrote one small start-up entry (Windows: a `QuickClip Paperclip.cmd` file in your Startup folder; macOS: a LaunchAgent; Linux: an autostart file), and `clip-uninstall` removes it. The entry is only written, not run, so it first takes effect the next time you sign in. This was tested with fake programs only; whether your own sign-in really starts Paperclip is unverified, so restart and check once.
+
 **"Paperclip needs Node.js 24.11 or newer."** Install the current LTS from nodejs.org, open a new terminal window, run QuickClip again.
 
 **"E404" while installing.** Your npm points at a private registry (for example GitHub Packages). QuickClip retries once with `https://registry.npmjs.org`. If that also fails, check your internet connection.
@@ -14,6 +16,6 @@
 
 **"This text is not allowed."** Remove `& | % < > ^` or backticks from the name or command.
 
-**Removing an agent says Paperclip's own backup failed.** On a real run Paperclip's `db:backup` failed with `ECONNREFUSED 127.0.0.1:54329` (its database was on port 54330). QuickClip then offers its own copy: it stops Paperclip for a moment, copies the instance folder, and starts Paperclip again before removing the agent.
+**Removing an agent says Paperclip's own backup failed.** On a real run Paperclip's `db:backup` failed with `ECONNREFUSED 127.0.0.1:54329`. Probable cause, not confirmed: a leftover embedded database had pushed Paperclip's own to port 54330, so the backup looked on the wrong port. QuickClip then offers its own copy: it stops Paperclip for a moment, copies the instance folder, and starts Paperclip again before removing the agent.
 
 **Paperclip stopped answering after setup said an agent woke OK.** Seen on one Windows machine with a Claude Code agent: Paperclip's own server crashed (`Error: read ENOTCONN`) about 15 to 20 seconds after the wake, so the agent never ran. QuickClip now watches Paperclip for 40 seconds after waking a local agent and reports this as `Paperclip stopped right after the wake` (exit code 1). `woke OK` alone only means the wake request was accepted. Restart Paperclip with `npx paperclipai run`; a custom-command agent does not trigger it. If this happens to you, please report it to Paperclip.

@@ -32,6 +32,37 @@ const done = (r) => restoreEnv(r.tmp);
 // company, agent 1 (Claude Code, name, default role), add another, agent 2 (custom command), no more, confirm
 const HAPPY = ['Acme Corp', '1', 'Boss', '', 'y', '11', 'Worker', '', 'node worker.js', 'n', 'y'];
 
+test('simple setup: saying yes to the automatic start writes the sign-in start entry; saying no writes nothing', async () => {
+  const yes = await run([...HAPPY, 'y']);
+  try {
+    assert.equal(yes.code, 0, yes.out);
+    const { autostartFile } = await import('../src/autostart.mjs');
+    const f = autostartFile();
+    assert.ok(fs.existsSync(f), yes.out);
+    assert.match(fs.readFileSync(f, 'utf8'), /run/);
+    assert.match(yes.out, /start by itself/i);
+  } finally { done(yes); }
+  const no = await run([...HAPPY, 'n']);
+  try {
+    assert.equal(no.code, 0, no.out);
+    const { autostartFile } = await import('../src/autostart.mjs');
+    assert.ok(!fs.existsSync(autostartFile()));
+  } finally { done(no); }
+});
+
+test('start command: starts Paperclip and prints where it is', async () => {
+  const e = setupEnv();
+  process.env.CLIP_PROC_MATCH = 'fake-clip';
+  try {
+    await pc.onboard({});
+    const { runCli } = await import('./helpers.mjs');
+    const r = await runCli(['start']);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Paperclip is running/);
+    assert.equal(await pc.serverUp(), true);
+  } finally { await pc.stopServer(); restoreEnv(e.tmp); }
+});
+
 test('simple setup: installs, creates the company and two agents, and proves each one', async () => {
   const r = await run(HAPPY);
   try {

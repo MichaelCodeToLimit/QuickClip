@@ -14,7 +14,7 @@ export function setupEnv() {
   fs.mkdirSync(home, { recursive: true });
   Object.assign(process.env, {
     CLIP_TEST: '1', USERPROFILE: home, HOME: home,
-    CLIP_HOME: path.join(tmp, 'c h'), CLIP_BACKUP_ROOT: path.join(tmp, 'backups'),
+    CLIP_HOME: path.join(tmp, 'c h'), CLIP_BACKUP_ROOT: path.join(tmp, 'backups'), CLIP_AUTOSTART_DIR: path.join(tmp, 'autostart'),
     STUB_LOG: path.join(tmp, 'stub.log'),
     PATH: FAKES + path.delimiter + ORIG.PATH,
     CLIP_TEST_TIMEOUT: '6', CLIP_WAKE_WATCH: '2',

@@ -30,6 +30,25 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match "http://localhost:$($env:CLIP_PORT)"
       Test-Path "$env:CLIP_HOME\agents\Boss.conf" | Should -BeTrue
     }
+    It 'saying yes to the automatic start writes the sign-in start entry; saying no writes nothing' {
+      $r = Setup ($script:Happy + "y`n")
+      $r.Code | Should -Be 0
+      $f = Join-Path $env:CLIP_AUTOSTART_DIR 'QuickClip Paperclip.cmd'
+      Test-Path $f | Should -BeTrue
+      (Get-Content -Raw $f) | Should -Match ' run'
+      $r.Out | Should -Match 'start by itself'
+      Remove-Item -Recurse -Force (Join-Path $script:H '.paperclip'), $env:CLIP_AUTOSTART_DIR -ErrorAction SilentlyContinue
+      Stop-FakePaperclip
+      (Setup ($script:Happy + "n`n")).Code | Should -Be 0
+      Test-Path $f | Should -BeFalse
+    }
+    It 'the start script starts Paperclip and says where it is' {
+      (Setup $script:Happy).Code | Should -Be 0
+      Stop-FakePaperclip
+      $r = Invoke-Wizard -ScriptName 'clip-start.ps1' -Answers ''
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Paperclip is running'
+    }
     It 'a foreign program on the port stops the wizard before anything is installed' {
       $p = Start-Process node -ArgumentList '-e', "`"require('http').createServer((q,r)=>r.end('hello')).listen($env:CLIP_PORT,'127.0.0.1');setTimeout(()=>process.exit(),60000)`"" -WindowStyle Hidden -PassThru
       try {
@@ -271,6 +290,15 @@ Describe 'PowerShell flows' {
       Test-Path "$env:CLIP_HOME\agents\Boss.conf" | Should -BeFalse
       $r.Out | Should -Match 'Removed'
       $r.Out | Should -Match 'backup'
+    }
+    It 'removing everything also removes the automatic start entry' {
+      (Setup ($script:Happy + "y`n")).Code | Should -Be 0
+      $f = Join-Path $env:CLIP_AUTOSTART_DIR 'QuickClip Paperclip.cmd'
+      Test-Path $f | Should -BeTrue
+      $r = Uninst "1`ny`n"
+      $r.Code | Should -Be 0
+      Test-Path $f | Should -BeFalse
+      $r.Out | Should -Match 'automatic start'
     }
     It 'cancel changes nothing, and with nothing installed it says so' {
       (Setup $script:Happy).Code | Should -Be 0

@@ -6,6 +6,7 @@ import { setConf, agentConfPath, agentsDir } from './conf.mjs';
 import * as pc from './pc.mjs';
 import { ADAPTERS, detect, buildAdapterConfig } from './adapters.mjs';
 import { preflight } from './preflight.mjs';
+import { enableAutostart } from './autostart.mjs';
 
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$/;
 const NOT_ALLOWED = 'That text is not allowed (it contains one of & | % < > ^ or a backtick).';
@@ -229,7 +230,12 @@ export async function setupFlow({ advanced = false, askOptions = null } = {}) {
   out('\n');
   if (failed) { out(`${failed} ${getText('agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.')}\n`); }
   else say('Done! Your company is ready.');
+  if (!o.service && (await yesNo(getText('Start Paperclip automatically when you sign in to this computer?'), 'y'))) {
+    const f = enableAutostart();
+    if (f) out(`${getText('Paperclip will start by itself when you sign in. Entry:')} ${f}\n`);
+    else say('Could not set up the automatic start. You can start Paperclip with the start script instead.');
+  }
   if (await pc.serverUp()) out(`${getText('Open Paperclip')}: ${pc.baseUrl()}\n`);
-  else say('Paperclip is not running now. Start it with: npx paperclipai run');
+  else say('Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run');
   return failed ? 1 : 0;
 }

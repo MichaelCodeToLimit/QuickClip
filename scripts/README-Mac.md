@@ -17,12 +17,12 @@ Sets up [Paperclip](https://github.com/paperclipai/paperclip) and hires your AI 
 
 Files downloaded from the web are blocked until you allow them. Pick one:
 
-- Right-click `clip-setup.command`, choose **Open**, then **Open** again. Do the same once for `clip-customize.command` and `clip-uninstall.command`.
+- Right-click `clip-setup.command`, choose **Open**, then **Open** again. Do the same once for `clip-customize.command`, `clip-start.command`, `clip-add-agent.command` and `clip-uninstall.command`.
 - Or in Terminal, from this folder:
 
 ```
 xattr -dr com.apple.quarantine .
-chmod +x clip-setup.command clip-customize.command clip-uninstall.command
+chmod +x clip-setup.command clip-customize.command clip-start.command clip-add-agent.command clip-uninstall.command
 ```
 
 ### Or run it from Terminal

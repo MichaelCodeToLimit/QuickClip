@@ -236,8 +236,13 @@ function Invoke-SetupFlow {
   Write-Host ''
   if ($failed -gt 0) { Write-Host "$failed $(Get-Text 'agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.')" }
   else { Write-Say 'Done! Your company is ready.' }
+  if (Read-YesNo (Get-Text 'Start Paperclip automatically when you sign in to this computer?') 'y') {
+    $af = Enable-Autostart
+    if ($af) { Write-Host "$(Get-Text 'Paperclip will start by itself when you sign in. Entry:') $af" }
+    else { Write-Say 'Could not set up the automatic start. You can start Paperclip with the start script instead.' }
+  }
   if (Test-ServerUp) { Write-Host "$(Get-Text 'Open Paperclip'): $(Get-ClipBaseUrl)" }
-  else { Write-Say 'Paperclip is not running now. Start it with: npx paperclipai run' }
+  else { Write-Say 'Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run' }
   if ($failed -gt 0) { return 1 } else { return 0 }
 }
 function Invoke-SimpleFlow { return (Invoke-SetupFlow) }

@@ -14,8 +14,13 @@ for (let i = 0; i < rest.length; i++) {
   else if (rest[i] === '--lang') process.env.CLIP_LANG = rest[++i];
   else extra.push(rest[i]);
 }
+if (cmd === 'start') { // start the server (Paperclip is offline) and stop
+  const pc = await import('./pc.mjs');
+  if (await pc.startServer()) { out(`${getText('Paperclip is running')}: ${pc.baseUrl()}\n`); process.exit(0); }
+  out(`${getText('Paperclip did not start. Try: npx paperclipai run')}\n`); process.exit(1);
+}
 if (!['setup', 'customize', 'uninstall', 'add-agent'].includes(cmd)) {
-  out('Usage: quickclip setup [--mode simple|advanced] [--lang xx]\n       quickclip customize [--lang xx]\n       quickclip add-agent [--type T] [--name N] [--role R] [--command C] [--url U] [--cwd D] [--model M]\n       quickclip uninstall [--lang xx]\n');
+  out('Usage: quickclip start\n       quickclip setup [--mode simple|advanced] [--lang xx]\n       quickclip customize [--lang xx]\n       quickclip add-agent [--type T] [--name N] [--role R] [--command C] [--url U] [--cwd D] [--model M]\n       quickclip uninstall [--lang xx]\n');
   process.exit(2);
 }
 needTty();

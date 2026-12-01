@@ -6,4 +6,6 @@ Run `clip-uninstall`. You get three choices:
 2. **Only stop Paperclip and remove its background service.** Keeps all your companies, agents and data.
 3. **Cancel.** Nothing changes.
 
+Both of the first two choices also remove the sign-in start-up entry that setup can create (see Troubleshooting, "Paperclip is offline").
+
 QuickClip does not remove Paperclip's program or `~/.paperclip/cli`. To remove a managed install, run `paperclipai uninstall`.

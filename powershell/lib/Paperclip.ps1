@@ -138,6 +138,31 @@ function Start-PcServer {
   for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
   return (Test-ServerUp)
 }
+# ---- start Paperclip when the person signs in: one .cmd file in the user's Startup folder (no admin rights).
+# CLIP_AUTOSTART_DIR overrides the folder (tests); with CLIP_TEST and no override nothing is written.
+function Get-AutostartFile {
+  if ($env:CLIP_AUTOSTART_DIR) { return (Join-Path $env:CLIP_AUTOSTART_DIR 'QuickClip Paperclip.cmd') }
+  if ($env:CLIP_TEST) { return $null }
+  $appData = $env:APPDATA; if (-not $appData) { $appData = Join-Path (Get-UserHome) 'AppData\Roaming' }
+  return (Join-Path $appData 'Microsoft\Windows\Start Menu\Programs\Startup\QuickClip Paperclip.cmd')
+}
+# -> the file written, or $null
+function Enable-Autostart {
+  $f = Get-AutostartFile
+  $cli = Get-PcCli
+  if (-not $f -or -not $cli.Exe) { return $null }
+  $line = '"' + $cli.Exe + '" ' + (ConvertTo-ArgString (@($cli.Pre) + @('run')))
+  New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
+  [IO.File]::WriteAllText($f, "@echo off`r`nstart `"`" /min cmd /c $line`r`n")
+  return $f
+}
+# -> $true when an entry was removed
+function Disable-Autostart {
+  $f = Get-AutostartFile
+  if (-not $f -or -not (Test-Path -LiteralPath $f)) { return $false }
+  Remove-Item -LiteralPath $f -Force
+  return $true
+}
 # Watches the server for -Sec seconds. -> $false as soon as it stops answering (two misses in a row), $true if it kept answering.
 function Watch-PcServer {
   param([int]$Sec)

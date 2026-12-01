@@ -140,6 +140,8 @@ export async function onboard({ registry, service = false } = {}) {
   if (exit) try { fs.rmSync(log, { force: true }); } catch { /* still in use */ }
   return { ok, e404: /E404/.test(out), out };
 }
+// The command line that starts Paperclip (used by the sign-in auto-start entry).
+export function startCommandLine() { const c = cli(); return [c.cmd, ...c.pre, 'run'].join(' '); }
 // Makes sure the server answers. Starts `paperclipai run` hidden and detached if it does not. -> boolean
 export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60)) {
   if (await serverUp()) return true;

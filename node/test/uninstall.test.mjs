@@ -37,6 +37,16 @@ test('uninstall: removing everything backs up first, deletes the instance and Qu
   } finally { restoreEnv(r.tmp); }
 });
 
+test('uninstall: removes the automatic start entry too', async () => {
+  const { autostartFile } = await import('../src/autostart.mjs');
+  const r = await flow(['1', 'y'], async () => { await seed(); fs.mkdirSync(process.env.CLIP_AUTOSTART_DIR, { recursive: true }); fs.writeFileSync(autostartFile(), 'x'); });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.ok(!fs.existsSync(autostartFile()));
+    assert.match(r.out, /automatic start/i);
+  } finally { restoreEnv(r.tmp); }
+});
+
 test('uninstall: cancel changes nothing', async () => {
   const r = await flow(['3']);
   try { assert.equal(r.code, 0); assert.ok(fs.existsSync(inst(r.home))); assert.doesNotMatch(log(), /service uninstall/); } finally { restoreEnv(r.tmp); }
