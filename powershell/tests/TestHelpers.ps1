@@ -20,7 +20,7 @@ function New-TestEnv {
   $env:CLIP_PORT = [string](Get-Random -Minimum 30000 -Maximum 50000)
   $env:CLIP_PROC_MATCH = 'fake-clip'
   $env:CLIP_WAKE_WATCH = '2'
-  foreach ($v in 'STUB_E404','STUB_FAIL_ONBOARD','STUB_PENDING','STUB_WAKE_FAIL','STUB_AUTH_FAIL','STUB_NO_HEALTH','STUB_ONBOARD_BLOCKS','STUB_DB_BACKUP_FAIL','STUB_CRASH_ON_WAKE','STUB_NPM_REGISTRY') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
+  foreach ($v in 'STUB_E404','STUB_FAIL_ONBOARD','STUB_PENDING','STUB_WAKE_FAIL','STUB_AUTH_FAIL','STUB_NO_HEALTH','STUB_ONBOARD_BLOCKS','STUB_DB_BACKUP_FAIL','STUB_CRASH_ON_WAKE','STUB_LOGIN_FAIL','STUB_NPM_REGISTRY') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
   return $h
 }
 
@@ -45,7 +45,7 @@ function Invoke-Wizard {
 function Get-StubLog { param([string]$Tmp) return (Get-Content -Raw (Join-Path $Tmp 'stub.log')) }
 function Restore-TestEnv {
   $env:PATH = $script:OrigPath; $env:USERPROFILE = $script:OrigUserProfile; $env:HOME = $script:OrigHome
-  foreach ($v in 'CLIP_TEST','CLIP_HOME','CLIP_BACKUP_ROOT','STUB_LOG','CLIP_TEST_TIMEOUT','CLIP_PORT','CLIP_PROC_MATCH','CLIP_WAKE_WATCH','CLIP_CONF','STUB_E404','STUB_FAIL_ONBOARD','STUB_PENDING','STUB_WAKE_FAIL','STUB_AUTH_FAIL','STUB_NO_HEALTH','STUB_ONBOARD_BLOCKS','STUB_DB_BACKUP_FAIL','STUB_CRASH_ON_WAKE','STUB_NPM_REGISTRY') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
+  foreach ($v in 'CLIP_TEST','CLIP_HOME','CLIP_BACKUP_ROOT','STUB_LOG','CLIP_TEST_TIMEOUT','CLIP_PORT','CLIP_PROC_MATCH','CLIP_WAKE_WATCH','CLIP_CONF','STUB_E404','STUB_FAIL_ONBOARD','STUB_PENDING','STUB_WAKE_FAIL','STUB_AUTH_FAIL','STUB_NO_HEALTH','STUB_ONBOARD_BLOCKS','STUB_DB_BACKUP_FAIL','STUB_CRASH_ON_WAKE','STUB_LOGIN_FAIL','STUB_NPM_REGISTRY') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
 }
 
 # The fake Paperclip server keeps running for up to 30 s, so every test stops it.

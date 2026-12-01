@@ -20,8 +20,16 @@ function Read-CompanyName {
 
 # Asks about one agent. -> @{ Adapter; Name; Role; Config } or $null. $Taken holds lower-case names already used.
 function Read-Agent {
-  param([string[]]$Taken = @(), [switch]$Advanced)
+  param([string[]]$Taken = @(), [switch]$Advanced, [hashtable]$Preset = @{})
+  # $Preset (from the add-agent flags): type, name, role, cwd, model, command, url. A preset value is never asked about, and
+  # a bad one is reported once and gives $null instead of asking again.
   $a = $null
+  if ($Preset.ContainsKey('type')) {
+    $a = $script:Adapters | Where-Object { $_.Key -eq ([string]$Preset['type']).ToLower() } | Select-Object -First 1
+    if (-not $a) { Write-Host "$(Get-Text 'Unknown agent type') `"$($Preset['type'])`". $(Get-Text 'Choose one of'): $(($script:Adapters | ForEach-Object { $_.Key }) -join ', ')"; return $null }
+    $d = Test-AdapterAvailable $a
+    if (-not $d.Available) { Write-Host $d.Why; return $null }
+  }
   for ($t = 0; $t -lt 3 -and -not $a; $t++) {
     $labels = @($script:Adapters | ForEach-Object { if ((Test-AdapterAvailable $_).Available) { $_.Label } else { "$($_.Label) ($(Get-Text 'not installed'))" } })
     $c = $script:Adapters[(Read-Menu (Get-Text 'What kind of agent?') $labels) - 1]
@@ -30,6 +38,12 @@ function Read-Agent {
   }
   if (-not $a) { return $null }
   $name = ''
+  if ($Preset.ContainsKey('name')) {
+    $n = ([string]$Preset['name']).Trim()
+    if ($n -notmatch '^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$') { Write-Say 'Use letters, numbers, spaces, - and _ (up to 40 characters).'; return $null }
+    if ($Taken -contains $n.ToLower()) { Write-Say 'You already have an agent with that name.'; return $null }
+    $name = $n
+  }
   for ($t = 0; $t -lt 3 -and -not $name; $t++) {
     $def = 'CEO'; if ($Taken.Count -gt 0) { $def = "$($a.Key)-agent" }
     $n = (Read-Text (Get-Text 'Name this agent') $def).Trim()
@@ -39,21 +53,30 @@ function Read-Agent {
   }
   if (-not $name) { return $null }
   $defRole = 'ceo'; if ($Taken.Count -gt 0) { $defRole = 'engineer' }
-  $role = (Read-Text (Get-Text 'Role') $defRole).Trim()
-  if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; $role = $defRole }
+  if ($Preset.ContainsKey('role')) {
+    $role = ([string]$Preset['role']).Trim()
+    if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; return $null }
+  } elseif ($Preset.Count -gt 0) {
+    $role = $defRole # a scripted call (flags given) is not quizzed about the optional role
+  } else {
+    $role = (Read-Text (Get-Text 'Role') $defRole).Trim()
+    if (-not $role -or -not (Test-SafeArg $role)) { Write-Say $script:NotAllowed; $role = $defRole }
+  }
+  $presetKey = 'url'; if ($a.Kind -eq 'local') { $presetKey = 'cwd' } elseif ($a.Kind -eq 'process') { $presetKey = 'command' }
   for ($t = 0; $t -lt 3; $t++) {
     $ans = @{}
     if ($a.Kind -eq 'local') {
       $def = Join-Path (Join-Path (Get-UserHome) 'paperclip-agents') (Get-Slug $name)
-      if ($Advanced) { $ans['cwd'] = (Read-Text (Get-Text 'Work folder (full path)') $def).Trim(); $ans['model'] = (Read-Text (Get-Text 'Model (leave empty for the default)') '').Trim() }
-      else { $ans['cwd'] = $def }
-    } elseif ($a.Kind -eq 'process') { $ans['command'] = Read-Text (Get-Text 'Command to run (for example: node worker.js)') '' }
-    else {
+      if ($Preset.ContainsKey('cwd')) { $ans['cwd'] = $Preset['cwd'] } elseif ($Advanced) { $ans['cwd'] = (Read-Text (Get-Text 'Work folder (full path)') $def).Trim() } else { $ans['cwd'] = $def }
+      if ($Preset.ContainsKey('model')) { $ans['model'] = $Preset['model'] } elseif ($Advanced) { $ans['model'] = (Read-Text (Get-Text 'Model (leave empty for the default)') '').Trim() }
+    } elseif ($a.Kind -eq 'process') {
+      if ($Preset.ContainsKey('command')) { $ans['command'] = $Preset['command'] } else { $ans['command'] = Read-Text (Get-Text 'Command to run (for example: node worker.js)') '' }
+    } else {
       $q = 'Webhook address (http:// or https://)'; if ($a.Kind -eq 'ws') { $q = 'Gateway address (ws:// or wss://)' }
-      $ans['url'] = Read-Text (Get-Text $q) ''
+      if ($Preset.ContainsKey('url')) { $ans['url'] = $Preset['url'] } else { $ans['url'] = Read-Text (Get-Text $q) '' }
     }
     $r = New-AdapterConfig $a $ans
-    if ($r.Error) { Write-Host $r.Error; continue }
+    if ($r.Error) { Write-Host $r.Error; if ($Preset.ContainsKey($presetKey)) { return $null }; continue }
     return [pscustomobject]@{ Adapter = $a; Name = $name; Role = $role; Config = $r.Config }
   }
   return $null

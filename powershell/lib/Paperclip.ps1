@@ -236,6 +236,40 @@ function Test-PcAgent {
   return [pscustomobject]@{ Ok = $false; Reason = $line }
 }
 
+# ---- login mode (Paperclip's "authenticated" mode): an owner account with an email and a password.
+# Real paperclipai 2026.1117.0: the mode lives in config.json (server.deploymentMode). `auth bootstrap-ceo` reads that saved
+# value, not the PAPERCLIP_DEPLOYMENT_MODE variable, and needs --force because a fresh local instance already has an admin.
+function Get-InstanceConfigPath { param([string]$Name = 'default') return (Join-Path (Get-InstanceDir $Name) 'config.json') }
+function Get-DeploymentMode {
+  try { $m = [regex]::Match((Get-Content -Raw -LiteralPath (Get-InstanceConfigPath)), '"deploymentMode"\s*:\s*"([^"]*)"'); if ($m.Success) { return $m.Groups[1].Value } } catch { }
+  return ''
+}
+# Replaces only that one setting in the text: re-saving the whole file through ConvertTo-Json would rewrite its dates in
+# Windows PowerShell 5.1. -> $true when exactly one setting was found and changed
+function Set-DeploymentMode {
+  param([string]$Mode)
+  $f = Get-InstanceConfigPath
+  $t = [IO.File]::ReadAllText($f)
+  if (([regex]::Matches($t, '"deploymentMode"\s*:\s*"[^"]*"')).Count -ne 1) { return $false }
+  [IO.File]::WriteAllText($f, [regex]::Replace($t, '"deploymentMode"\s*:\s*"[^"]*"', ('"deploymentMode": "' + $Mode + '"')))
+  return $true
+}
+# -> @{ Ok; Url; Out }: a one-time link where the person types their own email and password
+function New-OwnerInvite {
+  param([int]$Hours = 24)
+  $r = Invoke-Pc -Arguments @('auth', 'bootstrap-ceo', '--force', '--expires-hours', [string]$Hours) -TimeoutSec 120
+  $o = ([string]$r.Output) -replace '\x1b\[[0-9;?]*[A-Za-z]', ''
+  $m = [regex]::Match($o, 'https?://\S+/invite/\S+')
+  return [pscustomobject]@{ Ok = $m.Success; Url = $m.Value; Out = $o }
+}
+# Browser approval, so QuickClip can sign in once login mode is on. Runs attached to the console. -> boolean
+function Invoke-PcAuthLogin {
+  $cli = Get-PcCli
+  if (-not $cli.Exe) { return $false }
+  $p = Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('auth', 'login', '--no-browser'))) -NoNewWindow -Wait -PassThru
+  return ($p.ExitCode -eq 0)
+}
+
 # ---- the instance folder (database and master key live here)
 function Get-PaperclipRoot { return (Join-Path (Get-UserHome) '.paperclip') }
 function Get-InstanceDir { param([string]$Name = 'default') return (Join-Path (Join-Path (Get-PaperclipRoot) 'instances') $Name) }

@@ -17,7 +17,7 @@ You need [Node.js 24.11 or newer](https://nodejs.org) (Paperclip needs it too). 
 | Node.js (Windows, Mac, Linux) | `node node/bin/quickclip.mjs setup` or double-click `node/clip-setup.bat` / `node/clip-setup.command` |
 | PowerShell (Windows) | double-click `powershell/clip-setup.bat` |
 
-Other commands: `clip-customize` (add, remove, re-test agents) and `clip-uninstall` (stop Paperclip, or reset it).
+Other commands: `clip-add-agent` (add one agent), `clip-customize` (add, remove, re-test agents; optional owner login with your own email and password) and `clip-uninstall` (stop Paperclip, or reset it).
 
 ## What it does
 

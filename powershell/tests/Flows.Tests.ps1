@@ -141,7 +141,7 @@ Describe 'PowerShell flows' {
   Context 'Customise' {
     It 'lists, adds and tests agents of the company' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n5`n"
+      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n6`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'Boss'
       $r.Out | Should -Match 'Extra: woke OK'
@@ -150,9 +150,9 @@ Describe 'PowerShell flows' {
     }
     It 'removing an agent backs up the database first and needs a yes' {
       (Setup $script:Happy).Code | Should -Be 0
-      (Cust "3`n1`nn`n5`n").Code | Should -Be 0
+      (Cust "3`n1`nn`n6`n").Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 2
-      $r = Cust "3`n1`ny`n5`n"
+      $r = Cust "3`n1`ny`n6`n"
       $r.Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
       Get-StubLog -Tmp $script:Tmp | Should -Match 'db:backup'
@@ -161,7 +161,7 @@ Describe 'PowerShell flows' {
     It "when Paperclip's own backup fails, QuickClip offers its own copy and then removes" {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_DB_BACKUP_FAIL = '1'
-      $r = Cust "3`n1`ny`ny`n5`n"
+      $r = Cust "3`n1`ny`ny`n6`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'own backup failed'
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
@@ -171,10 +171,75 @@ Describe 'PowerShell flows' {
     It 'testing again reports a refusal with its reason' {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_WAKE_FAIL = '1'
-      (Cust "4`n5`n").Out | Should -Match 'Boss: .*not logged in'
+      (Cust "4`n6`n").Out | Should -Match 'Boss: .*not logged in'
+    }
+    It 'owner login switches Paperclip to login mode, shows the invite link and connects QuickClip' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "5`ny`n`n6`n"
+      $r.Code | Should -Be 0
+      ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'authenticated'
+      $r.Out | Should -Match 'invite/FAKETOKEN'
+      $log = Get-StubLog -Tmp $script:Tmp
+      $log | Should -Match 'auth bootstrap-ceo --force'
+      $log | Should -Match 'auth login'
+    }
+    It 'declining the owner login changes nothing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "5`nn`n6`n"
+      ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'local_trusted'
+      Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'bootstrap-ceo'
+      $r.Out | Should -Match 'Nothing was changed'
     }
     It 'with no company set up it says so and exits 1' {
       $r = Cust ''
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'run the setup first'
+    }
+  }
+
+  Context 'Add agent' {
+    BeforeEach { function script:AddAgent { param([string[]]$A, [string]$Ans = '') Invoke-Wizard -ScriptName 'clip-add-agent.ps1' -Answers $Ans -ExtraArgs $A } }
+    It 'adds an agent from flags without asking anything' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'process', '-Name', 'Extra', '-Command', '"node x.js"', '-Role', 'helper')
+      $r.Code | Should -Be 0
+      $agents = @((Get-FakeState $script:H).agents)
+      $agents.Count | Should -Be 3
+      ($agents | Where-Object { $_.name -eq 'Extra' }).role | Should -Be 'helper'
+      $r.Out | Should -Match 'Extra: woke OK'
+      $r.Out | Should -Not -Match 'What kind of agent'
+    }
+    It 'asks only for what is missing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'process', '-Name', 'Extra') "node x.js`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Command to run'
+      $r.Out | Should -Not -Match 'Name this agent'
+    }
+    It 'an unknown type lists the valid ones and creates nothing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'nope', '-Name', 'X')
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'Unknown agent type "nope"'
+      $r.Out | Should -Match 'claude, codex, gemini'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+    }
+    It 'a name that is already used is refused, not asked again' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'process', '-Name', 'Boss', '-Command', '"node x.js"')
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'already have an agent'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+    }
+    It 'a command with a shell character is refused and nothing is created' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = AddAgent @('-Type', 'process', '-Name', 'Extra', '-Command', '"node a.js & calc"')
+      $r.Code | Should -Be 1
+      $r.Out | Should -Match 'not allowed'
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
+    }
+    It 'with no company set up it says so and exits 1' {
+      $r = AddAgent @('-Type', 'process', '-Name', 'X', '-Command', '"node x.js"')
       $r.Code | Should -Be 1
       $r.Out | Should -Match 'run the setup first'
     }

@@ -20,6 +20,39 @@ function Find-Company {
   return [pscustomobject]@{ Id = [string]$c.id; Name = [string]$c.name }
 }
 
+# Optional: login for Paperclip with an owner account (the person types their own email and password in the browser).
+function Invoke-AccountFlow {
+  if ((Get-DeploymentMode) -ne 'authenticated') {
+    Write-Say 'This turns on login for Paperclip. Paperclip restarts for a moment and QuickClip backs up its data first. Then you create the owner account yourself, with your own email and a password. From then on QuickClip also needs a one-time approval in your browser.'
+    if (-not (Read-YesNo (Get-Text 'Switch Paperclip to login mode?') 'n')) { Write-Say 'Nothing was changed.'; return }
+    if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.'; return }
+    $backup = Backup-Instance
+    Write-Host "$(Get-Text 'A backup copy was saved to') $backup"
+    $ok = $false; try { $ok = [bool](Set-DeploymentMode 'authenticated') } catch { }
+    if (-not $ok) { Restore-Instance $backup | Out-Null; Write-Say 'Could not change the setting, so nothing was changed.'; Start-PcServer | Out-Null; return }
+    if (-not (Start-PcServer)) {
+      Stop-PcServer | Out-Null; Restore-Instance $backup | Out-Null
+      Write-Say 'Paperclip did not start in login mode, so the old settings were put back. Start it with: npx paperclipai run'
+      Start-PcServer | Out-Null; return
+    }
+  } else { Write-Say 'Paperclip is already in login mode. QuickClip makes a new owner invite link.' }
+  $inv = New-OwnerInvite -Hours 24
+  if (-not $inv.Ok) { Write-Say 'Could not get an owner invite link from Paperclip:'; Write-Host (Get-Last $inv.Out 3); return }
+  Write-Host ''
+  Write-Host "$(Get-Text 'Open this link in your browser and create your owner account with your email and a password'):"
+  Write-Host "  $($inv.Url)"
+  Write-Host (Get-Text 'The link works once and expires in 24 hours.')
+  Write-Host ''
+  Read-Text (Get-Text 'Press Enter after you have created the account') '' | Out-Null
+  if (Test-PcSignedIn) { Write-Say 'QuickClip is already connected to your login.' }
+  else {
+    Write-Say 'Now QuickClip asks Paperclip to approve it. Follow the link it prints:'
+    if ((Invoke-PcAuthLogin) -and (Test-PcSignedIn)) { Write-Say 'Done. QuickClip is connected to your login.' }
+    else { Write-Say 'QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)' }
+  }
+  Write-Host "$(Get-Text 'Sign in at') $(Get-ClipBaseUrl)"
+}
+
 function Invoke-CustomizeFlow {
   if (-not (Confirm-PcReady)) { return 1 }
   $co = Find-Company
@@ -27,9 +60,10 @@ function Invoke-CustomizeFlow {
   $title = $co.Name; if (-not $title) { $title = $co.Id }
   Write-Host "$(Get-Text 'Company'): $title"
   for ($round = 0; $round -lt 50; $round++) {
-    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Quit'))
+    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Quit'))
     $agents = @(Get-PcAgents -CompanyId $co.Id)
-    if ($c -eq 5) { return 0 }
+    if ($c -eq 6) { return 0 }
+    if ($c -eq 5) { Invoke-AccountFlow; continue }
     if ($c -eq 1) {
       if ($agents.Count -eq 0) { Write-Say 'There are no agents yet.' }
       foreach ($a in $agents) { $st = '?'; if ($a.status) { $st = [string]$a.status }; Write-Host "  $($a.name) ($($a.adapterType), $st)" }
