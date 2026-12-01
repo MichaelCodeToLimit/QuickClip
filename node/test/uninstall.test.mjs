@@ -7,10 +7,10 @@ import { runWith, restoreEnv, seed, log } from './flowhelpers.mjs';
 const { uninstallFlow } = await import('../src/uninstall.mjs');
 const flow = (answers, before = seed) => runWith(uninstallFlow, answers, before);
 const inst = (home) => path.join(home, '.paperclip', 'instances', 'default');
-// menu: 1 stop + remove service only, 2 reset everything, 3 cancel
+// menu: 1 remove everything (then yes/no), 2 only stop Paperclip + service, 3 cancel
 
-test('uninstall: stopping Paperclip and its service keeps all the data', async () => {
-  const r = await flow(['1']);
+test('uninstall: only stopping Paperclip and its service keeps all the data', async () => {
+  const r = await flow(['2']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.match(log(), /service uninstall/);
@@ -19,13 +19,13 @@ test('uninstall: stopping Paperclip and its service keeps all the data', async (
   } finally { restoreEnv(r.tmp); }
 });
 
-test('uninstall: a reset with the wrong typed name deletes nothing', async () => {
-  const r = await flow(['2', 'nope']);
-  try { assert.equal(r.code, 1); assert.match(r.out, /did not match/i); assert.ok(fs.existsSync(inst(r.home))); } finally { restoreEnv(r.tmp); }
+test('uninstall: answering no to "remove everything" deletes nothing', async () => {
+  const r = await flow(['1', 'n']);
+  try { assert.equal(r.code, 0); assert.match(r.out, /nothing was changed/i); assert.ok(fs.existsSync(inst(r.home))); } finally { restoreEnv(r.tmp); }
 });
 
-test('uninstall: a confirmed reset backs up first, deletes the instance and QuickClip files, and says what it removed', async () => {
-  const r = await flow(['2', 'default']);
+test('uninstall: removing everything backs up first, deletes the instance and QuickClip files, and says what it removed', async () => {
+  const r = await flow(['1', 'y']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.equal(fs.existsSync(inst(r.home)), false);

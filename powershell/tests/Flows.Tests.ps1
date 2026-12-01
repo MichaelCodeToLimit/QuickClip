@@ -248,22 +248,22 @@ Describe 'PowerShell flows' {
   Context 'Uninstall' {
     It 'stopping Paperclip and its service keeps all the data' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Uninst "1`n"
+      $r = Uninst "2`n"
       $r.Code | Should -Be 0
       Get-StubLog -Tmp $script:Tmp | Should -Match 'service uninstall'
       Test-Path (Join-Path (Inst) 'config.json') | Should -BeTrue
       $r.Out | Should -Match 'kept'
     }
-    It 'a reset with the wrong typed name deletes nothing' {
+    It 'answering no to remove everything deletes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Uninst "2`nnope`n"
-      $r.Code | Should -Be 1
-      $r.Out | Should -Match 'did not match'
+      $r = Uninst "1`nn`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Nothing was changed'
       Test-Path (Inst) | Should -BeTrue
     }
-    It 'a confirmed reset backs up first, deletes the instance and QuickClip files, and says what it removed' {
+    It 'removing everything backs up first, deletes the instance and QuickClip files, and says what it removed' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Uninst "2`ndefault`n"
+      $r = Uninst "1`ny`n"
       $r.Code | Should -Be 0
       Test-Path (Inst) | Should -BeFalse
       $b = (Get-ChildItem $env:CLIP_BACKUP_ROOT | Select-Object -Last 1).FullName
@@ -280,7 +280,7 @@ Describe 'PowerShell flows' {
       Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'service uninstall'
       Stop-PcServer | Out-Null
       Remove-Item -Recurse -Force (Join-Path $script:H '.paperclip')
-      (Uninst "1`n").Out | Should -Match 'Nothing to remove'
+      (Uninst "2`n").Out | Should -Match 'Nothing to remove'
     }
   }
 }

@@ -1,8 +1,9 @@
 # Uninstall
 
-Run `clip-uninstall`.
+Run `clip-uninstall`. You get three choices:
 
-- **Stop Paperclip and remove its background service.** Keeps all your companies, agents and data.
-- **Reset Paperclip.** Deletes the `default` instance (database, files, master key) and QuickClip's own files. You must type `default` to confirm. Paperclip is stopped and the instance is copied to `~/.quickclip/backups` first; the path is printed. Delete that copy yourself when you are sure.
+1. **Remove everything.** Deletes the `default` Paperclip instance (database, files, master key) and QuickClip's own files. You answer one yes/no question (the default is no). Paperclip is stopped and the instance is copied to `~/.quickclip/backups` first; the path is printed. Delete that copy yourself when you are sure.
+2. **Only stop Paperclip and remove its background service.** Keeps all your companies, agents and data.
+3. **Cancel.** Nothing changes.
 
 QuickClip does not remove Paperclip's program or `~/.paperclip/cli`. To remove a managed install, run `paperclipai uninstall`.
