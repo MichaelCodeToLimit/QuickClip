@@ -23,9 +23,12 @@ const fail = (msg, code = 1) => { process.stderr.write(msg + '\n'); process.exit
 const load = () => (fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : { companies: [], agents: [], n: 0 });
 const save = (s) => { fs.mkdirSync(root, { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify(s)); };
 const print = (o) => console.log(JSON.stringify(o));
+// Real Paperclip keeps the mode in config.json (server.deploymentMode) and reports it on /api/health.
+const modeNow = () => { try { return JSON.parse(fs.readFileSync(path.join(inst, 'config.json'), 'utf8')).server?.deploymentMode || 'local_trusted'; } catch { return 'local_trusted'; } };
+const healthBody = () => JSON.stringify({ status: 'ok', app: 'paperclip', deploymentMode: modeNow() });
 
 if (prog === '__serve') {
-  http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end('{"status":"ok","app":"paperclip"}'); })
+  http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(healthBody()); })
     .listen(port, '127.0.0.1');
   setTimeout(() => process.exit(0), 30000);
 } else if (prog === 'npm') {
@@ -60,12 +63,12 @@ function startMain() {
     if (env.STUB_E404 && !after('--registry') && !env.npm_config_registry) fail('npm error code E404\nnpm error 404 Not Found - GET https://npm.pkg.github.com/paperclipai');
     if (env.STUB_FAIL_ONBOARD) fail('onboard failed');
     fs.mkdirSync(path.join(inst, 'secrets'), { recursive: true });
-    if (!fs.existsSync(path.join(inst, 'config.json'))) fs.writeFileSync(path.join(inst, 'config.json'), '{"mode":"local_trusted"}');
+    if (!fs.existsSync(path.join(inst, 'config.json'))) fs.writeFileSync(path.join(inst, 'config.json'), '{"server":{"deploymentMode":"local_trusted","exposure":"private"}}');
     if (!fs.existsSync(path.join(inst, 'secrets', 'master.key'))) fs.writeFileSync(path.join(inst, 'secrets', 'master.key'), 'FAKE-KEY');
     if (args.includes('--yes')) {
       // Real Paperclip: `onboard --yes` runs the server in this process and never exits. STUB_ONBOARD_BLOCKS mimics that.
       if (env.STUB_ONBOARD_BLOCKS) {
-        http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end('{"status":"ok","app":"paperclip"}'); }).listen(port, '127.0.0.1');
+        http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(healthBody()); }).listen(port, '127.0.0.1');
         console.log('Server startup recovery complete');
         setTimeout(() => process.exit(0), 30000);
         return;
@@ -79,7 +82,21 @@ function startMain() {
   if (a === 'doctor' || a === 'configure') process.exit(0);
   if (a === 'test-drive') { if (env.STUB_TESTDRIVE_FAIL) fail('test-drive failed'); console.log('test-drive ok'); process.exit(0); }
   if (a === 'db:backup') { if (env.STUB_DB_BACKUP_FAIL) fail('Backup failed.\nconnect ECONNREFUSED 127.0.0.1:54329'); console.log('backup written'); process.exit(0); }
-  if (a === 'auth' && b === 'whoami') { if (env.STUB_AUTH_FAIL) fail('not authenticated'); print({ userId: 'local-board' }); process.exit(0); }
+  if (a === 'auth' && b === 'whoami') {
+    if (env.STUB_AUTH_FAIL) fail('not authenticated');
+    if (modeNow() === 'authenticated' && !load().loggedIn) fail('not authenticated'); // login mode needs `auth login` once
+    print({ userId: 'local-board' }); process.exit(0);
+  }
+  // Real texts, as printed by paperclipai 2026.1117.0.
+  if (a === 'auth' && b === 'bootstrap-ceo') {
+    if (modeNow() !== 'authenticated') { console.log('Deployment mode is local_trusted. Bootstrap CEO invite is only required for authenticated mode.'); process.exit(0); }
+    if (!args.includes('--force')) { console.log('Instance already has an admin user. Use --force to generate a new bootstrap invite.'); process.exit(0); }
+    console.log('Created bootstrap CEO invite.'); console.log(`Invite URL: http://127.0.0.1:${port}/invite/FAKETOKEN`); console.log('Expires: 2099-01-01T00:00:00Z'); process.exit(0);
+  }
+  if (a === 'auth' && b === 'login') {
+    if (env.STUB_LOGIN_FAIL) fail('CLI auth challenge was cancelled.');
+    const s2 = load(); s2.loggedIn = true; save(s2); console.log(`Approve this sign-in: http://127.0.0.1:${port}/cli-auth/FAKE`); process.exit(0);
+  }
 
   const s = load();
   if (a === 'company' && b === 'create') {

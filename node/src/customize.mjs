@@ -1,6 +1,6 @@
 // Customise: add, remove and re-test agents of a company that is already set up.
 import fs from 'node:fs';
-import { say, out, getText, menu, yesNo } from './ui.mjs';
+import { say, out, getText, menu, text, yesNo } from './ui.mjs';
 import { getConf, agentConfPath } from './conf.mjs';
 import * as pc from './pc.mjs';
 import { askAgent, mainConfPath, prove, saveAgentConf } from './simple.mjs';
@@ -16,7 +16,7 @@ export async function ensureReady() {
   return true;
 }
 
-async function findCompany() {
+export async function findCompany() {
   const id = getConf(mainConfPath(), 'COMPANY_ID');
   if (id) return { id, name: getConf(mainConfPath(), 'COMPANY') };
   const r = await pc.pcJson(['company', 'list', '--json'], 60);
@@ -26,15 +26,44 @@ async function findCompany() {
   return { id: c.id, name: String(c.name || '') };
 }
 
+// Optional: login for Paperclip with an owner account (the person types their own email and password in the browser).
+export async function accountFlow() {
+  if (pc.getDeploymentMode() !== 'authenticated') {
+    say('This turns on login for Paperclip. Paperclip restarts for a moment and QuickClip backs up its data first. Then you create the owner account yourself, with your own email and a password. From then on QuickClip also needs a one-time approval in your browser.');
+    if (!(await yesNo(getText('Switch Paperclip to login mode?'), 'n'))) { say('Nothing was changed.'); return; }
+    if (!(await pc.stopServer())) { say('Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.'); return; }
+    const backup = await pc.backupInstance();
+    out(`${getText('A backup copy was saved to')} ${backup}\n`);
+    try { pc.setDeploymentMode('authenticated'); } catch { await pc.restoreInstance(backup); say('Could not change the setting, so nothing was changed.'); await pc.startServer(); return; }
+    if (!(await pc.startServer())) {
+      await pc.stopServer(); await pc.restoreInstance(backup);
+      say('Paperclip did not start in login mode, so the old settings were put back. Start it with: npx paperclipai run');
+      await pc.startServer(); return;
+    }
+  } else say('Paperclip is already in login mode. QuickClip makes a new owner invite link.');
+  const inv = await pc.ownerInvite(24);
+  if (!inv.ok) { say('Could not get an owner invite link from Paperclip:'); out(inv.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); return; }
+  out(`\n${getText('Open this link in your browser and create your owner account with your email and a password')}:\n  ${inv.url}\n${getText('The link works once and expires in 24 hours.')}\n\n`);
+  await text(getText('Press Enter after you have created the account'), '');
+  if (await pc.whoami()) say('QuickClip is already connected to your login.');
+  else {
+    say('Now QuickClip asks Paperclip to approve it. Follow the link it prints:');
+    if ((await pc.authLogin()) && (await pc.whoami())) say('Done. QuickClip is connected to your login.');
+    else say('QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)');
+  }
+  out(`${getText('Sign in at')} ${pc.baseUrl()}\n`);
+}
+
 export async function customizeFlow() {
   if (!(await ensureReady())) return 1;
   const co = await findCompany();
   if (!co) { say('No Paperclip company was found. Run the setup first.'); return 1; }
   out(`${getText('Company')}: ${co.name || co.id}\n`);
   for (let round = 0; round < 50; round++) {
-    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Quit')]);
+    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Quit')]);
     const agents = await pc.listAgents(co.id);
-    if (c === 5) return 0;
+    if (c === 6) return 0;
+    if (c === 5) { await accountFlow(); continue; }
     if (c === 1) {
       if (!agents.length) say('There are no agents yet.');
       for (const a of agents) out(`  ${a.name} (${a.adapterType}, ${a.status || '?'})\n`);

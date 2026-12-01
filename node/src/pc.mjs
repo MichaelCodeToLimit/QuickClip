@@ -223,6 +223,27 @@ export async function testAgent(companyId, agentId) {
   return r.code === 0 ? { ok: true, reason: '' } : { ok: false, reason: lastLine(r.out) };
 }
 
+// ---- login mode (Paperclip's "authenticated" mode): an owner account with an email and a password.
+// Real paperclipai 2026.1117.0: the mode lives in config.json (server.deploymentMode). `auth bootstrap-ceo` reads that saved
+// value, not the PAPERCLIP_DEPLOYMENT_MODE variable, and needs --force because a fresh local instance already has an admin.
+export const configFile = (name = 'default') => path.join(instanceDir(name), 'config.json');
+export function getDeploymentMode(name = 'default') {
+  try { return JSON.parse(fs.readFileSync(configFile(name), 'utf8')).server?.deploymentMode || ''; } catch { return ''; }
+}
+export function setDeploymentMode(mode, name = 'default') {
+  const f = configFile(name); const c = JSON.parse(fs.readFileSync(f, 'utf8'));
+  c.server = { ...(c.server || {}), deploymentMode: mode };
+  fs.writeFileSync(f, JSON.stringify(c, null, 2));
+}
+// -> { ok, url, out }: a one-time link where the person types their own email and password
+export async function ownerInvite(hours = 24) {
+  const r = await pcRun(['auth', 'bootstrap-ceo', '--force', '--expires-hours', String(hours)], 120);
+  const m = r.out.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').match(/https?:\/\/\S+\/invite\/\S+/);
+  return { ok: !!m, url: m ? m[0] : '', out: r.out };
+}
+// Browser approval, so QuickClip can sign in once login mode is on. Runs attached to the console. -> boolean
+export function authLogin() { const c = cli(); return runInherit(c.cmd, [...c.pre, 'auth', 'login', '--no-browser']); }
+
 // ---- the instance folder (database and master key live here)
 export const paperclipRoot = () => path.join(userHome(), '.paperclip');
 export const instanceDir = (name = 'default') => path.join(paperclipRoot(), 'instances', name);

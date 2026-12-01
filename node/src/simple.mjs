@@ -24,8 +24,16 @@ export async function askCompanyName() {
 }
 
 // Asks about one agent. -> { adapter, name, role, config } or null. `taken` holds lower-case names already used.
-export async function askAgent(taken, { advanced = false } = {}) {
+// preset (from the add-agent command's flags): { type, name, role, cwd, model, command, url }. A preset value is never
+// asked about, and a bad one is reported once and gives null instead of asking again.
+export async function askAgent(taken, { advanced = false, preset = {} } = {}) {
   let a = null;
+  if (preset.type !== undefined) {
+    a = ADAPTERS.find((x) => x.key === String(preset.type).toLowerCase()) || null;
+    if (!a) { say(`${getText('Unknown agent type')} "${preset.type}". ${getText('Choose one of')}: ${ADAPTERS.map((x) => x.key).join(', ')}`); return null; }
+    const d = detect(a);
+    if (!d.available) { say(d.why); return null; }
+  }
   for (let tries = 0; tries < 3 && !a; tries++) {
     const labels = ADAPTERS.map((x) => (detect(x).available ? x.label : `${x.label} (${getText('not installed')})`));
     const c = ADAPTERS[(await menu(getText('What kind of agent?'), labels)) - 1];
@@ -34,6 +42,12 @@ export async function askAgent(taken, { advanced = false } = {}) {
   }
   if (!a) return null;
   let name = '';
+  if (preset.name !== undefined) {
+    const n = String(preset.name).trim();
+    if (!NAME_OK.test(n)) { say('Use letters, numbers, spaces, - and _ (up to 40 characters).'); return null; }
+    if (taken.includes(n.toLowerCase())) { say('You already have an agent with that name.'); return null; }
+    name = n;
+  }
   for (let tries = 0; tries < 3 && !name; tries++) {
     const n = (await text(getText('Name this agent'), taken.length ? `${a.key}-agent` : 'CEO')).trim();
     if (!NAME_OK.test(n)) say('Use letters, numbers, spaces, - and _ (up to 40 characters).');
@@ -41,18 +55,28 @@ export async function askAgent(taken, { advanced = false } = {}) {
     else name = n;
   }
   if (!name) return null;
-  let role = (await text(getText('Role'), taken.length ? 'engineer' : 'ceo')).trim();
-  if (!role || !pc.isSafeArg(role)) { say(NOT_ALLOWED); role = taken.length ? 'engineer' : 'ceo'; }
+  const defRole = taken.length ? 'engineer' : 'ceo';
+  let role;
+  if (preset.role !== undefined) {
+    role = String(preset.role).trim();
+    if (!role || !pc.isSafeArg(role)) { say(NOT_ALLOWED); return null; }
+  } else if (Object.keys(preset).length > 0) {
+    role = defRole; // a scripted call (flags given) is not quizzed about the optional role
+  } else {
+    role = (await text(getText('Role'), defRole)).trim();
+    if (!role || !pc.isSafeArg(role)) { say(NOT_ALLOWED); role = defRole; }
+  }
+  const presetKey = a.kind === 'local' ? 'cwd' : a.kind === 'process' ? 'command' : 'url';
   for (let tries = 0; tries < 3; tries++) {
     const answers = {};
     if (a.kind === 'local') {
       const def = path.join(userHome(), 'paperclip-agents', slug(name));
-      answers.cwd = advanced ? (await text(getText('Work folder (full path)'), def)).trim() : def;
-      if (advanced) answers.model = (await text(getText('Model (leave empty for the default)'), '')).trim();
-    } else if (a.kind === 'process') answers.command = await text(getText('Command to run (for example: node worker.js)'), '');
-    else answers.url = await text(getText(a.kind === 'ws' ? 'Gateway address (ws:// or wss://)' : 'Webhook address (http:// or https://)'), '');
+      answers.cwd = preset.cwd !== undefined ? preset.cwd : advanced ? (await text(getText('Work folder (full path)'), def)).trim() : def;
+      answers.model = preset.model !== undefined ? preset.model : advanced ? (await text(getText('Model (leave empty for the default)'), '')).trim() : '';
+    } else if (a.kind === 'process') answers.command = preset.command !== undefined ? preset.command : await text(getText('Command to run (for example: node worker.js)'), '');
+    else answers.url = preset.url !== undefined ? preset.url : await text(getText(a.kind === 'ws' ? 'Gateway address (ws:// or wss://)' : 'Webhook address (http:// or https://)'), '');
     const r = buildAdapterConfig(a, answers);
-    if (r.error) { say(r.error); continue; }
+    if (r.error) { say(r.error); if (preset[presetKey] !== undefined) return null; continue; }
     return { adapter: a, name, role, config: r.config };
   }
   return null;

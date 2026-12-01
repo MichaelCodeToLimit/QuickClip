@@ -4,21 +4,25 @@ import { simpleFlow } from './simple.mjs';
 import { advancedFlow } from './advanced.mjs';
 import { customizeFlow } from './customize.mjs';
 import { uninstallFlow } from './uninstall.mjs';
+import { addAgentFlow } from './addagent.mjs';
 
 const [cmd = 'setup', ...rest] = process.argv.slice(2);
 let mode = '';
+const extra = []; // everything that is not --mode / --lang, for add-agent's own flags
 for (let i = 0; i < rest.length; i++) {
   if (rest[i] === '--mode') mode = rest[++i];
   else if (rest[i] === '--lang') process.env.CLIP_LANG = rest[++i];
+  else extra.push(rest[i]);
 }
-if (!['setup', 'customize', 'uninstall'].includes(cmd)) {
-  out('Usage: quickclip setup [--mode simple|advanced] [--lang xx]\n       quickclip customize [--lang xx]\n       quickclip uninstall [--lang xx]\n');
+if (!['setup', 'customize', 'uninstall', 'add-agent'].includes(cmd)) {
+  out('Usage: quickclip setup [--mode simple|advanced] [--lang xx]\n       quickclip customize [--lang xx]\n       quickclip add-agent [--type T] [--name N] [--role R] [--command C] [--url U] [--cwd D] [--model M]\n       quickclip uninstall [--lang xx]\n');
   process.exit(2);
 }
 needTty();
-banner(cmd === 'customize' ? 'CUSTOMISE YOUR COMPANY' : cmd === 'uninstall' ? 'REMOVE PAPERCLIP' : 'PAPERCLIP SETUP WIZARD');
+banner(cmd === 'customize' ? 'CUSTOMISE YOUR COMPANY' : cmd === 'uninstall' ? 'REMOVE PAPERCLIP' : cmd === 'add-agent' ? 'ADD AN AGENT' : 'PAPERCLIP SETUP WIZARD');
 let code;
-if (cmd === 'customize') code = await customizeFlow();
+if (cmd === 'add-agent') code = await addAgentFlow(extra);
+else if (cmd === 'customize') code = await customizeFlow();
 else if (cmd === 'uninstall') code = await uninstallFlow();
 else {
   if (!mode) mode = (await menu(getText('How do you want to set up?'), [getText('Simple (recommended)'), getText('Advanced')])) === 2 ? 'advanced' : 'simple';
