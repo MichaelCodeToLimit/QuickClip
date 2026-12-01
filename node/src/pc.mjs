@@ -240,7 +240,12 @@ export function dropStaleCredential() {
 // Signed in, if need be after setting aside a stale saved token (local mode only: in login mode a token is the person's own). -> boolean
 export async function ensureSignedIn() {
   if (await whoami()) return true;
-  if (getDeploymentMode() === 'authenticated' || !dropStaleCredential()) return false;
+  if (getDeploymentMode() === 'authenticated') {
+    // Login mode (a normal account with email and password): QuickClip is let in by a one-time approval in the browser.
+    say('Paperclip is in login mode, so QuickClip needs a one-time approval. Sign in to Paperclip in your browser, then follow the link below and approve QuickClip:');
+    return (await authLogin()) && (await whoami());
+  }
+  if (!dropStaleCredential()) return false;
   say('An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).');
   return whoami();
 }

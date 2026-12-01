@@ -138,3 +138,31 @@ test('customise: Render hosting prints the account steps and Paperclip settings,
     assert.ok(!r.out.includes(m[1]), 'the secret must not be printed');
   } finally { restoreEnv(r.tmp); }
 });
+
+// ---- a Paperclip already in login mode (a normal account): QuickClip is let in by a one-time browser approval, not refused.
+test('customise: with Paperclip in login mode it asks for the one-time approval and carries on', async () => {
+  const r = await flow(['1', '7'], async (e) => {
+    await seed();
+    const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
+    // not yet approved: the fake's state has no loggedIn flag
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /login mode, so QuickClip needs a one-time approval/);
+    assert.match(log(), /auth login/);
+    assert.match(r.out, /Boss \(/); // the agent list was shown, so it got past the sign-in
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('customise: if the approval fails in login mode it says what to run and changes nothing', async () => {
+  const r = await flow(['1', '7'], async (e) => {
+    await seed();
+    const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
+    process.env.STUB_LOGIN_FAIL = '1';
+  });
+  try {
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /npx paperclipai auth login/);
+    assert.match(r.out, /Nothing was changed/);
+  } finally { restoreEnv(r.tmp); }
+});

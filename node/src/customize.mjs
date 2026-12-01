@@ -14,7 +14,7 @@ export async function ensureReady() {
     if (!(await pc.startServer())) { say('Paperclip did not start. Try: npx paperclipai run'); return false; }
   }
   if (!(await pc.isPaperclip())) { say(`Something else is using port ${pc.port()}, not Paperclip. Nothing was changed.`); return false; }
-  if (!(await pc.ensureSignedIn())) { say('QuickClip could not sign in to Paperclip on its own (it needs the local mode). Nothing was changed.'); return false; }
+  if (!(await pc.ensureSignedIn())) { say('QuickClip could not sign in to Paperclip. If it is in login mode, approve QuickClip in your browser (run: npx paperclipai auth login), then run this again. Nothing was changed.'); return false; }
   return true;
 }
 

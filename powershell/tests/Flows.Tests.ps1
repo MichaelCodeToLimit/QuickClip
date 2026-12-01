@@ -265,6 +265,16 @@ Describe 'PowerShell flows' {
       $secret = [regex]::Match($body, 'BETTER_AUTH_SECRET=([0-9a-f]{64})').Groups[1].Value
       $r.Out.Contains($secret) | Should -BeFalse
     }
+    It 'with Paperclip in login mode it asks for the one-time approval and carries on' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $cfg = Join-Path (Inst) 'config.json'
+      [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($cfg) -replace '"deploymentMode"\s*:\s*"[^"]*"', '"deploymentMode": "authenticated"'))
+      $r = Cust "1`n7`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'login mode, so QuickClip needs a one-time approval'
+      $r.Out | Should -Match 'Boss'
+      Get-StubLog -Tmp $script:Tmp | Should -Match 'auth login'
+    }
     It 'declining the owner login changes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
       $r = Cust "5`nn`n7`n"

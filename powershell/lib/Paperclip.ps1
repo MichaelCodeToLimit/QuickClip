@@ -255,7 +255,12 @@ function Remove-StaleCredential {
 # Signed in, if need be after setting aside a stale saved token (local mode only: in login mode a token is the person's own). -> boolean
 function Confirm-PcSignedIn {
   if (Test-PcSignedIn) { return $true }
-  if ((Get-DeploymentMode) -eq 'authenticated' -or -not (Remove-StaleCredential)) { return $false }
+  if ((Get-DeploymentMode) -eq 'authenticated') {
+    # Login mode (a normal account with email and password): QuickClip is let in by a one-time approval in the browser.
+    Write-Say 'Paperclip is in login mode, so QuickClip needs a one-time approval. Sign in to Paperclip in your browser, then follow the link below and approve QuickClip:'
+    return ((Invoke-PcAuthLogin) -and (Test-PcSignedIn))
+  }
+  if (-not (Remove-StaleCredential)) { return $false }
   Write-Say 'An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).'
   return (Test-PcSignedIn)
 }

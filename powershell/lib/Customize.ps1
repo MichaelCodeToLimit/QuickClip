@@ -6,7 +6,7 @@ function Confirm-PcReady {
     if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Try: npx paperclipai run'; return $false }
   }
   if (-not (Test-IsPaperclip)) { Write-Host "Something else is using port $(Get-ClipPort), not Paperclip. Nothing was changed."; return $false }
-  if (-not (Confirm-PcSignedIn)) { Write-Say 'QuickClip could not sign in to Paperclip on its own (it needs the local mode). Nothing was changed.'; return $false }
+  if (-not (Confirm-PcSignedIn)) { Write-Say 'QuickClip could not sign in to Paperclip. If it is in login mode, approve QuickClip in your browser (run: npx paperclipai auth login), then run this again. Nothing was changed.'; return $false }
   return $true
 }
 function Find-Company {
