@@ -8,7 +8,7 @@ function Invoke-AddAgentFlow {
   $ag = Read-Agent -Taken @($agents | ForEach-Object { ([string]$_.name).ToLower() }) -Preset $Preset
   if (-not $ag) { return 1 }
   if ($ag.Adapter.Kind -eq 'local') { New-Item -ItemType Directory -Force $ag.Config.cwd | Out-Null }
-  $r = New-PcAgent -CompanyId $co.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (added by QuickClip)"
+  $r = New-PcAgent -CompanyId $co.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (added by QuickClip)" -Title $ag.Title
   if (-not $r.Ok) { Write-Say 'Could not create the agent:'; Write-Host (Get-Last $r.Out 4); return 1 }
   Save-AgentConf $ag $r.Id $co.Id 'add-agent'
   $p = Show-Proof -CompanyId $co.Id -Created @([pscustomobject]@{ Ag = $ag; Id = $r.Id; Pending = $r.Pending })

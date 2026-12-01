@@ -287,9 +287,11 @@ function New-PcCompany {
 }
 # -Governed sends a hire request that waits for board approval; otherwise the agent is created right away.
 function New-PcAgent {
-  param([string]$CompanyId, [string]$Name, [string]$Role, [string]$AdapterType, [hashtable]$AdapterConfig = @{}, [string]$Reason = '', [string]$Instructions = '', [switch]$Governed)
-  $bad = Get-UnsafeText @($CompanyId, $Name, $Role, $AdapterType, $AdapterConfig, $Reason, $Instructions); if ($bad) { return (New-Refusal $bad) }
+  param([string]$CompanyId, [string]$Name, [string]$Role, [string]$AdapterType, [hashtable]$AdapterConfig = @{}, [string]$Reason = '', [string]$Instructions = '', [switch]$Governed, [string]$Title = '')
+  $bad = Get-UnsafeText @($CompanyId, $Name, $Role, $Title, $AdapterType, $AdapterConfig, $Reason, $Instructions); if ($bad) { return (New-Refusal $bad) }
+  # role is Paperclip's fixed list; title is its free-text display title (a custom job title)
   $p = [ordered]@{ name = $Name; role = $Role; adapterType = $AdapterType; adapterConfig = $AdapterConfig }
+  if ($Title) { $p['title'] = $Title }
   if ($Reason) { $p['reason'] = $Reason }
   if ($Instructions) { $p['instructionsBundle'] = @{ files = @{ 'AGENTS.md' = $Instructions } } }
   $verb = 'create'; if ($Governed) { $verb = 'hire' }

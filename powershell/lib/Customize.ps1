@@ -49,8 +49,13 @@ function Invoke-AccountFlow {
     # The claim link is Paperclip's own way to hand an existing company to a new owner: after you sign in, "Claim" makes your
     # account the instance admin and an active owner of every existing company.
     Write-Host ''
-    Write-Host "$(Get-Text 'Open this link in your browser. Create your account with your email and a password (or sign in), then press Claim. That makes your account the owner of your Paperclip organisation'):"
+    Write-Host "$(Get-Text 'Copy this link first (select it and copy it)'):"
     Write-Host "  $claimUrl"
+    Write-Host ''
+    Write-Host (Get-Text 'Then:')
+    Write-Host "  1. $(Get-Text 'Open Paperclip in your browser') ($(Get-ClipBaseUrl)) $(Get-Text 'and create your account with your own email and a password.')"
+    Write-Host "  2. $(Get-Text 'After the account is created, open a NEW browser tab and paste the link you copied.')"
+    Write-Host "  3. $(Get-Text 'Press Claim (accept the invitation). That makes your account the owner of your Paperclip organisation.')"
     Write-Host (Get-Text 'The link works once. QuickClip never sees your password.')
     Write-Host ''
   } else {
@@ -58,8 +63,13 @@ function Invoke-AccountFlow {
     $inv = New-OwnerInvite -Hours 24
     if (-not $inv.Ok) { Write-Say 'Could not get an owner invite link from Paperclip:'; Write-Host (Get-Last $inv.Out 3); return }
     Write-Host ''
-    Write-Host "$(Get-Text 'Open this link in your browser and create your owner account with your email and a password'):"
+    Write-Host "$(Get-Text 'Copy this link first (select it and copy it)'):"
     Write-Host "  $($inv.Url)"
+    Write-Host ''
+    Write-Host (Get-Text 'Then:')
+    Write-Host "  1. $(Get-Text 'Open Paperclip in your browser') ($(Get-ClipBaseUrl)) $(Get-Text 'and create your account with your own email and a password.')"
+    Write-Host "  2. $(Get-Text 'After the account is created, open a NEW browser tab and paste the link you copied.')"
+    Write-Host "  3. $(Get-Text 'Accept the invitation there.')"
     Write-Host (Get-Text 'The link works once and expires in 24 hours.')
     Write-Say 'If Paperclip then says "No organization access", the account is not yet an owner of your company. Run this item again after restarting Paperclip, or add the account as a member in Paperclip.'
     Write-Host ''
@@ -116,7 +126,7 @@ function Invoke-CustomizeFlow {
       $ag = Read-Agent -Taken @($agents | ForEach-Object { ([string]$_.name).ToLower() }) -AllowCancel
       if (-not $ag -or $ag -is [string]) { continue }
       if ($ag.Adapter.Kind -eq 'local') { New-Item -ItemType Directory -Force $ag.Config.cwd | Out-Null }
-      $r = New-PcAgent -CompanyId $co.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (added by QuickClip)"
+      $r = New-PcAgent -CompanyId $co.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (added by QuickClip)" -Title $ag.Title
       if (-not $r.Ok) { Write-Say 'Could not create the agent:'; Write-Host (Get-Last $r.Out 4); continue }
       Save-AgentConf $ag $r.Id $co.Id 'customize'
       Show-Proof -CompanyId $co.Id -Created @([pscustomobject]@{ Ag = $ag; Id = $r.Id; Pending = $r.Pending }) | Out-Null

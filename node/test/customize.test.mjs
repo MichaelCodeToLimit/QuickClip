@@ -75,6 +75,8 @@ test('customise: owner login switches to login mode and shows Paperclip\'s board
     assert.equal(modeOf(r.home), 'authenticated');
     assert.match(r.out, /http:\/\/localhost:\d+\/board-claim\/FAKETOKEN\?code=FAKECODE/);
     assert.match(r.out, /owner of your Paperclip organisation/);
+    assert.match(r.out, /Copy this link first/);
+    assert.match(r.out, /open a NEW browser tab/);
     assert.doesNotMatch(log(), /bootstrap-ceo/); // the claim link is used instead of a fresh-install invite
     assert.match(log(), /auth login/);
     assert.ok(fs.readdirSync(process.env.CLIP_BACKUP_ROOT).length >= 1, 'a backup was made first');

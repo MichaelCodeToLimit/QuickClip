@@ -60,15 +60,32 @@ function Read-Agent {
   if (-not $name) { return $null }
   $defRole = 'ceo'; if ($Taken.Count -gt 0) { $defRole = 'engineer' }
   $roleHelp = "$(Get-Text 'Role must be one of'): $($script:Roles -join ', ')"
+  $titleHelp = 'Use a title of up to 80 characters without & | % < > ^ or backticks.'
+  $title = ''
+  if ($Preset.ContainsKey('title')) {
+    $title = ([string]$Preset['title']).Trim()
+    if (-not $title -or $title.Length -gt 80 -or -not (Test-SafeArg $title)) { Write-Host $titleHelp; return $null }
+  }
   if ($Preset.ContainsKey('role')) {
     $role = ([string]$Preset['role']).Trim().ToLower()
     if ($script:Roles -notcontains $role) { Write-Host $roleHelp; return $null }
+  } elseif ($title) {
+    $role = 'general' # a custom title with no role: Paperclip's catch-all role
   } elseif ($Preset.Count -gt 0) {
     $role = $defRole # a scripted call (flags given) is not quizzed about the optional role
   } else {
     $order = @($defRole) + @($script:Roles | Where-Object { $_ -ne $defRole }) # the default first, so just pressing Enter keeps it
     $labels = @(for ($i = 0; $i -lt $order.Count; $i++) { if ($i -eq 0) { "$($order[$i]) ($(Get-Text 'recommended'))" } else { $order[$i] } })
-    $role = $order[(Read-Menu (Get-Text 'Role') $labels) - 1]
+    $labels += (Get-Text 'Custom (type your own title)')
+    $pick = Read-Menu (Get-Text 'Role') $labels
+    if ($pick -eq $labels.Count) {
+      # Paperclip only accepts its own role list, but it has a free-text display title: use role "general" and the typed title.
+      for ($t = 0; $t -lt 3 -and -not $title; $t++) {
+        $x = (Read-Text (Get-Text 'Custom title (for example: Head of Growth)') '').Trim()
+        if ($x -and $x.Length -le 80 -and (Test-SafeArg $x)) { $title = $x } else { Write-Host $titleHelp }
+      }
+      $role = 'general'
+    } else { $role = $order[$pick - 1] }
   }
   $presetKey = 'url'; if ($a.Kind -eq 'local') { $presetKey = 'cwd' } elseif ($a.Kind -eq 'process') { $presetKey = 'command' }
   for ($t = 0; $t -lt 3; $t++) {
@@ -85,7 +102,7 @@ function Read-Agent {
     }
     $r = New-AdapterConfig $a $ans
     if ($r.Error) { Write-Host $r.Error; if ($Preset.ContainsKey($presetKey)) { return $null }; continue }
-    return [pscustomobject]@{ Adapter = $a; Name = $name; Role = $role; Config = $r.Config }
+    return [pscustomobject]@{ Adapter = $a; Name = $name; Role = $role; Title = $title; Config = $r.Config }
   }
   return $null
 }
@@ -149,7 +166,7 @@ function New-All {
   $created = @()
   foreach ($ag in $Agents) {
     if ($ag.Adapter.Kind -eq 'local') { New-Item -ItemType Directory -Force $ag.Config.cwd | Out-Null }
-    $r = New-PcAgent -CompanyId $c.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (set up by QuickClip)" -Governed:$Governed
+    $r = New-PcAgent -CompanyId $c.Id -Name $ag.Name -Role $ag.Role -AdapterType $ag.Adapter.Type -AdapterConfig $ag.Config -Reason "$($ag.Role) (set up by QuickClip)" -Governed:$Governed -Title $ag.Title
     if (-not $r.Ok) { Write-Host ((Get-Text 'Could not create the agent') + " $($ag.Name):`n$(Get-Last $r.Out)"); return [pscustomobject]@{ Ok = $false; CompanyId = $c.Id; Created = $created } }
     $created += [pscustomobject]@{ Ag = $ag; Id = $r.Id; Pending = $r.Pending }
   }
@@ -204,7 +221,7 @@ function Show-Summary {
   param([string]$Company, $Agents)
   Write-Host ''; Write-Say 'Ready to set up:'
   Write-Host "  $(Get-Text 'Company'): $Company"
-  foreach ($ag in @($Agents)) { Write-Host "  $(Get-Text 'Agent'): $($ag.Name) ($($ag.Adapter.Label), $($ag.Role))" }
+  foreach ($ag in @($Agents)) { Write-Host "  $(Get-Text 'Agent'): $($ag.Name) ($($ag.Adapter.Label), $(if ($ag.Title) { "$($ag.Title) [$($ag.Role)]" } else { $ag.Role }))" }
 }
 
 # AskOptions (advanced only) -> @{ Governed; Service; Version } or $null to stop.

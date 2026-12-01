@@ -73,6 +73,18 @@ test('simple setup: the role is a menu of Paperclip\'s own roles (Enter keeps ce
   try { assert.equal(p.code, 0, p.out); assert.equal(p.state.agents[0].role, 'cto'); } finally { done(p); }
 });
 
+test('simple setup: Custom in the role menu asks for your own title, saved as Paperclip\'s free-text title with the general role', async () => {
+  // company, agent 1, name, role menu: 13 = Custom, the title, no more agents, confirm, no auto start
+  const r = await run(['Acme Corp', '1', 'Boss', '13', 'Head of Growth', 'n', 'y', 'n']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Custom \(type your own title\)/);
+    assert.equal(r.state.agents[0].role, 'general');
+    assert.equal(r.state.agents[0].title, 'Head of Growth');
+    assert.match(r.out, /Head of Growth \[general\]/);
+  } finally { done(r); }
+});
+
 test('simple setup: a stale saved sign-in token (auth.json from an earlier login) is set aside, not a reason to fail', async () => {
   let saved;
   const r = await run(HAPPY, (e) => {

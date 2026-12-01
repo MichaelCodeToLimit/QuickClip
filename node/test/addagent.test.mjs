@@ -29,6 +29,17 @@ test('add-agent: a role Paperclip does not accept is refused up front with the l
   } finally { restoreEnv(r.tmp); }
 });
 
+test('add-agent: --title gives a custom title with the general role, and an unsafe title is refused', async () => {
+  const r = await run(['--type', 'process', '--name', 'Extra', '--command', 'node x.js', '--title', 'Head of Growth']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.equal(r.state.agents[1].role, 'general');
+    assert.equal(r.state.agents[1].title, 'Head of Growth');
+  } finally { restoreEnv(r.tmp); }
+  const bad = await run(['--type', 'process', '--name', 'Extra', '--command', 'node x.js', '--title', 'a & b']);
+  try { assert.equal(bad.code, 1); assert.match(bad.out, /without & \| % < > \^/); assert.equal(bad.state.agents.length, 1); } finally { restoreEnv(bad.tmp); }
+});
+
 test('add-agent: a missing value is asked, a given one is not', async () => {
   const r = await run(['--type', 'process', '--name', 'Extra'], ['node x.js']);
   try {

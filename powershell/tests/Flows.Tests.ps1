@@ -58,6 +58,14 @@ Describe 'PowerShell flows' {
       (Setup "Acme Corp`n1`nBoss`n2`nn`ny`nn`n").Code | Should -Be 0
       (@((Get-FakeState $script:H).agents)[0]).role | Should -Be 'cto'
     }
+    It "Custom in the role menu asks for your own title, saved as Paperclip's free-text title with the general role" {
+      $r = Setup "Acme Corp`n1`nBoss`n13`nHead of Growth`nn`ny`nn`n"
+      $r.Code | Should -Be 0
+      $a = @((Get-FakeState $script:H).agents)[0]
+      $a.role | Should -Be 'general'
+      $a.title | Should -Be 'Head of Growth'
+      $r.Out | Should -Match 'Head of Growth \[general\]'
+    }
     It 'a stale saved sign-in token (auth.json from an earlier login) is set aside, not a reason to fail' {
       $dir = Join-Path $script:H '.paperclip'; New-Item -ItemType Directory -Force $dir | Out-Null
       $saved = Join-Path $dir 'auth.json'; $url = "http://localhost:$($env:CLIP_PORT)"
@@ -229,6 +237,8 @@ Describe 'PowerShell flows' {
       ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'authenticated'
       $r.Out | Should -Match 'board-claim/FAKETOKEN\?code=FAKECODE'
       $r.Out | Should -Match 'owner of your Paperclip organisation'
+      $r.Out | Should -Match 'Copy this link first'
+      $r.Out | Should -Match 'open a NEW browser tab'
       $log = Get-StubLog -Tmp $script:Tmp
       $log | Should -Not -Match 'bootstrap-ceo'
       $log | Should -Match 'auth login'

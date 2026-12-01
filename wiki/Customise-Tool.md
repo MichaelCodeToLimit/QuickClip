@@ -34,7 +34,7 @@ What QuickClip does, in order:
 3. Changes `server.deploymentMode` to `authenticated` in the instance's `config.json` (only that one setting, as text).
 4. Starts Paperclip again. If it will not start, the backup is put back.
 5. Paperclip prints a one-time **board-claim link** in its start-up log (only there). QuickClip starts Paperclip with its output saved to `server.log` in QuickClip's folder, reads the link and shows it to you.
-6. You open the link, create your account (or sign in) and press **Claim**. That is Paperclip's own step for handing an existing company to a new owner: your account becomes the instance admin and an active **owner of every existing company**. QuickClip never sees or types your password.
+6. Copy the link. Open Paperclip, create your account, then open the copied link in a **new browser tab** (you are signed in there) and press **Claim** (accept the invitation). That is Paperclip's own step for handing an existing company to a new owner: your account becomes the instance admin and an active **owner of every existing company**. QuickClip never sees or types your password.
 7. QuickClip then runs `paperclipai auth login --no-browser`, which prints a link you approve in the browser, so the tools keep working.
 
 If Paperclip prints no claim link (for example an owner already exists), QuickClip falls back to `paperclipai auth bootstrap-ceo --force` and shows a one-time invite link instead. An invite alone may leave the account without access to your company ("No organization access"); see Troubleshooting.

@@ -64,16 +64,33 @@ export async function askAgent(taken, { advanced = false, preset = {}, allowCanc
   }
   if (!name) return null;
   const defRole = taken.length ? 'engineer' : 'ceo';
-  let role;
+  let role; let title = '';
   const roleHelp = `${getText('Role must be one of')}: ${ROLES.join(', ')}`;
+  const titleOk = (t) => t.length > 0 && t.length <= 80 && pc.isSafeArg(t);
+  if (preset.title !== undefined) {
+    title = String(preset.title).trim();
+    if (!titleOk(title)) { say('Use a title of up to 80 characters without & | % < > ^ or backticks.'); return null; }
+  }
   if (preset.role !== undefined) {
     role = String(preset.role).trim().toLowerCase();
     if (!ROLES.includes(role)) { say(roleHelp); return null; }
+  } else if (title) {
+    role = 'general'; // a custom title with no role: Paperclip's catch-all role
   } else if (Object.keys(preset).length > 0) {
     role = defRole; // a scripted call (flags given) is not quizzed about the optional role
   } else {
     const order = [defRole, ...ROLES.filter((r) => r !== defRole)]; // the default first, so just pressing Enter keeps it
-    role = order[(await menu(getText('Role'), order.map((r, i) => (i === 0 ? `${r} (${getText('recommended')})` : r)))) - 1];
+    const labels = order.map((r, i) => (i === 0 ? `${r} (${getText('recommended')})` : r));
+    labels.push(getText('Custom (type your own title)'));
+    const pick = await menu(getText('Role'), labels);
+    if (pick === labels.length) {
+      // Paperclip only accepts its own role list, but it has a free-text display title: use role "general" and the typed title.
+      for (let tries = 0; tries < 3 && !title; tries++) {
+        const t = (await text(getText('Custom title (for example: Head of Growth)'), '')).trim();
+        if (titleOk(t)) title = t; else say('Use a title of up to 80 characters without & | % < > ^ or backticks.');
+      }
+      role = 'general';
+    } else role = order[pick - 1];
   }
   const presetKey = a.kind === 'local' ? 'cwd' : a.kind === 'process' ? 'command' : 'url';
   for (let tries = 0; tries < 3; tries++) {
@@ -86,7 +103,7 @@ export async function askAgent(taken, { advanced = false, preset = {}, allowCanc
     else answers.url = preset.url !== undefined ? preset.url : await text(getText(a.kind === 'ws' ? 'Gateway address (ws:// or wss://)' : 'Webhook address (http:// or https://)'), '');
     const r = buildAdapterConfig(a, answers);
     if (r.error) { say(r.error); if (preset[presetKey] !== undefined) return null; continue; }
-    return { adapter: a, name, role, config: r.config };
+    return { adapter: a, name, role, title, config: r.config };
   }
   return null;
 }
@@ -153,7 +170,7 @@ export async function createAll(company, agents, { governed = false } = {}) {
   const created = [];
   for (const ag of agents) {
     if (ag.adapter.kind === 'local') fs.mkdirSync(ag.config.cwd, { recursive: true });
-    const r = await pc.hireAgent(c.id, { name: ag.name, role: ag.role, adapterType: ag.adapter.type, adapterConfig: ag.config, reason: `${ag.role} (set up by QuickClip)`, governed });
+    const r = await pc.hireAgent(c.id, { name: ag.name, role: ag.role, title: ag.title, adapterType: ag.adapter.type, adapterConfig: ag.config, reason: `${ag.role} (set up by QuickClip)`, governed });
     if (!r.ok) { out(`${getText('Could not create the agent')} ${ag.name}:\n${tail(r.out)}\n`); return { ok: false, companyId: c.id, created }; }
     created.push({ ag, id: r.id, pending: r.pending });
   }
@@ -200,7 +217,7 @@ export function saveAgentConf(ag, id, companyId, mode) {
 export function showSummary(company, agents) {
   out('\n'); say('Ready to set up:');
   out(`  ${getText('Company')}: ${company}\n`);
-  for (const ag of agents) out(`  ${getText('Agent')}: ${ag.name} (${ag.adapter.label}, ${ag.role})\n`);
+  for (const ag of agents) out(`  ${getText('Agent')}: ${ag.name} (${ag.adapter.label}, ${ag.title ? `${ag.title} [${ag.role}]` : ag.role})\n`);
 }
 
 export const simpleFlow = () => setupFlow();

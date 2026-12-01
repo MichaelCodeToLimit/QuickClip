@@ -252,9 +252,10 @@ export async function createCompany({ name }) {
   return { ok: r.ok && typeof r.data.id === 'string', id: r.ok ? r.data.id : '', out: r.out };
 }
 // governed: true sends a hire request that waits for board approval; otherwise the agent is created right away.
-export async function hireAgent(companyId, { name, role, adapterType, adapterConfig = {}, reason = '', instructions = '', governed = false }) {
-  const bad = unsafeIn([companyId, name, role, adapterType, adapterConfig, reason, instructions]); if (bad) return refuse(bad);
-  const payload = { name, role, adapterType, adapterConfig, ...(reason ? { reason } : {}),
+export async function hireAgent(companyId, { name, role, title = '', adapterType, adapterConfig = {}, reason = '', instructions = '', governed = false }) {
+  const bad = unsafeIn([companyId, name, role, title, adapterType, adapterConfig, reason, instructions]); if (bad) return refuse(bad);
+  // role is Paperclip's fixed list; title is its free-text display title (a custom job title)
+  const payload = { name, role, ...(title ? { title } : {}), adapterType, adapterConfig, ...(reason ? { reason } : {}),
     ...(instructions ? { instructionsBundle: { files: { 'AGENTS.md': instructions } } } : {}) };
   const r = await pcJson(['agent', governed ? 'hire' : 'create', '-C', companyId, '--payload-json', JSON.stringify(payload), '--json']);
   const d = r.data || {};

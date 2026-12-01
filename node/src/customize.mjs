@@ -55,12 +55,12 @@ export async function accountFlow() {
   if (claimUrl) {
     // The claim link is Paperclip's own way to hand an existing company to a new owner: after you sign in, "Claim" makes your
     // account the instance admin and an active owner of every existing company.
-    out(`\n${getText('Open this link in your browser. Create your account with your email and a password (or sign in), then press Claim. That makes your account the owner of your Paperclip organisation')}:\n  ${claimUrl}\n${getText('The link works once. QuickClip never sees your password.')}\n\n`);
+    out(`\n${getText('Copy this link first (select it and copy it)')}:\n  ${claimUrl}\n\n${getText('Then:')}\n  1. ${getText('Open Paperclip in your browser')} (${pc.baseUrl()}) ${getText('and create your account with your own email and a password.')}\n  2. ${getText('After the account is created, open a NEW browser tab and paste the link you copied.')}\n  3. ${getText('Press Claim (accept the invitation). That makes your account the owner of your Paperclip organisation.')}\n${getText('The link works once. QuickClip never sees your password.')}\n\n`);
   } else {
     say('Paperclip did not offer an owner-claim link (an owner may already exist). QuickClip makes an invite link instead.');
     const inv = await pc.ownerInvite(24);
     if (!inv.ok) { say('Could not get an owner invite link from Paperclip:'); out(inv.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); return; }
-    out(`\n${getText('Open this link in your browser and create your owner account with your email and a password')}:\n  ${inv.url}\n${getText('The link works once and expires in 24 hours.')}\n`);
+    out(`\n${getText('Copy this link first (select it and copy it)')}:\n  ${inv.url}\n\n${getText('Then:')}\n  1. ${getText('Open Paperclip in your browser')} (${pc.baseUrl()}) ${getText('and create your account with your own email and a password.')}\n  2. ${getText('After the account is created, open a NEW browser tab and paste the link you copied.')}\n  3. ${getText('Accept the invitation there.')}\n${getText('The link works once and expires in 24 hours.')}\n`);
     say('If Paperclip then says "No organization access", the account is not yet an owner of your company. Run this item again after restarting Paperclip, or add the account as a member in Paperclip.');
   }
   await text(getText('Press Enter after you have created the account'), '');
@@ -109,7 +109,7 @@ export async function customizeFlow() {
       const ag = await askAgent(agents.map((a) => String(a.name).toLowerCase()), { allowCancel: true });
       if (!ag || ag === CANCEL) continue;
       if (ag.adapter.kind === 'local') fs.mkdirSync(ag.config.cwd, { recursive: true });
-      const r = await pc.hireAgent(co.id, { name: ag.name, role: ag.role, adapterType: ag.adapter.type, adapterConfig: ag.config, reason: `${ag.role} (added by QuickClip)` });
+      const r = await pc.hireAgent(co.id, { name: ag.name, role: ag.role, title: ag.title, adapterType: ag.adapter.type, adapterConfig: ag.config, reason: `${ag.role} (added by QuickClip)` });
       if (!r.ok) { say('Could not create the agent:'); out(r.out.trim().split(/\r?\n/).slice(-4).join('\n') + '\n'); continue; }
       saveAgentConf(ag, r.id, co.id, 'customize');
       await prove(co.id, [{ ag, id: r.id, pending: r.pending }]);
