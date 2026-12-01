@@ -8,8 +8,8 @@ Describe 'PowerShell flows' {
     $script:Tmp = Join-Path ([IO.Path]::GetTempPath()) ('clip-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $script:Tmp | Out-Null
     $script:H = New-TestEnv -Tmp $script:Tmp
-    # company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. No role question in Simple.
-    $script:Happy = "Acme Corp`n1`nBoss`ny`n11`nWorker`nnode worker.js`nn`ny`n"
+    # company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. Role = a menu, Enter keeps the default.
+    $script:Happy = "Acme Corp`n1`nBoss`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
     # Advanced: reach (this computer), version, background service?, board approval? | company | agent 1 also asks folder and model
     $script:AdvRest = "Acme Corp`n1`nBoss`n`n`n`ny`n11`nWorker`n`nnode worker.js`nn`ny`n"
     function script:Setup { param([string]$A, [string]$Mode = 'simple') Invoke-Wizard -ScriptName 'clip-setup.ps1' -Answers $A -ExtraArgs @('-Mode', $Mode) }
@@ -43,16 +43,34 @@ Describe 'PowerShell flows' {
       Test-Path $f | Should -BeFalse
     }
     It 'choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on' {
-      $r = Setup "Acme Corp`n1`nBoss`ny`n13`ny`nn`n"
+      $r = Setup "Acme Corp`n1`nBoss`n`ny`n13`ny`nn`n"
       $r.Code | Should -Be 0
       (@((Get-FakeState $script:H).agents | ForEach-Object { $_.name }) -join ',') | Should -Be 'Boss'
       $r.Out | Should -Match 'No more agents were added'
     }
-    It 'asks no role; the first agent is the ceo and the next one an engineer (both valid Paperclip roles)' {
+    It "the role is a menu of Paperclip's own roles (Enter keeps ceo / engineer), and a picked role is used" {
       $r = Setup $script:Happy
       $r.Code | Should -Be 0
-      $r.Out | Should -Not -Match '\bRole\b'
+      $r.Out | Should -Match 'ceo \(recommended\)'
       (@((Get-FakeState $script:H).agents | ForEach-Object { $_.role }) -join ',') | Should -Be 'ceo,engineer'
+      Remove-Item -Recurse -Force (Join-Path $script:H '.paperclip'), $env:CLIP_AUTOSTART_DIR -ErrorAction SilentlyContinue
+      Stop-FakePaperclip
+      (Setup "Acme Corp`n1`nBoss`n2`nn`ny`nn`n").Code | Should -Be 0
+      (@((Get-FakeState $script:H).agents)[0]).role | Should -Be 'cto'
+    }
+    It 'a stale saved sign-in token (auth.json from an earlier login) is set aside, not a reason to fail' {
+      $dir = Join-Path $script:H '.paperclip'; New-Item -ItemType Directory -Force $dir | Out-Null
+      $saved = Join-Path $dir 'auth.json'; $url = "http://localhost:$($env:CLIP_PORT)"
+      Set-Content -Path $saved -NoNewline -Value ('{"version":1,"credentials":{"' + $url + '":{"apiBase":"' + $url + '","token":"pcp_stale","createdAt":"2026-12-01T17:51:59.804Z"},"http://localhost:1":{"apiBase":"x","token":"keep","createdAt":"2026-12-01T17:51:59.804Z"}}}')
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'old saved sign-in'
+      $after = Get-Content -Raw $saved
+      $after | Should -Not -Match 'pcp_stale'
+      $after | Should -Match 'localhost:1'
+      $after | Should -Match '2026-12-01T17:51:59.804Z'
+      Test-Path "$saved.quickclip-old" | Should -BeTrue
+      @((Get-FakeState $script:H).agents).Count | Should -Be 2
     }
     It 'the start script starts Paperclip and says where it is' {
       (Setup $script:Happy).Code | Should -Be 0
@@ -172,7 +190,7 @@ Describe 'PowerShell flows' {
   Context 'Customise' {
     It 'lists, adds and tests agents of the company' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "1`n2`n11`nExtra`nnode x.js`n4`n7`n"
+      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n7`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'Boss'
       $r.Out | Should -Match 'Extra: woke OK'

@@ -63,8 +63,8 @@ function Read-Agent {
   if ($Preset.ContainsKey('role')) {
     $role = ([string]$Preset['role']).Trim().ToLower()
     if ($script:Roles -notcontains $role) { Write-Host $roleHelp; return $null }
-  } elseif (-not $Advanced -or $Preset.Count -gt 0) {
-    $role = $defRole # only Advanced asks; the default is ceo for the first agent, engineer after that
+  } elseif ($Preset.Count -gt 0) {
+    $role = $defRole # a scripted call (flags given) is not quizzed about the optional role
   } else {
     $order = @($defRole) + @($script:Roles | Where-Object { $_ -ne $defRole }) # the default first, so just pressing Enter keeps it
     $labels = @(for ($i = 0; $i -lt $order.Count; $i++) { if ($i -eq 0) { "$($order[$i]) ($(Get-Text 'recommended'))" } else { $order[$i] } })
@@ -137,7 +137,7 @@ function Install-Paperclip {
   Write-Say 'Starting Paperclip...'
   if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Try again, or start it yourself with: npx paperclipai run'; return $false }
   if (-not (Test-IsPaperclip)) { Write-Say 'Something answered, but it does not look like Paperclip. Nothing more was done.'; return $false }
-  if (-not (Test-PcSignedIn)) { Write-Say 'QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.'; return $false }
+  if (-not (Confirm-PcSignedIn)) { Write-Say 'QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.'; return $false }
   return $true
 }
 

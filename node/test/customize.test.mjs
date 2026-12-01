@@ -14,7 +14,7 @@ test('customise: lists the agents of the company', async () => {
 });
 
 test('customise: adds a custom-command agent, proves it and saves its conf', async () => {
-  const r = await flow(['2', '11', 'Extra', 'node x.js', '7']);
+  const r = await flow(['2', '11', 'Extra', '', 'node x.js', '7']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss', 'Extra']);

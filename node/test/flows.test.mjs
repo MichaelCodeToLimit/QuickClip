@@ -29,8 +29,8 @@ async function run(answers, before = () => {}) {
   }
 }
 const done = (r) => restoreEnv(r.tmp);
-// company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. No role question in Simple.
-const HAPPY = ['Acme Corp', '1', 'Boss', 'y', '11', 'Worker', 'node worker.js', 'n', 'y'];
+// company, agent 1 (Claude Code, name), add another, agent 2 (custom command, name, command), no more, confirm. Role = a menu, Enter keeps the default.
+const HAPPY = ['Acme Corp', '1', 'Boss', '', 'y', '11', 'Worker', '', 'node worker.js', 'n', 'y'];
 
 test('simple setup: saying yes to the automatic start writes the sign-in start entry; saying no writes nothing', async () => {
   const yes = await run([...HAPPY, 'y']);
@@ -52,7 +52,7 @@ test('simple setup: saying yes to the automatic start writes the sign-in start e
 
 test('simple setup: choosing Cancel in the agent menu after "Add another agent?" adds nothing more and carries on', async () => {
   // company, agent 1, add another = yes, type menu: 13 = Cancel, then confirm
-  const r = await run(['Acme Corp', '1', 'Boss', 'y', '13', 'y', 'n']);
+  const r = await run(['Acme Corp', '1', 'Boss', '', 'y', '13', 'y', 'n']);
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(r.state.agents.map((a) => a.name), ['Boss']);
@@ -61,12 +61,33 @@ test('simple setup: choosing Cancel in the agent menu after "Add another agent?"
   } finally { done(r); }
 });
 
-test('simple setup: asks no role; the first agent is the ceo and the next one an engineer (both valid Paperclip roles)', async () => {
+test('simple setup: the role is a menu of Paperclip\'s own roles (Enter keeps ceo / engineer), and a picked role is used', async () => {
   const r = await run(HAPPY);
   try {
     assert.equal(r.code, 0, r.out);
-    assert.doesNotMatch(r.out, /\bRole\b/);
+    assert.match(r.out, /ceo \(recommended\)/);
     assert.deepEqual(r.state.agents.map((a) => a.role), ['ceo', 'engineer']);
+  } finally { done(r); }
+  // company, agent 1, name, role menu: 2 = first non-default role (cto), no more agents, confirm, no auto start
+  const p = await run(['Acme Corp', '1', 'Boss', '2', 'n', 'y', 'n']);
+  try { assert.equal(p.code, 0, p.out); assert.equal(p.state.agents[0].role, 'cto'); } finally { done(p); }
+});
+
+test('simple setup: a stale saved sign-in token (auth.json from an earlier login) is set aside, not a reason to fail', async () => {
+  let saved;
+  const r = await run(HAPPY, (e) => {
+    const dir = path.join(e.home, '.paperclip'); fs.mkdirSync(dir, { recursive: true });
+    saved = path.join(dir, 'auth.json');
+    const url = `http://localhost:${process.env.CLIP_PORT}`;
+    fs.writeFileSync(saved, JSON.stringify({ version: 1, credentials: { [url]: { apiBase: url, token: 'pcp_stale' }, 'http://localhost:1': { apiBase: 'x', token: 'keep' } } }));
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /old saved sign-in/i);
+    const after = JSON.parse(fs.readFileSync(saved, 'utf8'));
+    assert.deepEqual(Object.keys(after.credentials), ['http://localhost:1']); // only this address was dropped
+    assert.ok(fs.existsSync(`${saved}.quickclip-old`), 'the original is kept');
+    assert.equal(r.state.agents.length, 2);
   } finally { done(r); }
 });
 

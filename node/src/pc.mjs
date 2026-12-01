@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { getText, userHome, isPlain } from './ui.mjs';
+import { getText, userHome, isPlain, say } from './ui.mjs';
 import { agentsDir } from './conf.mjs';
 
 const WIN = process.platform === 'win32';
@@ -222,6 +222,28 @@ export async function stopServer() {
 
 // ---- company and agents (control plane). Needs the local_trusted mode that `onboard --yes` sets up.
 export const whoami = async () => (await pcJson(['auth', 'whoami', '--json'], 60)).ok;
+// An earlier `auth login` leaves a token for this address in ~/.paperclip/auth.json. A fresh local Paperclip does not know it and
+// answers 401 "Agent token did not verify", so QuickClip's own sign-in fails (seen with real paperclipai 2026.1117.0: whoami works
+// without the file, exits 1 with it). Sets that entry aside, keeping the whole original as auth.json.quickclip-old. -> true if dropped
+export function dropStaleCredential() {
+  const f = path.join(path.dirname(path.dirname(instanceDir())), 'auth.json');
+  let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return false; }
+  const creds = j && typeof j === 'object' ? j.credentials : null;
+  if (!creds || typeof creds !== 'object') return false;
+  const mine = Object.keys(creds).filter((k) => { try { const u = new URL(k); return ['localhost', '127.0.0.1'].includes(u.hostname) && Number(u.port || 80) === port(); } catch { return false; } });
+  if (!mine.length) return false;
+  fs.copyFileSync(f, `${f}.quickclip-old`);
+  for (const k of mine) delete creds[k];
+  fs.writeFileSync(f, JSON.stringify(j, null, 2), { mode: 0o600 });
+  return true;
+}
+// Signed in, if need be after setting aside a stale saved token (local mode only: in login mode a token is the person's own). -> boolean
+export async function ensureSignedIn() {
+  if (await whoami()) return true;
+  if (getDeploymentMode() === 'authenticated' || !dropStaleCredential()) return false;
+  say('An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).');
+  return whoami();
+}
 // assumptions: payload {name, issuePrefix} is accepted and the reply has a top-level "id" (docs example shows both).
 export async function createCompany({ name }) {
   const bad = unsafeIn(name); if (bad) return refuse(bad);

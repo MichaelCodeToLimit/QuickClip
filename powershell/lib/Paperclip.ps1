@@ -231,6 +231,34 @@ function Stop-PcServer {
 
 # ---- company and agents (control plane). Needs the local_trusted mode that `onboard --yes` sets up.
 function Test-PcSignedIn { return (Invoke-PcJson -Arguments @('auth', 'whoami', '--json') -TimeoutSec 60).Ok }
+# An earlier `auth login` leaves a token for this address in ~/.paperclip/auth.json. A fresh local Paperclip does not know it and
+# answers 401 "Agent token did not verify", so QuickClip's own sign-in fails (seen with real paperclipai 2026.1117.0: whoami works
+# without the file, exits 1 with it). Sets that entry aside, keeping the whole original as auth.json.quickclip-old. The file is edited
+# as text (re-saving it through ConvertTo-Json would rewrite its dates in Windows PowerShell 5.1) and only saved if it still parses.
+function Get-AuthFile { return (Join-Path (Split-Path (Split-Path (Get-InstanceDir) -Parent) -Parent) 'auth.json') }
+function Remove-StaleCredential {
+  $f = Get-AuthFile
+  if (-not (Test-Path -LiteralPath $f)) { return $false }
+  $new = [IO.File]::ReadAllText($f); $changed = $false
+  foreach ($h in 'localhost', '127.0.0.1') {
+    $key = [regex]::Escape("http://${h}:$(Get-ClipPort)")
+    $n = [regex]::Replace($new, '"' + $key + '/?"\s*:\s*\{[^{}]*\}\s*,?', '')
+    if ($n -ne $new) { $changed = $true; $new = $n }
+  }
+  if (-not $changed) { return $false }
+  $new = [regex]::Replace($new, ',(\s*[}\]])', '$1')
+  try { $null = $new | ConvertFrom-Json -ErrorAction Stop } catch { return $false }
+  Copy-Item -LiteralPath $f -Destination "$f.quickclip-old" -Force
+  [IO.File]::WriteAllText($f, $new)
+  return $true
+}
+# Signed in, if need be after setting aside a stale saved token (local mode only: in login mode a token is the person's own). -> boolean
+function Confirm-PcSignedIn {
+  if (Test-PcSignedIn) { return $true }
+  if ((Get-DeploymentMode) -eq 'authenticated' -or -not (Remove-StaleCredential)) { return $false }
+  Write-Say 'An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).'
+  return (Test-PcSignedIn)
+}
 function Get-UnsafeText {
   param($V)
   if ($null -eq $V) { return $null }

@@ -90,6 +90,11 @@ function startMain() {
   if (a === 'auth' && b === 'whoami') {
     if (env.STUB_AUTH_FAIL) fail('not authenticated');
     if (modeNow() === 'authenticated' && !load().loggedIn) fail('not authenticated'); // login mode needs `auth login` once
+    // Real 2026.1117.0: a token saved by an earlier `auth login` for this address makes a fresh local instance answer 401.
+    if (modeNow() !== 'authenticated') {
+      let saved = {}; try { saved = JSON.parse(fs.readFileSync(path.join(root, 'auth.json'), 'utf8')).credentials || {}; } catch { /* no saved sign-in */ }
+      if (Object.keys(saved).some((k) => k.endsWith(`:${port}`))) fail('API error 401: Agent token did not verify; obtain fresh credentials and retry');
+    }
     print({ userId: 'local-board' }); process.exit(0);
   }
   // Real texts, as printed by paperclipai 2026.1117.0.

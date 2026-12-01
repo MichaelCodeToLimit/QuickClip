@@ -69,8 +69,8 @@ export async function askAgent(taken, { advanced = false, preset = {}, allowCanc
   if (preset.role !== undefined) {
     role = String(preset.role).trim().toLowerCase();
     if (!ROLES.includes(role)) { say(roleHelp); return null; }
-  } else if (!advanced || Object.keys(preset).length > 0) {
-    role = defRole; // only Advanced asks; the default is ceo for the first agent, engineer after that
+  } else if (Object.keys(preset).length > 0) {
+    role = defRole; // a scripted call (flags given) is not quizzed about the optional role
   } else {
     const order = [defRole, ...ROLES.filter((r) => r !== defRole)]; // the default first, so just pressing Enter keeps it
     role = order[(await menu(getText('Role'), order.map((r, i) => (i === 0 ? `${r} (${getText('recommended')})` : r)))) - 1];
@@ -139,7 +139,7 @@ export async function install({ service = false } = {}) {
   say('Starting Paperclip...');
   if (!(await pc.startServer())) { say('Paperclip did not start. Try again, or start it yourself with: npx paperclipai run'); return false; }
   if (!(await pc.isPaperclip())) { say('Something answered, but it does not look like Paperclip. Nothing more was done.'); return false; }
-  if (!(await pc.whoami())) {
+  if (!(await pc.ensureSignedIn())) {
     say('QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.');
     return false;
   }

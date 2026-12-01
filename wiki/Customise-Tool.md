@@ -10,7 +10,7 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 6. **Host Paperclip on Render (guided, costs money).** Optional. See below.
 7. **Quit.**
 
-"Add an agent" asks only the kind and a name. The role is set for you (the first agent `ceo`, the others `engineer`); use `clip-add-agent` flags for anything else. Paperclip accepts only these roles: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general. In the agent-kind menu, **Cancel** backs out when you are adding another agent.
+"Add an agent" asks the kind, a name and a role (a menu; Enter keeps `engineer`). Paperclip accepts only these roles: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general. In the agent-kind menu, **Cancel** backs out when you are adding another agent.
 
 ## Host Paperclip on Render (optional, guided)
 
