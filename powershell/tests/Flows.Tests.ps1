@@ -288,8 +288,8 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match "http://my-pc\.tail1234\.ts\.net:$($env:CLIP_PORT)"
       $r.Out | Should -Not -Match 'PAPERCLIP_BIND'
       $log = Get-StubLog -Tmp $script:Tmp
-      $log | Should -Match 'allowed-hostname my-pc\.tail1234\.ts\.net'
-      $log | Should -Match 'run bind=tailnet'
+      $log | Should -Match 'run bind=tailnet hosts=my-pc\.tail1234\.ts\.net,my-pc'
+      $log | Should -Not -Match 'allowed-hostname'
       (Get-Content -Raw (Join-Path $env:CLIP_HOME 'quickclip.conf')) | Should -Match '(?m)^BIND=tailnet'
     }
     It 'Tailscale without login mode sets up the login first; declining that changes nothing' {
@@ -297,7 +297,7 @@ Describe 'PowerShell flows' {
       $r = Cust "7`nn`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'Login was not turned on'
-      Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'allowed-hostname'
+      Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'run bind='
     }
     It 'Oracle Cloud prints the free-server steps and keeps the secrets off the screen' {
       (Setup $script:Happy).Code | Should -Be 0

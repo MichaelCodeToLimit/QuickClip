@@ -179,7 +179,8 @@ test('customise: Tailscale finds this computer\'s name, allows it, saves the set
   try {
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /This computer on Tailscale: my-pc\.tail1234\.ts\.net/);
-    assert.match(log(), /allowed-hostname my-pc\.tail1234\.ts\.net/);
+    assert.match(log(), /run bind=tailnet hosts=my-pc\.tail1234\.ts\.net,my-pc/); // both names, handed to Paperclip as PAPERCLIP_ALLOWED_HOSTNAMES
+    assert.doesNotMatch(log(), /allowed-hostname/); // that Paperclip command failed with EPERM on a real Windows PC
     assert.match(log(), /run bind=tailnet/); // restarted with PAPERCLIP_BIND=tailnet
     assert.equal(fs.readFileSync(path.join(process.env.CLIP_HOME, 'quickclip.conf'), 'utf8').match(/^BIND=(.*)$/m)[1], 'tailnet');
     assert.match(r.out, new RegExp(`http://my-pc\\.tail1234\\.ts\\.net:${process.env.CLIP_PORT}`));
@@ -192,7 +193,7 @@ test('customise: Tailscale not signed in here changes nothing', async () => {
   try {
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /not signed in here/);
-    assert.doesNotMatch(log(), /allowed-hostname/);
+    assert.doesNotMatch(log(), /run bind=/);
   } finally { restoreEnv(r.tmp); }
 });
 
@@ -202,7 +203,7 @@ test('customise: Tailscale without login mode sets up the login first; declining
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /need a Paperclip login/);
     assert.match(r.out, /Login was not turned on/);
-    assert.doesNotMatch(log(), /allowed-hostname/);
+    assert.doesNotMatch(log(), /run bind=/);
   } finally { restoreEnv(r.tmp); }
 });
 

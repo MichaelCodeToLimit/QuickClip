@@ -138,6 +138,16 @@ function Get-BindSetting {
   $m = [regex]::Match([IO.File]::ReadAllText($f), '(?m)^BIND=([a-z]+)\s*$')
   if ($m.Success) { return $m.Groups[1].Value } else { return '' }
 }
+# HOSTS, saved by the Tailscale item: the names Paperclip accepts besides localhost, handed over as PAPERCLIP_ALLOWED_HOSTNAMES.
+# An environment setting, not `paperclipai allowed-hostname`: that command failed on a real Windows PC with "EPERM: operation not
+# permitted, fsync" while writing Paperclip's config.
+function Get-HostsSetting {
+  $root = $env:CLIP_HOME; if (-not $root) { $root = Join-Path (Get-UserHome) '.quickclip' }
+  $f = Join-Path $root 'quickclip.conf'
+  if (-not (Test-Path -LiteralPath $f)) { return '' }
+  $m = [regex]::Match([IO.File]::ReadAllText($f), '(?m)^HOSTS=([a-z0-9.,-]+)\s*$')
+  if ($m.Success) { return $m.Groups[1].Value } else { return '' }
+}
 # Tailscale on this computer: on PATH, or (outside tests) its usual Windows place. -> the program, or ''
 function Get-TailscaleExe {
   $e = Get-Exe 'tailscale'
@@ -188,10 +198,11 @@ function Start-PcServer {
     $redir = @{ RedirectStandardOutput = $Log; RedirectStandardError = "$Log.err" }
   }
   # A saved BIND (the Tailscale item) reaches Paperclip as PAPERCLIP_BIND; the child inherits it, then it is put back.
-  $bind = Get-BindSetting; $oldBind = $env:PAPERCLIP_BIND
+  $bind = Get-BindSetting; $hosts = Get-HostsSetting; $oldBind = $env:PAPERCLIP_BIND; $oldHosts = $env:PAPERCLIP_ALLOWED_HOSTNAMES
   if ($bind) { $env:PAPERCLIP_BIND = $bind }
+  if ($hosts) { $env:PAPERCLIP_ALLOWED_HOSTNAMES = $hosts }
   try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden -WorkingDirectory (Get-UserHome) @redir | Out-Null } catch { return $false }
-  finally { if ($bind) { $env:PAPERCLIP_BIND = $oldBind } }
+  finally { $env:PAPERCLIP_BIND = $oldBind; $env:PAPERCLIP_ALLOWED_HOSTNAMES = $oldHosts }
   for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
   return (Test-ServerUp)
 }
@@ -211,6 +222,7 @@ function Enable-Autostart {
   $line = '"' + $cli.Exe + '" ' + (ConvertTo-ArgString (@($cli.Pre) + @('run')))
   New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
   $bind = Get-BindSetting; $set = ''; if ($bind) { $set = "set `"PAPERCLIP_BIND=$bind`"`r`n" } # keep the Tailscale setting after a restart
+  $hosts = Get-HostsSetting; if ($hosts) { $set += "set `"PAPERCLIP_ALLOWED_HOSTNAMES=$hosts`"`r`n" }
   [IO.File]::WriteAllText($f, "@echo off`r`n${set}start `"`" /min cmd /c $line`r`n")
   return $f
 }

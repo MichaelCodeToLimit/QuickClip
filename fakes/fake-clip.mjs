@@ -85,7 +85,7 @@ function startMain() {
     process.exit(0);
   }
   if (a === 'run') {
-    if (env.PAPERCLIP_BIND) log(`run bind=${env.PAPERCLIP_BIND}`);
+    if (env.PAPERCLIP_BIND) log(`run bind=${env.PAPERCLIP_BIND} hosts=${env.PAPERCLIP_ALLOWED_HOSTNAMES || ''}`);
     startServer();
     // Real Paperclip, in login mode while the only admin is still the local placeholder, prints a one-time claim link to its log.
     if (modeNow() === 'authenticated' && !env.STUB_NO_CLAIM) console.log(`Board claim URL: http://localhost:${port}/board-claim/FAKETOKEN?code=FAKECODE`);

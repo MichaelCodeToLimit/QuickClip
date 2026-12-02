@@ -88,7 +88,8 @@ function writeSecretsFile(name) {
 
 // Optional, free: use the Paperclip on this computer from your phone or other computers over Tailscale (free Personal plan).
 // QuickClip does the steps from Paperclip's "Tailscale Private Access" guide itself: it reads this computer's Tailscale name,
-// turns on login (the owner-login item) if needed, allows the name (`paperclipai allowed-hostname`), saves BIND=tailnet so every
+// turns on login (the owner-login item) if needed, saves BIND=tailnet and HOSTS=<its names> (handed to Paperclip as PAPERCLIP_BIND and
+// PAPERCLIP_ALLOWED_HOSTNAMES on every start, see pc.serverEnv) so every
 // start (start script, start at sign-in) uses PAPERCLIP_BIND=tailnet, restarts Paperclip and prints the one link to open.
 export async function tailscaleFlow() {
   say('Use your Paperclip from your phone or another computer, for free. It works while this computer is on.');
@@ -108,9 +109,9 @@ export async function tailscaleFlow() {
     if (pc.getDeploymentMode() !== 'authenticated') { say('Login was not turned on, so nothing more was changed.'); return; }
   }
   if (!(await yesNo(getText('Restart Paperclip now so your other devices can reach it?'), 'y'))) { say('Nothing more was changed.'); return; }
-  const r = await pc.pcRun(['allowed-hostname', host], 60);
-  if (r.code !== 0) { say('Paperclip did not accept this computer\'s Tailscale name, so nothing more was changed:'); out(r.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); return; }
+  // Both the full Tailscale name and its short form (my-pc), which also works inside your Tailscale network.
   setConf(mainConfPath(), 'BIND', 'tailnet');
+  setConf(mainConfPath(), 'HOSTS', [...new Set([host, host.split('.')[0]])].join(','));
   const auto = autostartFile();
   if (auto && fs.existsSync(auto)) enableAutostart(); // keep start-at-sign-in the same
   await pc.stopServer();

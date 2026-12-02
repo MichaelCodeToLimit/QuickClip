@@ -142,10 +142,17 @@ export async function onboard({ registry, service = false } = {}) {
   if (exit) try { fs.rmSync(log, { force: true }); } catch { /* still in use */ }
   return { ok, e404: /E404/.test(out), out };
 }
-// Where Paperclip listens, saved by the Tailscale item as BIND in QuickClip's settings ('' = Paperclip's default, this computer only).
-// Paperclip reads it as PAPERCLIP_BIND (its docs: loopback | lan | tailnet | custom).
-export function bindSetting() {
-  try { const m = fs.readFileSync(path.join(path.dirname(agentsDir()), 'quickclip.conf'), 'utf8').match(/^BIND=([a-z]+)\s*$/m); return m ? m[1] : ''; } catch { return ''; }
+// Settings the Tailscale item saves in QuickClip's settings, handed to Paperclip on every start (start script, start at sign-in):
+//   BIND  -> PAPERCLIP_BIND (Paperclip's docs: loopback | lan | tailnet | custom)
+//   HOSTS -> PAPERCLIP_ALLOWED_HOSTNAMES (comma-separated; the names Paperclip accepts besides localhost)
+// An environment setting, not `paperclipai allowed-hostname`: that command failed on a real Windows PC with "EPERM: operation not
+// permitted, fsync" while writing Paperclip's config. -> {} when nothing is saved
+export function serverEnv() {
+  let t = ''; try { t = fs.readFileSync(path.join(path.dirname(agentsDir()), 'quickclip.conf'), 'utf8'); } catch { return {}; }
+  const env = {};
+  const bind = t.match(/^BIND=([a-z]+)\s*$/m); if (bind) env.PAPERCLIP_BIND = bind[1];
+  const hosts = t.match(/^HOSTS=([a-z0-9.,-]+)\s*$/m); if (hosts) env.PAPERCLIP_ALLOWED_HOSTNAMES = hosts[1];
+  return env;
 }
 // Tailscale on this computer: on PATH, or (outside tests) its usual Windows place. -> a command QuickClip can run, or ''
 export function tailscaleExe() {
@@ -170,8 +177,8 @@ export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60),
     const c = cli();
     if (log) { fs.mkdirSync(path.dirname(log), { recursive: true }); fs.writeFileSync(log, '', { mode: 0o600 }); }
     let child;
-    const bind = bindSetting();
-    const env = bind ? { PAPERCLIP_BIND: bind } : undefined; // e.g. tailnet: reachable from your Tailscale devices
+    const saved = serverEnv(); // e.g. reachable from your Tailscale devices
+    const env = Object.keys(saved).length ? saved : undefined;
     if (log) {
       // Same way onboard keeps its output: file handles on the shared start() helper. (A detached shell process on Windows loses them.)
       const fd = fs.openSync(log, 'a');

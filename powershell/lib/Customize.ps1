@@ -124,9 +124,10 @@ function Invoke-TailscaleFlow {
     if ((Get-DeploymentMode) -ne 'authenticated') { Write-Say 'Login was not turned on, so nothing more was changed.'; return }
   }
   if (-not (Read-YesNo (Get-Text 'Restart Paperclip now so your other devices can reach it?') 'y')) { Write-Say 'Nothing more was changed.'; return }
-  $r = Invoke-Pc -Arguments @('allowed-hostname', $hostName) -TimeoutSec 60
-  if ($r.ExitCode -ne 0) { Write-Say "Paperclip did not accept this computer's Tailscale name, so nothing more was changed:"; Write-Host (Get-Last ([string]$r.Output) 3); return }
+  # Both the full Tailscale name and its short form (my-pc), handed to Paperclip as PAPERCLIP_ALLOWED_HOSTNAMES on every start.
   Set-ConfIn (Get-MainConfPath) 'BIND' 'tailnet'
+  $hosts = (@($hostName, $hostName.Split('.')[0]) | Select-Object -Unique) -join ','
+  Set-ConfIn (Get-MainConfPath) 'HOSTS' $hosts
   $auto = Get-AutostartFile
   if ($auto -and (Test-Path -LiteralPath $auto)) { Enable-Autostart | Out-Null } # keep start-at-sign-in the same
   Stop-PcServer | Out-Null
