@@ -267,8 +267,60 @@ function Invoke-SetupFlow {
     if ($af) { Write-Host "$(Get-Text 'Paperclip will start by itself when you sign in. Entry:') $af" }
     else { Write-Say 'Could not set up the automatic start. You can start Paperclip with the start script instead.' }
   }
+  if (Read-YesNo (Get-Text 'Add QuickClip to the Start menu, with icons?') 'y') {
+    $desk = Read-YesNo (Get-Text 'Also put the shortcuts on the Desktop?') 'n'
+    $made = @(New-QuickClipShortcuts -Desktop:$desk)
+    if ($made.Count -gt 0) { Write-Host "$(Get-Text 'Shortcuts added'): $($made.Count) ($(Get-Text 'Start menu > QuickClip'))" }
+  }
   if (Test-ServerUp) { Write-Host "$(Get-Text 'Open Paperclip'): $(Get-ClipBaseUrl)" }
   else { Write-Say 'Paperclip is not running now. Start it by double-clicking Start Paperclip.bat, or run: npx paperclipai run' }
   if ($failed -gt 0) { return 1 } else { return 0 }
+}
+
+# ---- shortcuts with icons. Windows cannot give a .bat file its own icon, so QuickClip makes shortcuts (.lnk) to the .bat files, each with
+# the matching icon from files\icons: a "QuickClip" folder in the Start menu, and on request the Desktop. CLIP_SHORTCUT_DIR and
+# CLIP_DESKTOP_DIR redirect them (tests); with CLIP_TEST and no redirect nothing is written.
+$script:ShortcutList = @(
+  @('Setup', 'Setup.bat', 'setup.ico'), @('Customise', 'Customise.bat', 'customise.ico'), @('Add an agent', 'Add an agent.bat', 'add-agent.ico'),
+  @('Start Paperclip', 'Start Paperclip.bat', 'start.ico'), @('Paperclip Terminal', 'Paperclip Terminal.bat', 'terminal.ico'), @('Uninstall', 'Uninstall.bat', 'uninstall.ico')
+)
+function Get-ShortcutDirs {
+  $menu = $env:CLIP_SHORTCUT_DIR; if (-not $menu -and -not $env:CLIP_TEST) { $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'QuickClip' }
+  $desk = $env:CLIP_DESKTOP_DIR; if (-not $desk -and -not $env:CLIP_TEST) { $desk = [Environment]::GetFolderPath('Desktop') }
+  return [pscustomobject]@{ Menu = $menu; Desktop = $desk }
+}
+# -> the shortcut files written
+function New-QuickClipShortcuts {
+  param([switch]$Desktop)
+  $dirs = Get-ShortcutDirs
+  if (-not $dirs.Menu) { return @() }
+  $launchers = Split-Path -Parent (Get-ClipRoot) # the .bat files sit one folder above files\
+  $icons = Join-Path (Get-ClipRoot) 'icons'
+  $made = @()
+  try {
+    $sh = New-Object -ComObject WScript.Shell
+    $targets = @(@{ Dir = $dirs.Menu; Prefix = '' })
+    if ($Desktop -and $dirs.Desktop) { $targets += @{ Dir = $dirs.Desktop; Prefix = 'QuickClip ' } }
+    foreach ($t in $targets) {
+      New-Item -ItemType Directory -Force $t.Dir | Out-Null
+      foreach ($s in $script:ShortcutList) {
+        $bat = Join-Path $launchers $s[1]
+        if (-not (Test-Path -LiteralPath $bat)) { continue }
+        $f = Join-Path $t.Dir "$($t.Prefix)$($s[0]).lnk"
+        $lnk = $sh.CreateShortcut($f)
+        $lnk.TargetPath = $bat; $lnk.WorkingDirectory = $launchers; $lnk.Description = "QuickClip: $($s[0])"
+        $ico = Join-Path $icons $s[2]; if (Test-Path -LiteralPath $ico) { $lnk.IconLocation = "$ico,0" }
+        $lnk.Save(); $made += $f
+      }
+    }
+  } catch { Write-Say 'Could not make the shortcuts. You can still double-click the .bat files.' }
+  return $made
+}
+# -> how many shortcuts were removed (the Start-menu folder, and QuickClip's own Desktop shortcuts)
+function Remove-QuickClipShortcuts {
+  $dirs = Get-ShortcutDirs; $n = 0
+  if ($dirs.Menu -and (Test-Path -LiteralPath $dirs.Menu)) { $n += @(Get-ChildItem -LiteralPath $dirs.Menu -Filter '*.lnk').Count; Remove-Item -LiteralPath $dirs.Menu -Recurse -Force -ErrorAction SilentlyContinue }
+  if ($dirs.Desktop) { foreach ($s in $script:ShortcutList) { $f = Join-Path $dirs.Desktop "QuickClip $($s[0]).lnk"; if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force; $n++ } } }
+  return $n
 }
 function Invoke-SimpleFlow { return (Invoke-SetupFlow) }

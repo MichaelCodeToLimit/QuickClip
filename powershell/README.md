@@ -14,5 +14,7 @@ Double-click one of these:
 
 The `files` folder holds the scripts these use; you do not need to open it.
 
+At the end of setup QuickClip offers to add these to the Start menu (a QuickClip folder) and, if you like, the Desktop, as shortcuts with their own icons (Windows cannot give a .bat file its own icon). "Remove everything" in Uninstall removes them again.
+
 For scripts: `files\clip-setup.ps1 [-Mode simple|advanced]`, `files\clip-add-agent.ps1 -Type claude -Name Writer`.
 Tests (in the repository, not in the download): `Invoke-Pester -Path tests` (Pester 5).

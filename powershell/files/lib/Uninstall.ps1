@@ -19,6 +19,7 @@ function Invoke-UninstallFlow {
   if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.'; return 1 }
   $backup = Backup-Instance $inst
   if (Disable-Autostart) { Write-Say 'Removed the automatic start when you sign in.' }
+  if ((Remove-QuickClipShortcuts) -gt 0) { Write-Say 'Removed the QuickClip shortcuts (Start menu and Desktop).' }
   Remove-Item -LiteralPath (Get-InstanceDir $inst) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-AgentsDir) -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Get-MainConfPath) -Force -ErrorAction SilentlyContinue

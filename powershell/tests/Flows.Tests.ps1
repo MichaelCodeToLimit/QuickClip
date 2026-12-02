@@ -467,6 +467,22 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match 'Removed'
       $r.Out | Should -Match 'backup'
     }
+    It 'setup adds Start-menu and Desktop shortcuts with the icons; removing everything removes them' {
+      # Happy, then: start at sign-in yes, Start menu yes, Desktop yes
+      (Setup ($script:Happy + "y`ny`ny`n")).Code | Should -Be 0
+      $menu = $env:CLIP_SHORTCUT_DIR; $desk = $env:CLIP_DESKTOP_DIR
+      @(Get-ChildItem $menu -Filter '*.lnk').Count | Should -Be 6
+      Test-Path (Join-Path $desk 'QuickClip Setup.lnk') | Should -BeTrue
+      $sh = New-Object -ComObject WScript.Shell
+      $lnk = $sh.CreateShortcut((Join-Path $menu 'Paperclip Terminal.lnk'))
+      $lnk.TargetPath | Should -Match 'Paperclip Terminal\.bat$'
+      $lnk.IconLocation | Should -Match 'icons\\terminal\.ico,0$'
+      $r = Uninst "1`ny`n"
+      $r.Code | Should -Be 0
+      Test-Path $menu | Should -BeFalse
+      Test-Path (Join-Path $desk 'QuickClip Setup.lnk') | Should -BeFalse
+      $r.Out | Should -Match 'Removed the QuickClip shortcuts'
+    }
     It 'removing everything also removes the automatic start entry' {
       (Setup ($script:Happy + "y`n")).Code | Should -Be 0
       $f = Join-Path $env:CLIP_AUTOSTART_DIR 'QuickClip Paperclip.cmd'
