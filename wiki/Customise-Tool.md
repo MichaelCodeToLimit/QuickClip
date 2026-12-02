@@ -8,7 +8,17 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 4. **Test the agents again.**
 5. **Create an owner login (email and password).** Optional. See below.
 6. **Host Paperclip on Render (guided, costs money).** Optional. See below.
-7. **Quit.**
+7. **Use Paperclip from your other devices (Tailscale, free).** Optional. See below.
+8. **Host Paperclip on Oracle Cloud (guided, free tier).** Optional. See below.
+9. **Quit.**
+
+## Use it from your other devices, free (Tailscale)
+
+Prints the steps from Paperclip's own "Tailscale Private Access" guide: install Tailscale on this computer and your other devices with the same account (the free Personal plan allows up to 6 users and unlimited devices), turn on login mode (item 5), start Paperclip with `PAPERCLIP_BIND=tailnet`, then open `http://<this computer's Tailscale name>:3100` on the other device. If you type this computer's Tailscale name, QuickClip runs `paperclipai allowed-hostname <name>` for you; nothing else is changed. Works only while this computer is on. Not checked end to end.
+
+## Host it free on Oracle Cloud (guided)
+
+For a Paperclip that stays online when your computer is off. Oracle's "Always Free" tier (per Oracle's free-tier page: Arm servers with 1,500 OCPU hours and 9,000 GB hours a month, 200 GB of disk, free with no time limit; a card is needed to sign up) runs Paperclip's official Docker image, which is published for Arm. QuickClip prints the steps: create the account, create an Ampere (VM.Standard.A1.Flex) Ubuntu server, install Docker and Tailscale on it, copy the secrets file QuickClip writes (`oracle-paperclip.env.txt`, never printed) and start the container with its data in `/home/ubuntu/paperclip-data`. You reach it over Tailscale, so no port is opened to the internet, then claim it in the browser. QuickClip never touches your Oracle account. Not checked: Oracle's screen names, free capacity in your region, and Paperclip running there.
 
 "Add an agent" asks the kind, a name and a role (a menu; Enter keeps `engineer`). Paperclip accepts only these roles: ceo, cto, cmo, cfo, security, engineer, designer, pm, qa, devops, researcher, general. In the agent-kind menu, **Cancel** backs out when you are adding another agent.
 
