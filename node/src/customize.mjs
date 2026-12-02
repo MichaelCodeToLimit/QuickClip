@@ -77,14 +77,57 @@ export async function accountFlow() {
 // it prints what to click, and writes the two secrets Paperclip needs to a private file (not to the screen).
 // Settings come from Paperclip's Docker docs (image, port 3100, data folder /paperclip, secrets, claim in the browser).
 // Render's own screens and prices were not checked here, so the steps say to follow Render's pages where they differ.
+// The two secrets Paperclip's Docker image needs (from its Docker docs), in a private file next to QuickClip's settings. -> the file
+function writeSecretsFile(name) {
+  const f = path.join(path.dirname(mainConfPath()), name);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, `BETTER_AUTH_SECRET=${crypto.randomBytes(32).toString('hex')}\nPAPERCLIP_TOOL_ACTION_SIGNING_SECRET=${crypto.randomBytes(32).toString('hex')}\n`, { mode: 0o600 });
+  return f;
+}
+
+// Optional, free: reach the Paperclip on this computer from your phone or other computers over Tailscale (free Personal plan).
+// Steps from Paperclip's "Tailscale Private Access" guide: login mode, bind to the tailnet, open http://<tailscale name>:3100,
+// allow that name with `paperclipai allowed-hostname`. QuickClip only runs that last command, and only for a name you type.
+export async function tailscaleFlow() {
+  say('This lets you use the Paperclip on this computer from your phone or other computers, for free, over Tailscale (a private network between your own devices). It only works while this computer is on.');
+  out(`\n${getText('Step 1: Tailscale on every device')}\n  1. Install Tailscale on this computer and on your phone or other computers: https://tailscale.com/download\n  2. Sign in to Tailscale with the same account on each one. The free Personal plan allows up to 6 users and unlimited devices.\n`);
+  out(`\n${getText('Step 2: login for Paperclip')}\n  Other devices need Paperclip's login mode. ${pc.getDeploymentMode() === 'authenticated' ? getText('Yours is already in login mode.') : getText('Turn it on with "Create an owner login" in this menu first.')}\n`);
+  out(`\n${getText('Step 3: start Paperclip so your Tailscale devices can reach it')}\n  ${process.platform === 'win32' ? "PowerShell:  $env:PAPERCLIP_BIND='tailnet'; npx paperclipai run" : 'PAPERCLIP_BIND=tailnet npx paperclipai run'}\n  (QuickClip's start script and start-at-sign-in start it for this computer only.)\n`);
+  out(`\n${getText('Step 4: open it on the other device')}\n  Find this computer's Tailscale name in the Tailscale app (or run: tailscale ip -4), then open http://<that name>:3100\n`);
+  const host = (await text(getText("This computer's Tailscale name, so Paperclip accepts it (for example my-pc.tail1234.ts.net; Enter to skip)"), '')).trim().toLowerCase();
+  if (host) {
+    if (!/^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(host)) say('That does not look like a host name, so nothing was changed.');
+    else {
+      const r = await pc.pcRun(['allowed-hostname', host], 60);
+      if (r.code === 0) out(`${getText('Paperclip now accepts')} ${host}. ${getText('Restart Paperclip with the Step 3 command for it to take effect.')}\n`);
+      else { say('Paperclip did not accept that name:'); out(r.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); }
+    }
+  }
+  say('Not checked by QuickClip: the whole route end to end. It follows Paperclip\'s own Tailscale guide.');
+}
+
+// Optional, free: run Paperclip all the time on an Oracle Cloud "Always Free" Arm server, reached privately over Tailscale (no port opened to
+// the internet). Oracle (per its free-tier page): Arm A1 1,500 OCPU hours and 9,000 GB hours a month, 200 GB block storage, free for an
+// unlimited time, card needed to sign up. Paperclip: official Docker image for amd64 and arm64, data in /paperclip, two secrets, claim in the
+// browser. QuickClip never touches the Oracle account; it prints the steps and writes the secrets to a private file.
+export async function oracleFlow() {
+  say('This guides you through running Paperclip all the time on a free Oracle Cloud server (Oracle\'s "Always Free" tier). Oracle asks for a card when you sign up, to check who you are. It is more technical than Render: you copy a few commands into the server. QuickClip does not touch your Oracle account.');
+  out(`\n${getText('Step 1: create your Oracle Cloud account (skip this if you have one)')}\n  1. Open https://www.oracle.com/cloud/free/ and choose Start for free.\n  2. Fill in your details and the card check. Always Free resources stay free with no time limit (Oracle's words).\n  (These are the usual steps. If Oracle's pages look different, follow Oracle's.)\n`);
+  await text(getText('Press Enter when your Oracle account is ready'), '');
+  const f = writeSecretsFile('oracle-paperclip.env.txt');
+  out(`\n${getText('Step 2: create the free server')}\n  In the Oracle Cloud console: Compute > Instances > Create instance.\n  Image: Ubuntu.   Shape: Ampere (VM.Standard.A1.Flex), for example 2 OCPUs and 12 GB memory (that stays inside the free monthly hours when it runs all month).\n  Save the SSH key Oracle offers. If Oracle says it is out of capacity, try again later or pick another availability domain.\n`);
+  out(`\n${getText('Step 3: connect and install Docker and Tailscale')}\n  From this computer:   ssh -i <your key file> ubuntu@<server public IP>\n  Then on the server:\n    curl -fsSL https://get.docker.com | sudo sh\n    curl -fsSL https://tailscale.com/install.sh | sh\n    sudo tailscale up          (sign in with the same Tailscale account as your other devices)\n  Do not open port 3100 to the internet in Oracle's settings; you reach Paperclip over Tailscale.\n`);
+  out(`\n${getText('Step 4: start Paperclip on the server')}\n  Copy the secrets file to the server (from this computer):\n    scp -i <your key file> "${f}" ubuntu@<server public IP>:paperclip.env\n  Then on the server (use the server's Tailscale name, from the Tailscale app):\n    sudo docker run -d --name paperclip --restart unless-stopped -p 3100:3100 --env-file paperclip.env \\\n      -e PAPERCLIP_PUBLIC_URL=http://<server tailscale name>:3100 -e PAPERCLIP_ALLOWED_HOSTNAMES=<server tailscale name> \\\n      -v /home/ubuntu/paperclip-data:/paperclip ghcr.io/paperclipai/paperclip:latest\n  Keep ${f} private and keep the same values when you start it again.\n`);
+  out(`\n${getText('Step 5: claim it')}\n  On a device with Tailscale, open http://<server tailscale name>:3100, choose Sign in / Create account, then Create one, then Claim this instance. The first person to claim it becomes the admin.\n`);
+  say('Not checked by QuickClip: Oracle\'s exact screen names, free capacity in your region, and Paperclip running on that server. The image, data folder, secrets and claim step follow Paperclip\'s Docker docs. QuickClip\'s own tools still manage only the Paperclip on this computer.');
+}
+
 export async function renderFlow() {
   say('This guides you through running Paperclip on Render, so it is online all the time. It costs money: Render needs a paid service with a disk, because Paperclip keeps its data in one folder that must survive restarts. Check the price on https://render.com/pricing before you start. QuickClip does not touch your Render account.');
   out(`\n${getText('Step 1: create your Render account (skip this if you have one)')}\n`);
   out('  1. Open https://render.com and choose Get Started (or Sign Up).\n  2. Sign up with GitHub, Google, GitLab or your email, and confirm your email if Render asks.\n  3. Add a payment method in Account Settings > Billing, because a disk needs a paid service.\n  (These are the usual steps. If Render\'s pages look different, follow Render\'s.)\n');
   await text(getText('Press Enter when your Render account is ready'), '');
-  const f = path.join(path.dirname(mainConfPath()), 'render-paperclip.env.txt');
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, `BETTER_AUTH_SECRET=${crypto.randomBytes(32).toString('hex')}\nPAPERCLIP_TOOL_ACTION_SIGNING_SECRET=${crypto.randomBytes(32).toString('hex')}\n`, { mode: 0o600 });
+  const f = writeSecretsFile('render-paperclip.env.txt');
   out(`\n${getText('Step 2: create the service')}\n`);
   out(`  In the Render dashboard choose New > Web Service, then deploy an existing image (a Docker image from a registry).\n  Image:               ghcr.io/paperclipai/paperclip:latest\n  Instance type:       a paid one (Free cannot keep a disk). The image is large; if it will not start, pick a bigger size.\n  Environment variables (add all of these):\n    BETTER_AUTH_SECRET                     copy from ${f}\n    PAPERCLIP_TOOL_ACTION_SIGNING_SECRET   copy from ${f}\n    PAPERCLIP_PUBLIC_URL                   https://<your service name>.onrender.com\n    PORT                                   3100\n  Disk:                add a disk, mount path /paperclip, size 10 GB or more\n  Health check path:   /api/health\n  Keep ${f} private and keep the same values every time you redeploy. Do not share or commit it.\n`);
   out(`\n${getText('Step 3: claim it')}\n  When Render shows the service as live, open its address, choose Sign in / Create account, then Create one, then Claim this instance. The first person to claim it becomes the admin, so do this before you share the address. Paperclip then asks for an organisation, a first agent and a model connection.\n`);
@@ -97,9 +140,11 @@ export async function customizeFlow() {
   if (!co) { say('No Paperclip company was found. Run the setup first.'); return 1; }
   out(`${getText('Company')}: ${co.name || co.id}\n`);
   for (let round = 0; round < 50; round++) {
-    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Quit')]);
+    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Use Paperclip from your other devices (Tailscale, free)'), getText('Host Paperclip on Oracle Cloud (guided, free tier)'), getText('Quit')]);
     const agents = await pc.listAgents(co.id);
-    if (c === 7) return 0;
+    if (c === 9) return 0;
+    if (c === 7) { await tailscaleFlow(); continue; }
+    if (c === 8) { await oracleFlow(); continue; }
     if (c === 6) { await renderFlow(); continue; }
     if (c === 5) { await accountFlow(); continue; }
     if (c === 1) {

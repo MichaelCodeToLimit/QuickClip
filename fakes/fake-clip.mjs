@@ -85,6 +85,7 @@ function startMain() {
     process.exit(0);
   }
   if (a === 'doctor' || a === 'configure') process.exit(0);
+  if (a === 'allowed-hostname') { console.log(`Added allowed hostname: ${b}`); process.exit(0); }
   if (a === 'test-drive') { if (env.STUB_TESTDRIVE_FAIL) fail('test-drive failed'); console.log('test-drive ok'); process.exit(0); }
   if (a === 'db:backup') { if (env.STUB_DB_BACKUP_FAIL) fail('Backup failed.\nconnect ECONNREFUSED 127.0.0.1:54329'); console.log('backup written'); process.exit(0); }
   if (a === 'auth' && b === 'whoami') {

@@ -89,15 +89,79 @@ function Invoke-AccountFlow {
 # Settings come from Paperclip's Docker docs (image, port 3100, data folder /paperclip, secrets, claim in the browser).
 # Render's own screens and prices were not checked here, so the steps say to follow Render's pages where they differ.
 function New-HexSecret { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); return (($b | ForEach-Object { $_.ToString('x2') }) -join '') }
+# The two secrets Paperclip's Docker image needs (from its Docker docs), in a private file next to QuickClip's settings. -> the file
+function Write-SecretsFile {
+  param([string]$Name)
+  $f = Join-Path (Split-Path (Get-MainConfPath)) $Name
+  New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
+  [IO.File]::WriteAllText($f, "BETTER_AUTH_SECRET=$(New-HexSecret)`nPAPERCLIP_TOOL_ACTION_SIGNING_SECRET=$(New-HexSecret)`n")
+  return $f
+}
+
+# Optional, free: reach the Paperclip on this computer from your phone or other computers over Tailscale (free Personal plan).
+# Steps from Paperclip's "Tailscale Private Access" guide: login mode, bind to the tailnet, open http://<tailscale name>:3100,
+# allow that name with `paperclipai allowed-hostname`. QuickClip only runs that last command, and only for a name you type.
+function Invoke-TailscaleFlow {
+  Write-Say 'This lets you use the Paperclip on this computer from your phone or other computers, for free, over Tailscale (a private network between your own devices). It only works while this computer is on.'
+  Write-Host ''
+  Write-Host (Get-Text 'Step 1: Tailscale on every device')
+  Write-Host "  1. Install Tailscale on this computer and on your phone or other computers: https://tailscale.com/download`n  2. Sign in to Tailscale with the same account on each one. The free Personal plan allows up to 6 users and unlimited devices."
+  Write-Host ''
+  Write-Host (Get-Text 'Step 2: login for Paperclip')
+  $m = Get-Text 'Turn it on with "Create an owner login" in this menu first.'; if ((Get-DeploymentMode) -eq 'authenticated') { $m = Get-Text 'Yours is already in login mode.' }
+  Write-Host "  Other devices need Paperclip's login mode. $m"
+  Write-Host ''
+  Write-Host (Get-Text 'Step 3: start Paperclip so your Tailscale devices can reach it')
+  Write-Host ('  PowerShell:  $env:PAPERCLIP_BIND=''tailnet''; npx paperclipai run')
+  Write-Host "  (QuickClip's start script and start-at-sign-in start it for this computer only.)"
+  Write-Host ''
+  Write-Host (Get-Text 'Step 4: open it on the other device')
+  Write-Host '  Find this computer''s Tailscale name in the Tailscale app (or run: tailscale ip -4), then open http://<that name>:3100'
+  $hostName = ([string](Read-Text (Get-Text "This computer's Tailscale name, so Paperclip accepts it (for example my-pc.tail1234.ts.net; Enter to skip)") '')).Trim().ToLower()
+  if ($hostName) {
+    if ($hostName -notmatch '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$') { Write-Say 'That does not look like a host name, so nothing was changed.' }
+    else {
+      $r = Invoke-Pc -Arguments @('allowed-hostname', $hostName) -TimeoutSec 60
+      if ($r.ExitCode -eq 0) { Write-Host "$(Get-Text 'Paperclip now accepts') $hostName. $(Get-Text 'Restart Paperclip with the Step 3 command for it to take effect.')" }
+      else { Write-Say 'Paperclip did not accept that name:'; Write-Host (Get-Last ([string]$r.Output) 3) }
+    }
+  }
+  Write-Say "Not checked by QuickClip: the whole route end to end. It follows Paperclip's own Tailscale guide."
+}
+
+# Optional, free: run Paperclip all the time on an Oracle Cloud "Always Free" Arm server, reached privately over Tailscale (no port opened to
+# the internet). Oracle (per its free-tier page): Arm A1 1,500 OCPU hours and 9,000 GB hours a month, 200 GB block storage, free for an
+# unlimited time, card needed to sign up. Paperclip: official Docker image for amd64 and arm64, data in /paperclip, two secrets, claim in the
+# browser. QuickClip never touches the Oracle account; it prints the steps and writes the secrets to a private file.
+function Invoke-OracleFlow {
+  Write-Say 'This guides you through running Paperclip all the time on a free Oracle Cloud server (Oracle''s "Always Free" tier). Oracle asks for a card when you sign up, to check who you are. It is more technical than Render: you copy a few commands into the server. QuickClip does not touch your Oracle account.'
+  Write-Host ''
+  Write-Host (Get-Text 'Step 1: create your Oracle Cloud account (skip this if you have one)')
+  Write-Host "  1. Open https://www.oracle.com/cloud/free/ and choose Start for free.`n  2. Fill in your details and the card check. Always Free resources stay free with no time limit (Oracle's words).`n  (These are the usual steps. If Oracle's pages look different, follow Oracle's.)"
+  Read-Text (Get-Text 'Press Enter when your Oracle account is ready') '' | Out-Null
+  $f = Write-SecretsFile 'oracle-paperclip.env.txt'
+  Write-Host ''
+  Write-Host (Get-Text 'Step 2: create the free server')
+  Write-Host "  In the Oracle Cloud console: Compute > Instances > Create instance.`n  Image: Ubuntu.   Shape: Ampere (VM.Standard.A1.Flex), for example 2 OCPUs and 12 GB memory (that stays inside the free monthly hours when it runs all month).`n  Save the SSH key Oracle offers. If Oracle says it is out of capacity, try again later or pick another availability domain."
+  Write-Host ''
+  Write-Host (Get-Text 'Step 3: connect and install Docker and Tailscale')
+  Write-Host "  From this computer:   ssh -i <your key file> ubuntu@<server public IP>`n  Then on the server:`n    curl -fsSL https://get.docker.com | sudo sh`n    curl -fsSL https://tailscale.com/install.sh | sh`n    sudo tailscale up          (sign in with the same Tailscale account as your other devices)`n  Do not open port 3100 to the internet in Oracle's settings; you reach Paperclip over Tailscale."
+  Write-Host ''
+  Write-Host (Get-Text 'Step 4: start Paperclip on the server')
+  Write-Host "  Copy the secrets file to the server (from this computer):`n    scp -i <your key file> `"$f`" ubuntu@<server public IP>:paperclip.env`n  Then on the server (use the server's Tailscale name, from the Tailscale app):`n    sudo docker run -d --name paperclip --restart unless-stopped -p 3100:3100 --env-file paperclip.env \`n      -e PAPERCLIP_PUBLIC_URL=http://<server tailscale name>:3100 -e PAPERCLIP_ALLOWED_HOSTNAMES=<server tailscale name> \`n      -v /home/ubuntu/paperclip-data:/paperclip ghcr.io/paperclipai/paperclip:latest`n  Keep $f private and keep the same values when you start it again."
+  Write-Host ''
+  Write-Host (Get-Text 'Step 5: claim it')
+  Write-Host '  On a device with Tailscale, open http://<server tailscale name>:3100, choose Sign in / Create account, then Create one, then Claim this instance. The first person to claim it becomes the admin.'
+  Write-Say "Not checked by QuickClip: Oracle's exact screen names, free capacity in your region, and Paperclip running on that server. The image, data folder, secrets and claim step follow Paperclip's Docker docs. QuickClip's own tools still manage only the Paperclip on this computer."
+}
+
 function Invoke-RenderFlow {
   Write-Say 'This guides you through running Paperclip on Render, so it is online all the time. It costs money: Render needs a paid service with a disk, because Paperclip keeps its data in one folder that must survive restarts. Check the price on https://render.com/pricing before you start. QuickClip does not touch your Render account.'
   Write-Host ''
   Write-Host (Get-Text 'Step 1: create your Render account (skip this if you have one)')
   Write-Host "  1. Open https://render.com and choose Get Started (or Sign Up).`n  2. Sign up with GitHub, Google, GitLab or your email, and confirm your email if Render asks.`n  3. Add a payment method in Account Settings > Billing, because a disk needs a paid service.`n  (These are the usual steps. If Render's pages look different, follow Render's.)"
   Read-Text (Get-Text 'Press Enter when your Render account is ready') '' | Out-Null
-  $f = Join-Path (Split-Path (Get-MainConfPath)) 'render-paperclip.env.txt'
-  New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
-  [IO.File]::WriteAllText($f, "BETTER_AUTH_SECRET=$(New-HexSecret)`nPAPERCLIP_TOOL_ACTION_SIGNING_SECRET=$(New-HexSecret)`n")
+  $f = Write-SecretsFile 'render-paperclip.env.txt'
   Write-Host ''
   Write-Host (Get-Text 'Step 2: create the service')
   Write-Host "  In the Render dashboard choose New > Web Service, then deploy an existing image (a Docker image from a registry).`n  Image:               ghcr.io/paperclipai/paperclip:latest`n  Instance type:       a paid one (Free cannot keep a disk). The image is large; if it will not start, pick a bigger size.`n  Environment variables (add all of these):`n    BETTER_AUTH_SECRET                     copy from $f`n    PAPERCLIP_TOOL_ACTION_SIGNING_SECRET   copy from $f`n    PAPERCLIP_PUBLIC_URL                   https://<your service name>.onrender.com`n    PORT                                   3100`n  Disk:                add a disk, mount path /paperclip, size 10 GB or more`n  Health check path:   /api/health`n  Keep $f private and keep the same values every time you redeploy. Do not share or commit it."
@@ -114,9 +178,11 @@ function Invoke-CustomizeFlow {
   $title = $co.Name; if (-not $title) { $title = $co.Id }
   Write-Host "$(Get-Text 'Company'): $title"
   for ($round = 0; $round -lt 50; $round++) {
-    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Quit'))
+    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Use Paperclip from your other devices (Tailscale, free)'), (Get-Text 'Host Paperclip on Oracle Cloud (guided, free tier)'), (Get-Text 'Quit'))
     $agents = @(Get-PcAgents -CompanyId $co.Id)
-    if ($c -eq 7) { return 0 }
+    if ($c -eq 9) { return 0 }
+    if ($c -eq 7) { Invoke-TailscaleFlow; continue }
+    if ($c -eq 8) { Invoke-OracleFlow; continue }
     if ($c -eq 6) { Invoke-RenderFlow; continue }
     if ($c -eq 5) { Invoke-AccountFlow; continue }
     if ($c -eq 1) {

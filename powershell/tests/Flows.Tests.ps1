@@ -198,7 +198,7 @@ Describe 'PowerShell flows' {
   Context 'Customise' {
     It 'lists, adds and tests agents of the company' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n7`n"
+      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n4`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'Boss'
       $r.Out | Should -Match 'Extra: woke OK'
@@ -207,9 +207,9 @@ Describe 'PowerShell flows' {
     }
     It 'removing an agent backs up the database first and needs a yes' {
       (Setup $script:Happy).Code | Should -Be 0
-      (Cust "3`n1`nn`n7`n").Code | Should -Be 0
+      (Cust "3`n1`nn`n9`n").Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 2
-      $r = Cust "3`n1`ny`n7`n"
+      $r = Cust "3`n1`ny`n9`n"
       $r.Code | Should -Be 0
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
       Get-StubLog -Tmp $script:Tmp | Should -Match 'db:backup'
@@ -218,7 +218,7 @@ Describe 'PowerShell flows' {
     It "when Paperclip's own backup fails, QuickClip offers its own copy and then removes" {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_DB_BACKUP_FAIL = '1'
-      $r = Cust "3`n1`ny`ny`n7`n"
+      $r = Cust "3`n1`ny`ny`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'own backup failed'
       @((Get-FakeState $script:H).agents).Count | Should -Be 1
@@ -228,11 +228,11 @@ Describe 'PowerShell flows' {
     It 'testing again reports a refusal with its reason' {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_WAKE_FAIL = '1'
-      (Cust "4`n7`n").Out | Should -Match 'Boss: .*not logged in'
+      (Cust "4`n9`n").Out | Should -Match 'Boss: .*not logged in'
     }
     It "owner login switches to login mode and shows Paperclip's board-claim link (owner of the existing company), then connects QuickClip" {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "5`ny`n`n7`n"
+      $r = Cust "5`ny`n`n9`n"
       $r.Code | Should -Be 0
       ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'authenticated'
       $r.Out | Should -Match 'board-claim/FAKETOKEN\?code=FAKECODE'
@@ -246,7 +246,7 @@ Describe 'PowerShell flows' {
     It 'without a claim link from Paperclip it falls back to the invite link and says what to do if access is missing' {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_NO_CLAIM = '1'
-      $r = Cust "5`ny`n`n7`n"
+      $r = Cust "5`ny`n`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'invite/FAKETOKEN'
       $r.Out | Should -Match 'No organization access'
@@ -254,7 +254,7 @@ Describe 'PowerShell flows' {
     }
     It 'Render hosting prints the account steps and Paperclip settings, and keeps the secrets off the screen' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "6`n`n7`n"
+      $r = Cust "6`n`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'https://render\.com'
       $r.Out | Should -Match 'ghcr\.io/paperclipai/paperclip:latest'
@@ -269,15 +269,38 @@ Describe 'PowerShell flows' {
       (Setup $script:Happy).Code | Should -Be 0
       $cfg = Join-Path (Inst) 'config.json'
       [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($cfg) -replace '"deploymentMode"\s*:\s*"[^"]*"', '"deploymentMode": "authenticated"'))
-      $r = Cust "1`n7`n"
+      $r = Cust "1`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'login mode, so QuickClip needs a one-time approval'
       $r.Out | Should -Match 'Boss'
       Get-StubLog -Tmp $script:Tmp | Should -Match 'auth login'
     }
+    It "Tailscale prints the steps and, for a typed name, runs Paperclip's allowed-hostname" {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "7`nmy-pc.tail1234.ts.net`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'https://tailscale\.com/download'
+      $r.Out | Should -Match 'PAPERCLIP_BIND'
+      Get-StubLog -Tmp $script:Tmp | Should -Match 'allowed-hostname my-pc\.tail1234\.ts\.net'
+      $bad = Cust "7`na b;c`n9`n"
+      $bad.Out | Should -Match 'does not look like a host name'
+    }
+    It 'Oracle Cloud prints the free-server steps and keeps the secrets off the screen' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "8`n`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'https://www\.oracle\.com/cloud/free/'
+      $r.Out | Should -Match 'VM\.Standard\.A1\.Flex'
+      $r.Out | Should -Match 'ghcr\.io/paperclipai/paperclip:latest'
+      $r.Out | Should -Match 'Claim this instance'
+      $body = Get-Content -Raw (Join-Path $env:CLIP_HOME 'oracle-paperclip.env.txt')
+      $secret = [regex]::Match($body, 'BETTER_AUTH_SECRET=([0-9a-f]{64})').Groups[1].Value
+      $secret | Should -Not -BeNullOrEmpty
+      $r.Out.Contains($secret) | Should -BeFalse
+    }
     It 'declining the owner login changes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "5`nn`n7`n"
+      $r = Cust "5`nn`n9`n"
       ((Get-Content -Raw (Join-Path (Inst) 'config.json')) | ConvertFrom-Json).server.deploymentMode | Should -Be 'local_trusted'
       Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'bootstrap-ceo'
       $r.Out | Should -Match 'Nothing was changed'
