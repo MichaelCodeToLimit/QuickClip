@@ -21,9 +21,9 @@ function archive(file, args) {
 }
 
 // Each edition on its own, without its tests (they need the shared fake programs), plus the licence.
-archive('quickclip-node.zip', ['--prefix=quickclip-node/', '--add-file=' + path.join(root, 'LICENSE'), 'HEAD:node', '--', '.', ':(exclude)test']);
-archive('quickclip-powershell.zip', ['--prefix=quickclip-powershell/', '--add-file=' + path.join(root, 'LICENSE'), 'HEAD:powershell', '--', '.', ':(exclude)tests']);
+archive('quickclip-node.zip', ['--add-file=' + path.join(root, 'LICENSE'), 'HEAD:node', '--', '.', ':(exclude)test']);
+archive('quickclip-powershell.zip', ['--add-file=' + path.join(root, 'LICENSE'), 'HEAD:powershell', '--', '.', ':(exclude)tests']);
 // Mac: the Node.js edition without the Windows launchers, with a Mac-specific README.
-archive('quickclip-mac.zip', ['--prefix=quickclip-mac/', '--add-file=' + path.join(root, 'LICENSE'), '--add-file=' + path.join(root, 'scripts', 'README-Mac.md'),
+archive('quickclip-mac.zip', ['--add-file=' + path.join(root, 'LICENSE'), '--add-file=' + path.join(root, 'scripts', 'README-Mac.md'),
   'HEAD:node', '--', '.', ':(exclude)test', ':(exclude)*.bat', ':(exclude)README.md']);
-archive('quickclip.zip', ['--prefix=quickclip/', 'HEAD', '--', '.', ':(exclude)site']);
+archive('quickclip.zip', ['HEAD', '--', '.', ':(exclude)site']);
