@@ -14,3 +14,4 @@ fakes/claude text eol=lf
 fakes/codex text eol=lf
 fakes/gemini text eol=lf
 fakes/npm text eol=lf
+fakes/tailscale text eol=lf
