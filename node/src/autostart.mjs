@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startCommandLine } from './pc.mjs';
+import { startCommandLine, bindSetting } from './pc.mjs';
 
 const NAME = { win32: 'QuickClip Paperclip.cmd', darwin: 'com.quickclip.paperclip.plist' };
 
@@ -23,8 +23,9 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export function enableAutostart() {
   const f = autostartFile();
   if (!f) return null;
-  const cmd = startCommandLine();
-  const body = process.platform === 'win32' ? `@echo off\r\nstart "" /min cmd /c ${cmd}\r\n`
+  const bind = bindSetting(); // set by the Tailscale item: keep Paperclip reachable from your Tailscale devices after a restart
+  const cmd = (bind && process.platform !== 'win32' ? `PAPERCLIP_BIND=${bind} ` : '') + startCommandLine();
+  const body = process.platform === 'win32' ? `@echo off\r\n${bind ? `set "PAPERCLIP_BIND=${bind}"\r\n` : ''}start "" /min cmd /c ${cmd}\r\n`
     : process.platform === 'darwin' ? `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n<key>Label</key><string>com.quickclip.paperclip</string>\n<key>ProgramArguments</key><array><string>/bin/sh</string><string>-lc</string><string>${esc(cmd)}</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n`
       : `[Desktop Entry]\nType=Application\nName=Paperclip (QuickClip)\nExec=sh -c '${cmd.replace(/'/g, "'\\''")}'\nTerminal=false\n`;
   fs.mkdirSync(path.dirname(f), { recursive: true });

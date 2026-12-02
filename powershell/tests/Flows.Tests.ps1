@@ -275,15 +275,29 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match 'Boss'
       Get-StubLog -Tmp $script:Tmp | Should -Match 'auth login'
     }
-    It "Tailscale prints the steps and, for a typed name, runs Paperclip's allowed-hostname" {
+    It "Tailscale finds this computer's name, allows it, saves the setting, restarts and prints the one link" {
       (Setup $script:Happy).Code | Should -Be 0
-      $r = Cust "7`nmy-pc.tail1234.ts.net`n9`n"
+      $cfg = Join-Path (Inst) 'config.json'
+      [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($cfg) -replace '"deploymentMode"\s*:\s*"[^"]*"', '"deploymentMode": "authenticated"'))
+      $sf = Join-Path $script:H '.paperclip\fake-state.json'
+      $s = Get-Content -Raw $sf | ConvertFrom-Json; $s | Add-Member -NotePropertyName loggedIn -NotePropertyValue $true -Force
+      [IO.File]::WriteAllText($sf, ($s | ConvertTo-Json -Depth 10))
+      $r = Cust "7`ny`n9`n"
       $r.Code | Should -Be 0
-      $r.Out | Should -Match 'https://tailscale\.com/download'
-      $r.Out | Should -Match 'PAPERCLIP_BIND'
-      Get-StubLog -Tmp $script:Tmp | Should -Match 'allowed-hostname my-pc\.tail1234\.ts\.net'
-      $bad = Cust "7`na b;c`n9`n"
-      $bad.Out | Should -Match 'does not look like a host name'
+      $r.Out | Should -Match 'This computer on Tailscale: my-pc\.tail1234\.ts\.net'
+      $r.Out | Should -Match "http://my-pc\.tail1234\.ts\.net:$($env:CLIP_PORT)"
+      $r.Out | Should -Not -Match 'PAPERCLIP_BIND'
+      $log = Get-StubLog -Tmp $script:Tmp
+      $log | Should -Match 'allowed-hostname my-pc\.tail1234\.ts\.net'
+      $log | Should -Match 'run bind=tailnet'
+      (Get-Content -Raw (Join-Path $env:CLIP_HOME 'quickclip.conf')) | Should -Match '(?m)^BIND=tailnet'
+    }
+    It 'Tailscale without login mode sets up the login first; declining that changes nothing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "7`nn`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Login was not turned on'
+      Get-StubLog -Tmp $script:Tmp | Should -Not -Match 'allowed-hostname'
     }
     It 'Oracle Cloud prints the free-server steps and keeps the secrets off the screen' {
       (Setup $script:Happy).Code | Should -Be 0

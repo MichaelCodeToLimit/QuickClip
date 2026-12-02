@@ -102,31 +102,39 @@ function Write-SecretsFile {
 # Steps from Paperclip's "Tailscale Private Access" guide: login mode, bind to the tailnet, open http://<tailscale name>:3100,
 # allow that name with `paperclipai allowed-hostname`. QuickClip only runs that last command, and only for a name you type.
 function Invoke-TailscaleFlow {
-  Write-Say 'This lets you use the Paperclip on this computer from your phone or other computers, for free, over Tailscale (a private network between your own devices). It only works while this computer is on.'
-  Write-Host ''
-  Write-Host (Get-Text 'Step 1: Tailscale on every device')
-  Write-Host "  1. Install Tailscale on this computer and on your phone or other computers: https://tailscale.com/download`n  2. Sign in to Tailscale with the same account on each one. The free Personal plan allows up to 6 users and unlimited devices."
-  Write-Host ''
-  Write-Host (Get-Text 'Step 2: login for Paperclip')
-  $m = Get-Text 'Turn it on with "Create an owner login" in this menu first.'; if ((Get-DeploymentMode) -eq 'authenticated') { $m = Get-Text 'Yours is already in login mode.' }
-  Write-Host "  Other devices need Paperclip's login mode. $m"
-  Write-Host ''
-  Write-Host (Get-Text 'Step 3: start Paperclip so your Tailscale devices can reach it')
-  Write-Host ('  PowerShell:  $env:PAPERCLIP_BIND=''tailnet''; npx paperclipai run')
-  Write-Host "  (QuickClip's start script and start-at-sign-in start it for this computer only.)"
-  Write-Host ''
-  Write-Host (Get-Text 'Step 4: open it on the other device')
-  Write-Host '  Find this computer''s Tailscale name in the Tailscale app (or run: tailscale ip -4), then open http://<that name>:3100'
-  $hostName = ([string](Read-Text (Get-Text "This computer's Tailscale name, so Paperclip accepts it (for example my-pc.tail1234.ts.net; Enter to skip)") '')).Trim().ToLower()
-  if ($hostName) {
-    if ($hostName -notmatch '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$') { Write-Say 'That does not look like a host name, so nothing was changed.' }
-    else {
-      $r = Invoke-Pc -Arguments @('allowed-hostname', $hostName) -TimeoutSec 60
-      if ($r.ExitCode -eq 0) { Write-Host "$(Get-Text 'Paperclip now accepts') $hostName. $(Get-Text 'Restart Paperclip with the Step 3 command for it to take effect.')" }
-      else { Write-Say 'Paperclip did not accept that name:'; Write-Host (Get-Last ([string]$r.Output) 3) }
-    }
+  # QuickClip does the steps from Paperclip's "Tailscale Private Access" guide itself: it reads this computer's Tailscale name, turns
+  # on login (the owner-login item) if needed, allows the name, saves BIND=tailnet so every start uses PAPERCLIP_BIND=tailnet,
+  # restarts Paperclip and prints the one link to open.
+  Write-Say 'Use your Paperclip from your phone or another computer, for free. It works while this computer is on.'
+  $ts = Get-TailscaleExe
+  if (-not $ts) {
+    Write-Host ''
+    Write-Host "$(Get-Text 'First install Tailscale (free) on this computer and on your phone'): https://tailscale.com/download"
+    Write-Host (Get-Text 'Sign in with the same account on both.')
+    Read-Text (Get-Text 'Press Enter when that is done') '' | Out-Null
+    $ts = Get-TailscaleExe
+    if (-not $ts) { Write-Say 'QuickClip still cannot find Tailscale on this computer. Install it, then choose this again. Nothing was changed.'; return }
   }
-  Write-Say "Not checked by QuickClip: the whole route end to end. It follows Paperclip's own Tailscale guide."
+  $hostName = Get-TailscaleName -Exe $ts
+  if (-not $hostName -or $hostName -notmatch '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$') { Write-Say 'Tailscale is installed but not signed in here. Open the Tailscale app, sign in, then choose this again. Nothing was changed.'; return }
+  Write-Host "$(Get-Text 'This computer on Tailscale'): $hostName"
+  if ((Get-DeploymentMode) -ne 'authenticated') {
+    Write-Say 'Your other devices need a Paperclip login (email and password). QuickClip sets that up first.'
+    Invoke-AccountFlow
+    if ((Get-DeploymentMode) -ne 'authenticated') { Write-Say 'Login was not turned on, so nothing more was changed.'; return }
+  }
+  if (-not (Read-YesNo (Get-Text 'Restart Paperclip now so your other devices can reach it?') 'y')) { Write-Say 'Nothing more was changed.'; return }
+  $r = Invoke-Pc -Arguments @('allowed-hostname', $hostName) -TimeoutSec 60
+  if ($r.ExitCode -ne 0) { Write-Say "Paperclip did not accept this computer's Tailscale name, so nothing more was changed:"; Write-Host (Get-Last ([string]$r.Output) 3); return }
+  Set-ConfIn (Get-MainConfPath) 'BIND' 'tailnet'
+  $auto = Get-AutostartFile
+  if ($auto -and (Test-Path -LiteralPath $auto)) { Enable-Autostart | Out-Null } # keep start-at-sign-in the same
+  Stop-PcServer | Out-Null
+  if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Start it with the start script (clip-start).'; return }
+  Write-Host ''
+  Write-Host "$(Get-Text 'Done. On your phone or other computer, with Tailscale on, open'):"
+  Write-Host "  http://${hostName}:$(Get-ClipPort)"
+  Write-Host (Get-Text 'Sign in there with your Paperclip email and password.')
 }
 
 # Optional, free: run Paperclip all the time on an Oracle Cloud "Always Free" Arm server, reached privately over Tailscale (no port opened to

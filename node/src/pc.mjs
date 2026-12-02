@@ -142,6 +142,24 @@ export async function onboard({ registry, service = false } = {}) {
   if (exit) try { fs.rmSync(log, { force: true }); } catch { /* still in use */ }
   return { ok, e404: /E404/.test(out), out };
 }
+// Where Paperclip listens, saved by the Tailscale item as BIND in QuickClip's settings ('' = Paperclip's default, this computer only).
+// Paperclip reads it as PAPERCLIP_BIND (its docs: loopback | lan | tailnet | custom).
+export function bindSetting() {
+  try { const m = fs.readFileSync(path.join(path.dirname(agentsDir()), 'quickclip.conf'), 'utf8').match(/^BIND=([a-z]+)\s*$/m); return m ? m[1] : ''; } catch { return ''; }
+}
+// Tailscale on this computer: on PATH, or (outside tests) its usual Windows place. -> a command QuickClip can run, or ''
+export function tailscaleExe() {
+  const onPath = findExe('tailscale');
+  if (onPath) return onPath;
+  const win = 'C:\\Program Files\\Tailscale\\tailscale.exe';
+  return WIN && !process.env.CLIP_TEST && fs.existsSync(win) ? `"${win}"` : '';
+}
+// This computer's Tailscale name (MagicDNS), e.g. my-pc.tail1234.ts.net. -> '' when Tailscale is not signed in
+export async function tailscaleName(exe) {
+  const r = await runCapture(exe, ['status', '--json'], 20);
+  if (r.code !== 0) return '';
+  try { return String(JSON.parse(r.out).Self?.DNSName || '').replace(/\.$/, '').toLowerCase(); } catch { return ''; }
+}
 // The command line that starts Paperclip (used by the sign-in auto-start entry).
 export function startCommandLine() { const c = cli(); return [c.cmd, ...c.pre, 'run'].join(' '); }
 // Makes sure the server answers. Starts `paperclipai run` hidden and detached if it does not. -> boolean
@@ -152,12 +170,14 @@ export async function startServer(waitSec = Number(process.env.CLIP_WAIT || 60),
     const c = cli();
     if (log) { fs.mkdirSync(path.dirname(log), { recursive: true }); fs.writeFileSync(log, '', { mode: 0o600 }); }
     let child;
+    const bind = bindSetting();
+    const env = bind ? { PAPERCLIP_BIND: bind } : undefined; // e.g. tailnet: reachable from your Tailscale devices
     if (log) {
       // Same way onboard keeps its output: file handles on the shared start() helper. (A detached shell process on Windows loses them.)
       const fd = fs.openSync(log, 'a');
-      try { child = start(c.cmd, [...c.pre, 'run'], ['ignore', fd, fd]); } finally { fs.closeSync(fd); }
-    } else if (WIN) child = spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: userHome() });
-    else child = spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore', cwd: userHome() });
+      try { child = start(c.cmd, [...c.pre, 'run'], ['ignore', fd, fd], env); } finally { fs.closeSync(fd); }
+    } else if (WIN) child = spawn([c.cmd, ...c.pre, 'run'].join(' '), { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: userHome(), env: { ...process.env, ...env } });
+    else child = spawn(c.cmd, [...c.pre, 'run'], { detached: true, stdio: 'ignore', cwd: userHome(), env: { ...process.env, ...env } });
     child.on('error', () => {}); child.unref();
   } catch { return false; }
   return waitFor(serverUp, waitSec);

@@ -35,6 +35,12 @@ if (prog === '__serve') {
   if (args.join(' ') === 'config get registry') console.log(env.STUB_NPM_REGISTRY || 'https://registry.npmjs.org/');
   process.exit(0);
 } else if (prog !== 'paperclipai') {
+  // Tailscale: `status --json` gives this computer's MagicDNS name (with the trailing dot real Tailscale prints).
+  if (prog === 'tailscale' && args[0] === 'status') {
+    log(`tailscale ${args.join(' ')}`);
+    if (env.STUB_TS_LOGGED_OUT) fail('Logged out.');
+    console.log(JSON.stringify({ BackendState: 'Running', Self: { DNSName: 'my-pc.tail1234.ts.net.' } })); process.exit(0);
+  }
   // Harness CLIs (claude, codex, gemini, ...): only need to exist on PATH.
   log(`${prog} ${args.join(' ')}`);
   if (args[0] === '--version') console.log(`${prog} 1.0.0`);
@@ -79,6 +85,7 @@ function startMain() {
     process.exit(0);
   }
   if (a === 'run') {
+    if (env.PAPERCLIP_BIND) log(`run bind=${env.PAPERCLIP_BIND}`);
     startServer();
     // Real Paperclip, in login mode while the only admin is still the local placeholder, prints a one-time claim link to its log.
     if (modeNow() === 'authenticated' && !env.STUB_NO_CLAIM) console.log(`Board claim URL: http://localhost:${port}/board-claim/FAKETOKEN?code=FAKECODE`);

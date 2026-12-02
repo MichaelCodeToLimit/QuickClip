@@ -129,6 +129,32 @@ function Invoke-PcOnboard {
   if ($p.HasExited) { Remove-Item -LiteralPath $o, $e -ErrorAction SilentlyContinue }
   return [pscustomobject]@{ Ok = $ok; E404 = ($out -match 'E404'); Out = $out }
 }
+# Where Paperclip listens, saved by the Tailscale item as BIND in QuickClip's settings ('' = Paperclip's default, this computer only).
+# Paperclip reads it as PAPERCLIP_BIND (its docs: loopback | lan | tailnet | custom).
+function Get-BindSetting {
+  $root = $env:CLIP_HOME; if (-not $root) { $root = Join-Path (Get-UserHome) '.quickclip' }
+  $f = Join-Path $root 'quickclip.conf'
+  if (-not (Test-Path -LiteralPath $f)) { return '' }
+  $m = [regex]::Match([IO.File]::ReadAllText($f), '(?m)^BIND=([a-z]+)\s*$')
+  if ($m.Success) { return $m.Groups[1].Value } else { return '' }
+}
+# Tailscale on this computer: on PATH, or (outside tests) its usual Windows place. -> the program, or ''
+function Get-TailscaleExe {
+  $e = Get-Exe 'tailscale'
+  if ($e) { return $e }
+  $win = 'C:\Program Files\Tailscale\tailscale.exe'
+  if (-not $env:CLIP_TEST -and (Test-Path -LiteralPath $win)) { return $win }
+  return ''
+}
+# This computer's Tailscale name (MagicDNS), e.g. my-pc.tail1234.ts.net. -> '' when Tailscale is not signed in
+function Get-TailscaleName {
+  param([string]$Exe)
+  $r = Invoke-Capture -Exe $Exe -Arguments @('status', '--json') -TimeoutSec 20
+  if ($r.ExitCode -ne 0) { return '' }
+  $m = [regex]::Match([string]$r.Output, '"Self"\s*:\s*\{[^{}]*?"DNSName"\s*:\s*"([^"]*)"')
+  if (-not $m.Success) { return '' }
+  return $m.Groups[1].Value.TrimEnd('.').ToLower()
+}
 function Get-ServerLogPath { return (Join-Path (Split-Path (Get-MainConfPath)) 'server.log') }
 # The one-time link Paperclip prints (to its log) when the only admin is still the local placeholder:
 #   http://localhost:3100/board-claim/<token>?code=<code>. Signing in there and pressing Claim makes that account the instance
@@ -161,7 +187,11 @@ function Start-PcServer {
     [IO.File]::WriteAllText($Log, ''); [IO.File]::WriteAllText("$Log.err", '')
     $redir = @{ RedirectStandardOutput = $Log; RedirectStandardError = "$Log.err" }
   }
+  # A saved BIND (the Tailscale item) reaches Paperclip as PAPERCLIP_BIND; the child inherits it, then it is put back.
+  $bind = Get-BindSetting; $oldBind = $env:PAPERCLIP_BIND
+  if ($bind) { $env:PAPERCLIP_BIND = $bind }
   try { Start-Process -FilePath $cli.Exe -ArgumentList (ConvertTo-ArgString (@($cli.Pre) + @('run'))) -WindowStyle Hidden -WorkingDirectory (Get-UserHome) @redir | Out-Null } catch { return $false }
+  finally { if ($bind) { $env:PAPERCLIP_BIND = $oldBind } }
   for ($i = 0; $i -lt $WaitSec; $i++) { if (Test-ServerUp) { return $true }; Start-Sleep -Seconds 1 }
   return (Test-ServerUp)
 }
@@ -180,7 +210,8 @@ function Enable-Autostart {
   if (-not $f -or -not $cli.Exe) { return $null }
   $line = '"' + $cli.Exe + '" ' + (ConvertTo-ArgString (@($cli.Pre) + @('run')))
   New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
-  [IO.File]::WriteAllText($f, "@echo off`r`nstart `"`" /min cmd /c $line`r`n")
+  $bind = Get-BindSetting; $set = ''; if ($bind) { $set = "set `"PAPERCLIP_BIND=$bind`"`r`n" } # keep the Tailscale setting after a restart
+  [IO.File]::WriteAllText($f, "@echo off`r`n${set}start `"`" /min cmd /c $line`r`n")
   return $f
 }
 # -> $true when an entry was removed

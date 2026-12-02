@@ -3,7 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { say, out, getText, menu, text, yesNo } from './ui.mjs';
-import { getConf, agentConfPath } from './conf.mjs';
+import { getConf, setConf, agentConfPath } from './conf.mjs';
+import { autostartFile, enableAutostart } from './autostart.mjs';
 import * as pc from './pc.mjs';
 import { askAgent, CANCEL, mainConfPath, prove, saveAgentConf } from './simple.mjs';
 
@@ -85,25 +86,36 @@ function writeSecretsFile(name) {
   return f;
 }
 
-// Optional, free: reach the Paperclip on this computer from your phone or other computers over Tailscale (free Personal plan).
-// Steps from Paperclip's "Tailscale Private Access" guide: login mode, bind to the tailnet, open http://<tailscale name>:3100,
-// allow that name with `paperclipai allowed-hostname`. QuickClip only runs that last command, and only for a name you type.
+// Optional, free: use the Paperclip on this computer from your phone or other computers over Tailscale (free Personal plan).
+// QuickClip does the steps from Paperclip's "Tailscale Private Access" guide itself: it reads this computer's Tailscale name,
+// turns on login (the owner-login item) if needed, allows the name (`paperclipai allowed-hostname`), saves BIND=tailnet so every
+// start (start script, start at sign-in) uses PAPERCLIP_BIND=tailnet, restarts Paperclip and prints the one link to open.
 export async function tailscaleFlow() {
-  say('This lets you use the Paperclip on this computer from your phone or other computers, for free, over Tailscale (a private network between your own devices). It only works while this computer is on.');
-  out(`\n${getText('Step 1: Tailscale on every device')}\n  1. Install Tailscale on this computer and on your phone or other computers: https://tailscale.com/download\n  2. Sign in to Tailscale with the same account on each one. The free Personal plan allows up to 6 users and unlimited devices.\n`);
-  out(`\n${getText('Step 2: login for Paperclip')}\n  Other devices need Paperclip's login mode. ${pc.getDeploymentMode() === 'authenticated' ? getText('Yours is already in login mode.') : getText('Turn it on with "Create an owner login" in this menu first.')}\n`);
-  out(`\n${getText('Step 3: start Paperclip so your Tailscale devices can reach it')}\n  ${process.platform === 'win32' ? "PowerShell:  $env:PAPERCLIP_BIND='tailnet'; npx paperclipai run" : 'PAPERCLIP_BIND=tailnet npx paperclipai run'}\n  (QuickClip's start script and start-at-sign-in start it for this computer only.)\n`);
-  out(`\n${getText('Step 4: open it on the other device')}\n  Find this computer's Tailscale name in the Tailscale app (or run: tailscale ip -4), then open http://<that name>:3100\n`);
-  const host = (await text(getText("This computer's Tailscale name, so Paperclip accepts it (for example my-pc.tail1234.ts.net; Enter to skip)"), '')).trim().toLowerCase();
-  if (host) {
-    if (!/^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(host)) say('That does not look like a host name, so nothing was changed.');
-    else {
-      const r = await pc.pcRun(['allowed-hostname', host], 60);
-      if (r.code === 0) out(`${getText('Paperclip now accepts')} ${host}. ${getText('Restart Paperclip with the Step 3 command for it to take effect.')}\n`);
-      else { say('Paperclip did not accept that name:'); out(r.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); }
-    }
+  say('Use your Paperclip from your phone or another computer, for free. It works while this computer is on.');
+  let ts = pc.tailscaleExe();
+  if (!ts) {
+    out(`\n${getText('First install Tailscale (free) on this computer and on your phone')}: https://tailscale.com/download\n${getText('Sign in with the same account on both.')}\n`);
+    await text(getText('Press Enter when that is done'), '');
+    ts = pc.tailscaleExe();
+    if (!ts) { say('QuickClip still cannot find Tailscale on this computer. Install it, then choose this again. Nothing was changed.'); return; }
   }
-  say('Not checked by QuickClip: the whole route end to end. It follows Paperclip\'s own Tailscale guide.');
+  const host = await pc.tailscaleName(ts);
+  if (!host || !/^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(host)) { say('Tailscale is installed but not signed in here. Open the Tailscale app, sign in, then choose this again. Nothing was changed.'); return; }
+  out(`${getText('This computer on Tailscale')}: ${host}\n`);
+  if (pc.getDeploymentMode() !== 'authenticated') {
+    say('Your other devices need a Paperclip login (email and password). QuickClip sets that up first.');
+    await accountFlow();
+    if (pc.getDeploymentMode() !== 'authenticated') { say('Login was not turned on, so nothing more was changed.'); return; }
+  }
+  if (!(await yesNo(getText('Restart Paperclip now so your other devices can reach it?'), 'y'))) { say('Nothing more was changed.'); return; }
+  const r = await pc.pcRun(['allowed-hostname', host], 60);
+  if (r.code !== 0) { say('Paperclip did not accept this computer\'s Tailscale name, so nothing more was changed:'); out(r.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); return; }
+  setConf(mainConfPath(), 'BIND', 'tailnet');
+  const auto = autostartFile();
+  if (auto && fs.existsSync(auto)) enableAutostart(); // keep start-at-sign-in the same
+  await pc.stopServer();
+  if (!(await pc.startServer())) { say('Paperclip did not start. Start it with the start script (clip-start).'); return; }
+  out(`\n${getText('Done. On your phone or other computer, with Tailscale on, open')}:\n  http://${host}:${pc.port()}\n${getText('Sign in there with your Paperclip email and password.')}\n`);
 }
 
 // Optional, free: run Paperclip all the time on an Oracle Cloud "Always Free" Arm server, reached privately over Tailscale (no port opened to

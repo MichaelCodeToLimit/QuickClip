@@ -167,25 +167,54 @@ test('customise: if the approval fails in login mode it says what to run and cha
   } finally { restoreEnv(r.tmp); }
 });
 
-// ---- free options: Tailscale (item 7) and Oracle Cloud Always Free (item 8). Both only print steps; QuickClip touches no account.
-test('customise: Tailscale prints the steps and, for a typed name, runs Paperclip\'s allowed-hostname', async () => {
-  const r = await flow(['7', 'my-pc.tail1234.ts.net', '9']);
+// ---- free options: Tailscale (item 7, QuickClip does the steps) and Oracle Cloud Always Free (item 8, printed steps).
+const loginMode = async (e) => {
+  await seed();
+  const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
+  const sf = path.join(e.home, '.paperclip', 'fake-state.json'); const s = JSON.parse(fs.readFileSync(sf, 'utf8')); s.loggedIn = true; fs.writeFileSync(sf, JSON.stringify(s));
+};
+
+test('customise: Tailscale finds this computer\'s name, allows it, saves the setting, restarts and prints the one link', async () => {
+  const r = await flow(['7', 'y', '9'], loginMode);
   try {
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /https:\/\/tailscale\.com\/download/);
-    assert.match(r.out, /PAPERCLIP_BIND/);
-    assert.match(r.out, /http:\/\/<that name>:3100/);
+    assert.match(r.out, /This computer on Tailscale: my-pc\.tail1234\.ts\.net/);
     assert.match(log(), /allowed-hostname my-pc\.tail1234\.ts\.net/);
+    assert.match(log(), /run bind=tailnet/); // restarted with PAPERCLIP_BIND=tailnet
+    assert.equal(fs.readFileSync(path.join(process.env.CLIP_HOME, 'quickclip.conf'), 'utf8').match(/^BIND=(.*)$/m)[1], 'tailnet');
+    assert.match(r.out, new RegExp(`http://my-pc\\.tail1234\\.ts\\.net:${process.env.CLIP_PORT}`));
+    assert.doesNotMatch(r.out, /PAPERCLIP_BIND|tailscale ip/); // no commands to type
   } finally { restoreEnv(r.tmp); }
 });
 
-test('customise: Tailscale with no name changes nothing, and a bad name is refused', async () => {
-  const r = await flow(['7', '', '7', 'a b;c', '9']);
+test('customise: Tailscale not signed in here changes nothing', async () => {
+  const r = await flow(['7', '9'], async (e) => { await loginMode(e); process.env.STUB_TS_LOGGED_OUT = '1'; });
   try {
     assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /not signed in here/);
     assert.doesNotMatch(log(), /allowed-hostname/);
-    assert.match(r.out, /does not look like a host name/);
   } finally { restoreEnv(r.tmp); }
+});
+
+test('customise: Tailscale without login mode sets up the login first; declining that changes nothing', async () => {
+  const r = await flow(['7', 'n', '9']);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /need a Paperclip login/);
+    assert.match(r.out, /Login was not turned on/);
+    assert.doesNotMatch(log(), /allowed-hostname/);
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('start-at-sign-in keeps the Tailscale setting (PAPERCLIP_BIND) when it is saved', async () => {
+  const { setupEnv } = await import('./helpers.mjs');
+  const e = setupEnv();
+  try {
+    fs.mkdirSync(process.env.CLIP_HOME, { recursive: true });
+    fs.writeFileSync(path.join(process.env.CLIP_HOME, 'quickclip.conf'), 'BIND=tailnet\n');
+    const { enableAutostart } = await import('../src/autostart.mjs');
+    assert.match(fs.readFileSync(enableAutostart(), 'utf8'), /PAPERCLIP_BIND=tailnet/);
+  } finally { restoreEnv(e.tmp); }
 });
 
 test('customise: Oracle Cloud prints the free-server steps and keeps the secrets off the screen', async () => {

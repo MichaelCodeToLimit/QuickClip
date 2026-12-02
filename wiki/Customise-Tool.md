@@ -14,7 +14,14 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 
 ## Use it from your other devices, free (Tailscale)
 
-Prints the steps from Paperclip's own "Tailscale Private Access" guide: install Tailscale on this computer and your other devices with the same account (the free Personal plan allows up to 6 users and unlimited devices), turn on login mode (item 5), start Paperclip with `PAPERCLIP_BIND=tailnet`, then open `http://<this computer's Tailscale name>:3100` on the other device. If you type this computer's Tailscale name, QuickClip runs `paperclipai allowed-hostname <name>` for you; nothing else is changed. Works only while this computer is on. Not checked end to end.
+QuickClip does the steps of Paperclip's own "Tailscale Private Access" guide for you. You only install Tailscale (free Personal plan: up to 6 users, unlimited devices) on this computer and your phone, signed in with the same account, and answer one question:
+
+1. QuickClip finds Tailscale and reads this computer's Tailscale name (if Tailscale is missing, it shows the download link and waits).
+2. If Paperclip is not in login mode yet, it runs the owner-login step first.
+3. "Restart Paperclip now so your other devices can reach it?" On yes it allows the name (`paperclipai allowed-hostname`), saves `BIND=tailnet` in QuickClip's settings (so the start script and start-at-sign-in keep it), and restarts Paperclip with `PAPERCLIP_BIND=tailnet`.
+4. It prints one link, `http://<this computer's Tailscale name>:3100`, to open on your phone; sign in with your Paperclip email and password.
+
+Works only while this computer is on. Tested with fake programs only; not checked end to end with a real Tailscale.
 
 ## Host it free on Oracle Cloud (guided)
 
