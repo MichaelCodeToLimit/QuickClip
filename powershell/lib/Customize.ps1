@@ -178,7 +178,7 @@ function Invoke-CustomizeFlow {
   $title = $co.Name; if (-not $title) { $title = $co.Id }
   Write-Host "$(Get-Text 'Company'): $title"
   for ($round = 0; $round -lt 50; $round++) {
-    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Use Paperclip from your other devices (Tailscale, free)'), (Get-Text 'Host Paperclip on Oracle Cloud (guided, free tier)'), (Get-Text 'Quit'))
+    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Use Paperclip from your other devices (Tailscale, free)'), (Get-Text 'Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), (Get-Text 'Quit'))
     $agents = @(Get-PcAgents -CompanyId $co.Id)
     if ($c -eq 9) { return 0 }
     if ($c -eq 7) { Invoke-TailscaleFlow; continue }

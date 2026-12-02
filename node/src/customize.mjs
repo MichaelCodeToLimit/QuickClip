@@ -140,7 +140,7 @@ export async function customizeFlow() {
   if (!co) { say('No Paperclip company was found. Run the setup first.'); return 1; }
   out(`${getText('Company')}: ${co.name || co.id}\n`);
   for (let round = 0; round < 50; round++) {
-    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Use Paperclip from your other devices (Tailscale, free)'), getText('Host Paperclip on Oracle Cloud (guided, free tier)'), getText('Quit')]);
+    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Use Paperclip from your other devices (Tailscale, free)'), getText('Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), getText('Quit')]);
     const agents = await pc.listAgents(co.id);
     if (c === 9) return 0;
     if (c === 7) { await tailscaleFlow(); continue; }

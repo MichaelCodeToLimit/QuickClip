@@ -9,7 +9,7 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 5. **Create an owner login (email and password).** Optional. See below.
 6. **Host Paperclip on Render (guided, costs money).** Optional. See below.
 7. **Use Paperclip from your other devices (Tailscale, free).** Optional. See below.
-8. **Host Paperclip on Oracle Cloud (guided, free tier).** Optional. See below.
+8. **Host Paperclip on Oracle Cloud (guided, free tier, credit card required).** Optional. See below.
 9. **Quit.**
 
 ## Use it from your other devices, free (Tailscale)
