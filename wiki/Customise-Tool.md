@@ -6,7 +6,7 @@ Run `clip-customize`. It starts Paperclip if needed, signs in, finds your compan
 2. **Add an agent** (all the Advanced questions), then wakes it.
 3. **Remove an agent.** You must say yes. QuickClip first runs Paperclip's `db:backup`; if that fails, it offers its own copy of the data instead (Paperclip stops for a moment). If neither backup exists, nothing is removed. Paperclip may refuse to delete an agent that has cost history; terminate it from Paperclip instead.
 4. **Test the agents again.**
-5. **Create an owner login (email and password).** Optional. See below.
+5. **Create an owner login (email and password).** Optional. See below. When the login is on, this item instead offers to show the owner link again or to **turn the login off** (back to no password, this computer only; backup first, company and agents kept).
 6. **Host Paperclip on Render (guided, costs money).** Optional. See below.
 7. **Use Paperclip from your other devices (Tailscale, free).** Optional. See below.
 8. **Host Paperclip on Oracle Cloud (guided, free tier, credit card required).** Optional. See below.

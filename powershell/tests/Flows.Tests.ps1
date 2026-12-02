@@ -312,6 +312,27 @@ Describe 'PowerShell flows' {
       $secret | Should -Not -BeNullOrEmpty
       $r.Out.Contains($secret) | Should -BeFalse
     }
+    It 'turning the login off goes back to the local mode, clears the Tailscale settings and backs up first; no changes nothing' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $cfg = Join-Path (Inst) 'config.json'
+      [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($cfg) -replace '"deploymentMode"\s*:\s*"[^"]*"', '"deploymentMode": "authenticated"'))
+      $sf = Join-Path $script:H '.paperclip\fake-state.json'
+      $s = Get-Content -Raw $sf | ConvertFrom-Json; $s | Add-Member -NotePropertyName loggedIn -NotePropertyValue $true -Force
+      [IO.File]::WriteAllText($sf, ($s | ConvertTo-Json -Depth 10))
+      Add-Content -Path (Join-Path $env:CLIP_HOME 'quickclip.conf') -Value "BIND=tailnet`nHOSTS=my-pc.tail1234.ts.net,my-pc"
+      $no = Cust "5`n2`nn`n9`n"
+      $no.Out | Should -Match 'Owner login: show the link again, or turn the login off'
+      $no.Out | Should -Match 'Nothing was changed'
+      ((Get-Content -Raw $cfg) | ConvertFrom-Json).server.deploymentMode | Should -Be 'authenticated'
+      $r = Cust "5`n2`ny`n9`n"
+      $r.Code | Should -Be 0
+      ((Get-Content -Raw $cfg) | ConvertFrom-Json).server.deploymentMode | Should -Be 'local_trusted'
+      $conf = Get-Content -Raw (Join-Path $env:CLIP_HOME 'quickclip.conf')
+      $conf | Should -Match '(?m)^BIND=\s*$'
+      $conf | Should -Match '(?m)^HOSTS=\s*$'
+      $r.Out | Should -Match 'The login is off'
+      @(Get-ChildItem $env:CLIP_BACKUP_ROOT).Count | Should -BeGreaterThan 0
+    }
     It 'declining the owner login changes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
       $r = Cust "5`nn`n9`n"

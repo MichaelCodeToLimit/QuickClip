@@ -180,6 +180,33 @@ function Invoke-RenderFlow {
   Write-Say "Not checked by QuickClip: the exact Render screen names, the right instance size, and the price. QuickClip's own tools (setup, add agent, customise) still work only with the Paperclip on this computer."
 }
 
+# The way back from the owner login: Paperclip's local mode again (no password, only this computer can open it). The company, agents and
+# accounts stay in Paperclip's database; QuickClip backs up first and puts the old settings back if Paperclip will not start. The Tailscale
+# settings (BIND, HOSTS) are cleared, because other devices need the login.
+function Invoke-LoginOffFlow {
+  Write-Say 'This turns the login off again. Paperclip goes back to the simple mode: no password, and only this computer can open it. Your company, agents and accounts are kept. Paperclip restarts for a moment and QuickClip backs up its data first. Using Paperclip from your other devices (Tailscale) stops working.'
+  if (-not (Read-YesNo (Get-Text 'Turn the login off?') 'n')) { Write-Say 'Nothing was changed.'; return }
+  if (-not (Stop-PcServer)) { Write-Say 'Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.'; return }
+  $backup = Backup-Instance
+  Write-Host "$(Get-Text 'A backup copy was saved to') $backup"
+  $ok = $false; try { $ok = [bool](Set-DeploymentMode 'local_trusted') } catch { }
+  if (-not $ok) { Restore-Instance $backup | Out-Null; Write-Say 'Could not change the setting, so nothing was changed.'; Start-PcServer | Out-Null; return }
+  $oldBind = Get-BindSetting; $oldHosts = Get-HostsSetting
+  Set-ConfIn (Get-MainConfPath) 'BIND' ''; Set-ConfIn (Get-MainConfPath) 'HOSTS' ''
+  $auto = Get-AutostartFile
+  if ($auto -and (Test-Path -LiteralPath $auto)) { Enable-Autostart | Out-Null } # start-at-sign-in without the Tailscale settings
+  if (-not (Start-PcServer)) {
+    Stop-PcServer | Out-Null; Restore-Instance $backup | Out-Null
+    if ($oldBind) { Set-ConfIn (Get-MainConfPath) 'BIND' $oldBind }
+    if ($oldHosts) { Set-ConfIn (Get-MainConfPath) 'HOSTS' $oldHosts }
+    if ($auto -and (Test-Path -LiteralPath $auto)) { Enable-Autostart | Out-Null }
+    Write-Say 'Paperclip did not start without the login, so the old settings were put back.'
+    Start-PcServer | Out-Null; return
+  }
+  if (Confirm-PcSignedIn) { Write-Host "$(Get-Text 'Done. The login is off. Open Paperclip on this computer at') $(Get-ClipBaseUrl)" }
+  else { Write-Say 'The login is off, but QuickClip could not sign in on its own yet. Close this tool and open it again.' }
+}
+
 function Invoke-CustomizeFlow {
   if (-not (Confirm-PcReady)) { return 1 }
   $co = Find-Company
@@ -187,13 +214,20 @@ function Invoke-CustomizeFlow {
   $title = $co.Name; if (-not $title) { $title = $co.Id }
   Write-Host "$(Get-Text 'Company'): $title"
   for ($round = 0; $round -lt 50; $round++) {
-    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), (Get-Text 'Create an owner login (email and password)'), (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Use Paperclip from your other devices (Tailscale, free)'), (Get-Text 'Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), (Get-Text 'Quit'))
+    $loginItem = Get-Text 'Create an owner login (email and password)'
+    if ((Get-DeploymentMode) -eq 'authenticated') { $loginItem = Get-Text 'Owner login: show the link again, or turn the login off' }
+    $c = Read-Menu (Get-Text 'What do you want to do?') @((Get-Text 'List the agents'), (Get-Text 'Add an agent'), (Get-Text 'Remove an agent'), (Get-Text 'Test the agents again'), $loginItem, (Get-Text 'Host Paperclip on Render (guided, costs money)'), (Get-Text 'Use Paperclip from your other devices (Tailscale, free)'), (Get-Text 'Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), (Get-Text 'Quit'))
     $agents = @(Get-PcAgents -CompanyId $co.Id)
     if ($c -eq 9) { return 0 }
     if ($c -eq 7) { Invoke-TailscaleFlow; continue }
     if ($c -eq 8) { Invoke-OracleFlow; continue }
     if ($c -eq 6) { Invoke-RenderFlow; continue }
-    if ($c -eq 5) { Invoke-AccountFlow; continue }
+    if ($c -eq 5) {
+      if ((Get-DeploymentMode) -ne 'authenticated') { Invoke-AccountFlow; continue }
+      $s = Read-Menu (Get-Text 'Login is on. What do you want to do?') @((Get-Text 'Show the owner link again (if your account has no access yet)'), (Get-Text 'Turn the login off (no password, this computer only)'), (Get-Text 'Back'))
+      if ($s -eq 1) { Invoke-AccountFlow } elseif ($s -eq 2) { Invoke-LoginOffFlow }
+      continue
+    }
     if ($c -eq 1) {
       if ($agents.Count -eq 0) { Write-Say 'There are no agents yet.' }
       foreach ($a in $agents) { $st = '?'; if ($a.status) { $st = [string]$a.status }; Write-Host "  $($a.name) ($($a.adapterType), $st)" }
