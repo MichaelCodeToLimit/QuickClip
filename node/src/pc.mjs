@@ -295,6 +295,8 @@ export async function hireAgent(companyId, { name, role, title = '', adapterType
 }
 export async function listAgents(companyId) { const r = await pcJson(['agent', 'list', '-C', companyId, '--json']); return Array.isArray(r.data) ? r.data : []; }
 export const approveAgent = async (id) => (await pcRun(['agent', 'approve', id], 60)).code === 0;
+// Paperclip's own `agent pause <id>` / `agent resume <id>` (its CLI lists them next to approve and terminate). -> boolean
+export const setAgentPaused = async (id, paused) => (await pcRun(['agent', paused ? 'pause' : 'resume', id], 60)).code === 0;
 export const deleteAgent = async (id) => (await pcRun(['agent', 'delete', id, '--yes'], 60)).code === 0;
 // Wakes the agent so the server runs its adapter once. A refusal carries the adapter's own reason. -> { ok, reason }
 // A successful wake means "woke OK", not a full task test.

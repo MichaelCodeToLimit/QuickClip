@@ -381,6 +381,32 @@ Describe 'PowerShell flows' {
     }
   }
 
+  Context 'Terminal' {
+    It 'status, agents, pause/resume (one or all), wake, stop, start and restart' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Invoke-Wizard -ScriptName 'clip-terminal.ps1' -Answers "start`nstatus`nagents`npause boss`nagents`nresume all`nwake Boss`nstop`nstatus`nstart`nrestart`nexit`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Paperclip is running: http://localhost:\d+'
+      $r.Out | Should -Match 'Boss: paused'
+      $r.Out | Should -Match 'Boss \(claude_local, paused\)'
+      $r.Out | Should -Match 'Boss: resumed'
+      $r.Out | Should -Match 'Boss: woke OK'
+      $r.Out | Should -Match 'Paperclip stopped'
+      $r.Out | Should -Match 'Paperclip is not running'
+      $log = Get-StubLog -Tmp $script:Tmp
+      $log | Should -Match 'agent pause '
+      $log | Should -Match 'agent resume '
+    }
+    It 'explains an unknown command and an unknown agent, and ends when input ends' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Invoke-Wizard -ScriptName 'clip-terminal.ps1' -Answers "start`nhelp`ndance`npause nobody`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'pause <name\|all>'
+      $r.Out | Should -Match 'Unknown command: dance'
+      $r.Out | Should -Match 'No agent called nobody'
+    }
+  }
+
   Context 'Uninstall' {
     It 'stopping Paperclip and its service keeps all the data' {
       (Setup $script:Happy).Code | Should -Be 0

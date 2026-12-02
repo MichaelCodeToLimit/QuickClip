@@ -1,4 +1,4 @@
-$script:Root = (Resolve-Path "$PSScriptRoot\..").Path
+$script:Root = (Resolve-Path "$PSScriptRoot\..\files").Path # the scripts and lib live in powershell\files; the launchers sit above
 $script:Fakes = (Resolve-Path "$PSScriptRoot\..\..\fakes").Path
 $script:OrigPath = $env:PATH
 $script:OrigUserProfile = $env:USERPROFILE

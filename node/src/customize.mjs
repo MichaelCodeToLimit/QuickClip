@@ -74,6 +74,32 @@ export async function accountFlow() {
   out(`${getText('Sign in at')} ${pc.baseUrl()}\n`);
 }
 
+// The way back from the owner login: Paperclip's local mode again (no password, only this computer can open it). The company, agents and
+// accounts stay in Paperclip's database; QuickClip backs up first and puts the old settings back if Paperclip will not start. The Tailscale
+// settings (BIND, HOSTS) are cleared, because other devices need the login.
+export async function loginOffFlow() {
+  say('This turns the login off again. Paperclip goes back to the simple mode: no password, and only this computer can open it. Your company, agents and accounts are kept. Paperclip restarts for a moment and QuickClip backs up its data first. Using Paperclip from your other devices (Tailscale) stops working.');
+  if (!(await yesNo(getText('Turn the login off?'), 'n'))) { say('Nothing was changed.'); return; }
+  if (!(await pc.stopServer())) { say('Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.'); return; }
+  const backup = await pc.backupInstance();
+  out(`${getText('A backup copy was saved to')} ${backup}\n`);
+  try { pc.setDeploymentMode('local_trusted'); } catch { await pc.restoreInstance(backup); say('Could not change the setting, so nothing was changed.'); await pc.startServer(); return; }
+  const binding = pc.serverEnv();
+  setConf(mainConfPath(), 'BIND', ''); setConf(mainConfPath(), 'HOSTS', '');
+  const auto = autostartFile();
+  if (auto && fs.existsSync(auto)) enableAutostart(); // start-at-sign-in without the Tailscale settings
+  if (!(await pc.startServer())) {
+    await pc.stopServer(); await pc.restoreInstance(backup);
+    if (binding.PAPERCLIP_BIND) setConf(mainConfPath(), 'BIND', binding.PAPERCLIP_BIND);
+    if (binding.PAPERCLIP_ALLOWED_HOSTNAMES) setConf(mainConfPath(), 'HOSTS', binding.PAPERCLIP_ALLOWED_HOSTNAMES);
+    if (auto && fs.existsSync(auto)) enableAutostart();
+    say('Paperclip did not start without the login, so the old settings were put back.');
+    await pc.startServer(); return;
+  }
+  if (await pc.ensureSignedIn()) out(`${getText('Done. The login is off. Open Paperclip on this computer at')} ${pc.baseUrl()}\n`);
+  else say('The login is off, but QuickClip could not sign in on its own yet. Close this tool and open it again.');
+}
+
 // Optional: guided steps to host Paperclip on Render. QuickClip never touches the person's Render account, password or API key:
 // it prints what to click, and writes the two secrets Paperclip needs to a private file (not to the screen).
 // Settings come from Paperclip's Docker docs (image, port 3100, data folder /paperclip, secrets, claim in the browser).
@@ -153,13 +179,18 @@ export async function customizeFlow() {
   if (!co) { say('No Paperclip company was found. Run the setup first.'); return 1; }
   out(`${getText('Company')}: ${co.name || co.id}\n`);
   for (let round = 0; round < 50; round++) {
-    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText('Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Use Paperclip from your other devices (Tailscale, free)'), getText('Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), getText('Quit')]);
+    const c = await menu(getText('What do you want to do?'), [getText('List the agents'), getText('Add an agent'), getText('Remove an agent'), getText('Test the agents again'), getText(pc.getDeploymentMode() === 'authenticated' ? 'Owner login: show the link again, or turn the login off' : 'Create an owner login (email and password)'), getText('Host Paperclip on Render (guided, costs money)'), getText('Use Paperclip from your other devices (Tailscale, free)'), getText('Host Paperclip on Oracle Cloud (guided, free tier, credit card required)'), getText('Quit')]);
     const agents = await pc.listAgents(co.id);
     if (c === 9) return 0;
     if (c === 7) { await tailscaleFlow(); continue; }
     if (c === 8) { await oracleFlow(); continue; }
     if (c === 6) { await renderFlow(); continue; }
-    if (c === 5) { await accountFlow(); continue; }
+    if (c === 5) {
+      if (pc.getDeploymentMode() !== 'authenticated') { await accountFlow(); continue; }
+      const s = await menu(getText('Login is on. What do you want to do?'), [getText('Show the owner link again (if your account has no access yet)'), getText('Turn the login off (no password, this computer only)'), getText('Back')]);
+      if (s === 1) await accountFlow(); else if (s === 2) await loginOffFlow();
+      continue;
+    }
     if (c === 1) {
       if (!agents.length) say('There are no agents yet.');
       for (const a of agents) out(`  ${a.name} (${a.adapterType}, ${a.status || '?'})\n`);

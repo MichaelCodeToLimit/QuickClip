@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { NODE_ROOT, setupEnv, restoreEnv, runCli } from './helpers.mjs';
 
 const read = (f) => fs.readFileSync(path.join(NODE_ROOT, f), 'utf8');
-const names = ['setup', 'customize', 'uninstall', 'add-agent'];
+const names = ['setup', 'customize', 'uninstall', 'add-agent', 'terminal'];
 
 describe('launchers', () => {
   it('all launchers and the entry point exist', () => {

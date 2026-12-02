@@ -268,7 +268,7 @@ function Invoke-SetupFlow {
     else { Write-Say 'Could not set up the automatic start. You can start Paperclip with the start script instead.' }
   }
   if (Test-ServerUp) { Write-Host "$(Get-Text 'Open Paperclip'): $(Get-ClipBaseUrl)" }
-  else { Write-Say 'Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run' }
+  else { Write-Say 'Paperclip is not running now. Start it by double-clicking Start Paperclip.bat, or run: npx paperclipai run' }
   if ($failed -gt 0) { return 1 } else { return 0 }
 }
 function Invoke-SimpleFlow { return (Invoke-SetupFlow) }

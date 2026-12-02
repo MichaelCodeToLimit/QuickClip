@@ -103,7 +103,8 @@ test('customise: declining the owner login changes nothing', async () => {
 });
 
 test('customise: when login mode is already on, it restarts Paperclip (after asking) and shows the claim link again', async () => {
-  const r = await flow(['5', 'y', '', '9'], async (e) => {
+  // item 5 in login mode opens a small menu: 1 show the owner link again, 2 turn the login off, 3 back
+  const r = await flow(['5', '1', 'y', '', '9'], async (e) => {
     await seed();
     const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
     const sf = path.join(e.home, '.paperclip', 'fake-state.json'); const s = JSON.parse(fs.readFileSync(sf, 'utf8')); s.loggedIn = true; fs.writeFileSync(sf, JSON.stringify(s));
@@ -231,5 +232,37 @@ test('customise: Oracle Cloud prints the free-server steps and keeps the secrets
     const m = body.match(/^BETTER_AUTH_SECRET=([0-9a-f]{64})$/m);
     assert.ok(m, body);
     assert.ok(!r.out.includes(m[1]), 'the secret must not be printed');
+  } finally { restoreEnv(r.tmp); }
+});
+
+// ---- turning the login off again (item 5 > 2): back to Paperclip's local mode, Tailscale settings cleared, backup first.
+const inLoginMode = async (e) => {
+  await seed();
+  const c = JSON.parse(fs.readFileSync(cfgPath(e.home), 'utf8')); c.server.deploymentMode = 'authenticated'; fs.writeFileSync(cfgPath(e.home), JSON.stringify(c));
+  const sf = path.join(e.home, '.paperclip', 'fake-state.json'); const s = JSON.parse(fs.readFileSync(sf, 'utf8')); s.loggedIn = true; fs.writeFileSync(sf, JSON.stringify(s));
+  fs.mkdirSync(process.env.CLIP_HOME, { recursive: true });
+  fs.appendFileSync(path.join(process.env.CLIP_HOME, 'quickclip.conf'), 'BIND=tailnet\nHOSTS=my-pc.tail1234.ts.net,my-pc\n');
+};
+
+test('customise: turning the login off goes back to the local mode, clears the Tailscale settings and backs up first', async () => {
+  const r = await flow(['5', '2', 'y', '9'], inLoginMode);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Owner login: show the link again, or turn the login off/);
+    assert.equal(modeOf(r.home), 'local_trusted');
+    const conf = fs.readFileSync(path.join(process.env.CLIP_HOME, 'quickclip.conf'), 'utf8');
+    assert.match(conf, /^BIND=$/m); assert.match(conf, /^HOSTS=$/m);
+    assert.ok(fs.readdirSync(process.env.CLIP_BACKUP_ROOT).length >= 1, 'a backup was made first');
+    assert.match(r.out, /The login is off/);
+    assert.doesNotMatch(log(), /run bind=/); // restarted without the Tailscale settings
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('customise: saying no to turning the login off changes nothing', async () => {
+  const r = await flow(['5', '2', 'n', '9'], inLoginMode);
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.equal(modeOf(r.home), 'authenticated');
+    assert.match(r.out, /Nothing was changed/);
   } finally { restoreEnv(r.tmp); }
 });

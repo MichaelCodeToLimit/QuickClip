@@ -57,6 +57,8 @@ export function banner(subtitle = 'AGENT SETUP WIZARD') {
 let injected = null;
 let reader = null;
 export function useLines(arr) { injected = arr ? [...arr] : null; }
+// True when no more typed lines will come (the scripted answers ran out, or stdin was closed). Lets a prompt loop end.
+export function inputEnded() { return injected ? injected.length === 0 : !!(reader && reader.closed && !reader.q.length); }
 
 class LineReader {
   constructor(input) {

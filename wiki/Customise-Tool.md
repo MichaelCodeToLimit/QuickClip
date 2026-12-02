@@ -69,4 +69,4 @@ clip-add-agent -Type claude -Name Writer          (PowerShell)
 node node/bin/quickclip.mjs add-agent --type claude --name Writer
 ```
 
-Flags: type, name, role, command (for `process`), url (for `http` / `openclaw`), cwd and model (for local agents). Agent types: claude, codex, gemini, cursor, opencode, pi, hermes, grok, kimi, openclaw, process, http. The launcher files are `clip-add-agent.bat` / `.command` / `.ps1`.
+Flags: type, name, role, command (for `process`), url (for `http` / `openclaw`), cwd and model (for local agents). Agent types: claude, codex, gemini, cursor, opencode, pi, hermes, grok, kimi, openclaw, process, http. The launcher files are `Add an agent.bat` (PowerShell download) and `clip-add-agent.bat` / `clip-add-agent.command` (Node.js download).

@@ -132,6 +132,7 @@ function startMain() {
     if (b === 'list') { print(s.agents.filter((x) => x.companyId === co)); process.exit(0); }
     if (b === 'get') { const g = s.agents.find((x) => x.id === args[2]); if (!g) fail('not found'); print(g); process.exit(0); }
     if (b === 'approve') { const g = s.agents.find((x) => x.id === args[2]); if (g) g.status = 'active'; save(s); process.exit(0); }
+    if (b === 'pause' || b === 'resume') { const g = s.agents.find((x) => x.id === args[2]); if (!g) fail('not found'); g.status = b === 'pause' ? 'paused' : 'active'; save(s); print(g); process.exit(0); }
     if (b === 'update') { const g = s.agents.find((x) => x.id === args[2]); if (!g) fail('not found'); Object.assign(g, JSON.parse(after('--payload-json') || '{}')); save(s); print(g); process.exit(0); }
     if (b === 'delete') { if (!args.includes('--yes')) fail('refusing without --yes'); s.agents = s.agents.filter((x) => x.id !== args[2]); save(s); process.exit(0); }
     if (b === 'wake') {

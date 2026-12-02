@@ -131,7 +131,7 @@ function Invoke-TailscaleFlow {
   $auto = Get-AutostartFile
   if ($auto -and (Test-Path -LiteralPath $auto)) { Enable-Autostart | Out-Null } # keep start-at-sign-in the same
   Stop-PcServer | Out-Null
-  if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Start it with the start script (clip-start).'; return }
+  if (-not (Start-PcServer)) { Write-Say 'Paperclip did not start. Start it by double-clicking Start Paperclip.bat.'; return }
   Write-Host ''
   Write-Host "$(Get-Text 'Done. On your phone or other computer, with Tailscale on, open'):"
   Write-Host "  http://${hostName}:$(Get-ClipPort)"
