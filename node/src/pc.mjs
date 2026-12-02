@@ -98,7 +98,18 @@ async function waitFor(fn, sec) { for (let i = 0; i < sec; i++) { if (await fn()
 
 // ---- running paperclipai: an installed `paperclipai` if there is one, else npx.
 const cli = () => (findExe('paperclipai') ? { cmd: 'paperclipai', pre: [] } : { cmd: 'npx', pre: ['--yes', `paperclipai@${process.env.CLIP_PC_VERSION || 'latest'}`] });
-export function pcRun(args, timeoutSec = 120, env) { const c = cli(); return runCapture(c.cmd, [...c.pre, ...args], timeoutSec, env); }
+export async function pcRun(args, timeoutSec = 120, env) {
+  const c = cli();
+  const r = await runCapture(c.cmd, [...c.pre, ...args], timeoutSec, env);
+  // Seen on a real PC: login was turned off again, but `paperclipai` still used the sign-in saved while it was on (auth.json).
+  // That account is valid but not a member of the company, so Paperclip answered "API error 403: User does not have access to
+  // this company". In the local mode the saved sign-in is not needed: set it aside (a copy is kept) and try once more.
+  if (r.code !== 0 && /does not have access to this company/i.test(r.out) && getDeploymentMode() !== 'authenticated' && dropStaleCredential()) {
+    say('An old saved sign-in (from when the login was on) was set aside, so QuickClip works as this computer again (a copy is kept as auth.json.quickclip-old).');
+    return runCapture(c.cmd, [...c.pre, ...args], timeoutSec, env);
+  }
+  return r;
+}
 // -> { ok, data, out }; parses the JSON the command printed (anything before/after it is ignored)
 export async function pcJson(args, timeoutSec = 120) {
   const r = await pcRun(args, timeoutSec);

@@ -191,6 +191,7 @@ function Invoke-LoginOffFlow {
   Write-Host "$(Get-Text 'A backup copy was saved to') $backup"
   $ok = $false; try { $ok = [bool](Set-DeploymentMode 'local_trusted') } catch { }
   if (-not $ok) { Restore-Instance $backup | Out-Null; Write-Say 'Could not change the setting, so nothing was changed.'; Start-PcServer | Out-Null; return }
+  Remove-StaleCredential | Out-Null # the sign-in saved while the login was on would make Paperclip act as that account (403 on the company)
   $oldBind = Get-BindSetting; $oldHosts = Get-HostsSetting
   Set-ConfIn (Get-MainConfPath) 'BIND' ''; Set-ConfIn (Get-MainConfPath) 'HOSTS' ''
   $auto = Get-AutostartFile

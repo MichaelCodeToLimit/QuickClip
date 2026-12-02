@@ -26,6 +26,8 @@ const print = (o) => console.log(JSON.stringify(o));
 // Real Paperclip keeps the mode in config.json (server.deploymentMode) and reports it on /api/health.
 const modeNow = () => { try { return JSON.parse(fs.readFileSync(path.join(inst, 'config.json'), 'utf8')).server?.deploymentMode || 'local_trusted'; } catch { return 'local_trusted'; } };
 const healthBody = () => JSON.stringify({ status: 'ok', app: 'paperclip', deploymentMode: modeNow() });
+// A sign-in saved by an earlier `auth login` for this address (~/.paperclip/auth.json).
+const savedSignIn = () => { try { return Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'auth.json'), 'utf8')).credentials || {}).some((k) => k.endsWith(`:${port}`)); } catch { return false; } };
 
 if (prog === '__serve') {
   http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(healthBody()); })
@@ -99,10 +101,7 @@ function startMain() {
     if (env.STUB_AUTH_FAIL) fail('not authenticated');
     if (modeNow() === 'authenticated' && !load().loggedIn) fail('not authenticated'); // login mode needs `auth login` once
     // Real 2026.1117.0: a token saved by an earlier `auth login` for this address makes a fresh local instance answer 401.
-    if (modeNow() !== 'authenticated') {
-      let saved = {}; try { saved = JSON.parse(fs.readFileSync(path.join(root, 'auth.json'), 'utf8')).credentials || {}; } catch { /* no saved sign-in */ }
-      if (Object.keys(saved).some((k) => k.endsWith(`:${port}`))) fail('API error 401: Agent token did not verify; obtain fresh credentials and retry');
-    }
+    if (modeNow() !== 'authenticated' && savedSignIn() && !env.STUB_SAVED_USER_NO_ACCESS) fail('API error 401: Agent token did not verify; obtain fresh credentials and retry');
     print({ userId: 'local-board' }); process.exit(0);
   }
   // Real texts, as printed by paperclipai 2026.1117.0.
@@ -121,6 +120,8 @@ function startMain() {
     const p = JSON.parse(after('--payload-json') || '{}');
     const c = { id: `co-${++s.n}`, ...p }; s.companies.push(c); save(s); print(c); process.exit(0);
   }
+  // Real (seen on a Windows PC): local mode, but a saved sign-in from login mode whose account is no member of the company.
+  if ((a === 'company' || a === 'agent') && env.STUB_SAVED_USER_NO_ACCESS && modeNow() !== 'authenticated' && savedSignIn()) fail('API error 403: User does not have access to this company');
   if (a === 'company' && b === 'list') { print(s.companies); process.exit(0); }
   if (a === 'agent') {
     const co = after('-C', '--company-id');

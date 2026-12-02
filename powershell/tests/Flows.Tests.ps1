@@ -333,6 +333,18 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match 'The login is off'
       @(Get-ChildItem $env:CLIP_BACKUP_ROOT).Count | Should -BeGreaterThan 0
     }
+    It 'a 403 "no access to this company" from a saved sign-in in local mode is cleared and the add goes through' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $saved = Join-Path $script:H '.paperclip\auth.json'; $url = "http://localhost:$($env:CLIP_PORT)"
+      Set-Content -Path $saved -NoNewline -Value ('{"version":1,"credentials":{"' + $url + '":{"apiBase":"' + $url + '","token":"pcp_old_login"}}}')
+      $env:STUB_SAVED_USER_NO_ACCESS = '1'
+      $r = Cust "1`n2`n11`nExtra`n`nnode x.js`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'old saved sign-in .* was set aside'
+      $r.Out | Should -Match 'Extra: woke OK'
+      (Get-Content -Raw $saved) | Should -Not -Match 'pcp_old_login'
+      Test-Path "$saved.quickclip-old" | Should -BeTrue
+    }
     It 'declining the owner login changes nothing' {
       (Setup $script:Happy).Code | Should -Be 0
       $r = Cust "5`nn`n9`n"

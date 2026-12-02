@@ -84,6 +84,7 @@ export async function loginOffFlow() {
   const backup = await pc.backupInstance();
   out(`${getText('A backup copy was saved to')} ${backup}\n`);
   try { pc.setDeploymentMode('local_trusted'); } catch { await pc.restoreInstance(backup); say('Could not change the setting, so nothing was changed.'); await pc.startServer(); return; }
+  pc.dropStaleCredential(); // the sign-in saved while the login was on would make Paperclip act as that account (403 on the company)
   const binding = pc.serverEnv();
   setConf(mainConfPath(), 'BIND', ''); setConf(mainConfPath(), 'HOSTS', '');
   const auto = autostartFile();

@@ -266,3 +266,36 @@ test('customise: saying no to turning the login off changes nothing', async () =
     assert.match(r.out, /Nothing was changed/);
   } finally { restoreEnv(r.tmp); }
 });
+
+// ---- seen on a real PC: login turned off again, but a sign-in saved while it was on made Paperclip answer 403 for the company.
+test('customise: a 403 "no access to this company" from a saved sign-in in local mode is cleared and the add goes through', async () => {
+  let saved;
+  const r = await flow(['2', '11', 'Extra', '', 'node x.js', '9'], async (e) => {
+    await seed();
+    saved = path.join(e.home, '.paperclip', 'auth.json');
+    const url = `http://localhost:${process.env.CLIP_PORT}`;
+    fs.writeFileSync(saved, JSON.stringify({ version: 1, credentials: { [url]: { apiBase: url, token: 'pcp_old_login' } } }));
+    process.env.STUB_SAVED_USER_NO_ACCESS = '1';
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /old saved sign-in .* was set aside/);
+    assert.match(r.out, /Extra: woke OK/);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(saved, 'utf8')).credentials), []);
+    assert.ok(fs.existsSync(`${saved}.quickclip-old`));
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('customise: turning the login off also sets the saved sign-in aside', async () => {
+  let saved;
+  const r = await flow(['5', '2', 'y', '9'], async (e) => {
+    await inLoginMode(e);
+    saved = path.join(e.home, '.paperclip', 'auth.json');
+    const url = `http://localhost:${process.env.CLIP_PORT}`;
+    fs.writeFileSync(saved, JSON.stringify({ version: 1, credentials: { [url]: { apiBase: url, token: 'pcp_login' } } }));
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(saved, 'utf8')).credentials), []);
+  } finally { restoreEnv(r.tmp); }
+});
