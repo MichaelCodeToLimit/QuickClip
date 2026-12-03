@@ -308,11 +308,19 @@ export async function listAgents(companyId) { const r = await pcJson(['agent', '
 export const approveAgent = async (id) => (await pcRun(['agent', 'approve', id], 60)).code === 0;
 // Moves an existing Claude Code / Codex agent on Windows to Paperclip's "cli" engine (see adapters.wantsCliEngine). Sends the agent's
 // current settings plus engine, so nothing else changes; an agent whose settings are not readable is left alone. -> true when changed
+// Also cleans up hand-made fixes that break on updates (seen on a real PC): `agentCommand` (an ACP-only override, e.g. a full Node path
+// to a helper) is dropped, and a `command` pointing into a version-numbered folder (e.g. VS Code's ...\claude-code-2.1.325\claude.exe)
+// goes back to the plain program name, which the CLI engine finds on the computer's normal program path.
+const VERSIONED_PATH = /[\\/][^\\/]*\d+\.\d+\.\d+[^\\/]*[\\/]/;
 export async function ensureCliEngine(agent) {
   const { wantsCliEngine } = await import('./adapters.mjs');
   const cfg = agent && agent.adapterConfig;
-  if (!wantsCliEngine(agent?.adapterType) || !cfg || typeof cfg !== 'object' || !cfg.cwd || cfg.engine === 'cli') return false;
-  const r = await pcRun(['agent', 'update', String(agent.id), '--payload-json', JSON.stringify({ adapterConfig: { ...cfg, engine: 'cli' } }), '--json'], 60);
+  if (!wantsCliEngine(agent?.adapterType) || !cfg || typeof cfg !== 'object' || !cfg.cwd) return false;
+  const next = { ...cfg, engine: 'cli' };
+  delete next.agentCommand;
+  if (typeof next.command === 'string' && VERSIONED_PATH.test(next.command)) next.command = agent.adapterType === 'codex_local' ? 'codex' : 'claude';
+  if (JSON.stringify(next) === JSON.stringify(cfg)) return false; // already clean
+  const r = await pcRun(['agent', 'update', String(agent.id), '--payload-json', JSON.stringify({ adapterConfig: next }), '--json'], 60);
   return r.code === 0;
 }
 // Paperclip's own `agent pause <id>` / `agent resume <id>` (its CLI lists them next to approve and terminate). -> boolean

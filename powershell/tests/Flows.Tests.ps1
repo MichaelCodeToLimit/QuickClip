@@ -220,6 +220,21 @@ Describe 'PowerShell flows' {
       $boss.adapterConfig.engine | Should -Be 'cli'
       $boss.adapterConfig.cwd | Should -Not -BeNullOrEmpty
     }
+    It 'testing again also removes hand-made version-numbered paths (VS Code Claude, ACP helper) so updates do not break the agent' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $sf = Join-Path $script:H '.paperclip\fake-state.json'
+      $s = Get-Content -Raw $sf | ConvertFrom-Json
+      $boss = $s.agents | Where-Object { $_.name -eq 'Boss' }
+      $boss.adapterConfig | Add-Member -NotePropertyName command -NotePropertyValue 'C:\Users\x\.vscode\extensions\anthropic.claude-code-2.1.325-win32-x64\resources\native-binary\claude.exe' -Force
+      $boss.adapterConfig | Add-Member -NotePropertyName agentCommand -NotePropertyValue 'node C:\Users\x\node_modules\claude-agent-acp\0.31.0\dist\index.js' -Force
+      [IO.File]::WriteAllText($sf, ($s | ConvertTo-Json -Depth 10))
+      (Cust "4`n9`n").Code | Should -Be 0
+      $cfg = (@((Get-FakeState $script:H).agents) | Where-Object { $_.name -eq 'Boss' }).adapterConfig
+      $cfg.command | Should -Be 'claude'
+      $cfg.engine | Should -Be 'cli'
+      $cfg.PSObject.Properties.Name | Should -Not -Contain 'agentCommand'
+      $cfg.cwd | Should -Not -BeNullOrEmpty
+    }
     It 'removing an agent backs up the database first and needs a yes' {
       (Setup $script:Happy).Code | Should -Be 0
       (Cust "3`n1`nn`n9`n").Code | Should -Be 0

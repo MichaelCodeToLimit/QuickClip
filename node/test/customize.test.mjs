@@ -316,3 +316,18 @@ test('customise: on Windows, testing again moves an existing Claude Code agent t
     assert.equal(r.state.agents.find((a) => a.name === 'Boss').adapterConfig.engine, undefined); // a custom-command agent is left alone
   } finally { restoreEnv(r.tmp); }
 });
+
+test('customise: testing again also removes hand-made version-numbered paths (VS Code Claude, ACP helper) so updates do not break the agent', async () => {
+  const r = await flow(['4', '9'], async () => {
+    const { companyId } = await seed();
+    await pc.hireAgent(companyId, { name: 'Shlomow', role: 'ceo', adapterType: 'claude_local', adapterConfig: {
+      cwd: 'C:/work/s', engine: 'cli',
+      command: 'C:/Users/x/.vscode/extensions/anthropic.claude-code-2.1.325-win32-x64/resources/native-binary/claude.exe',
+      agentCommand: 'node C:/Users/x/node_modules/claude-agent-acp/0.31.0/dist/index.js' } });
+    process.env.CLIP_PLATFORM = 'win32';
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(r.state.agents.find((a) => a.name === 'Shlomow').adapterConfig, { cwd: 'C:/work/s', engine: 'cli', command: 'claude' });
+  } finally { restoreEnv(r.tmp); }
+});

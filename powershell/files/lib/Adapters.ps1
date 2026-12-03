@@ -26,9 +26,20 @@ function Test-WantsCliEngine { param([string]$Type) return ($Type -in 'claude_lo
 # agent whose settings are not readable is left alone. -> $true when changed
 function Set-PcAgentCliEngine {
   param($Agent)
+  # Also cleans up hand-made fixes that break on updates (seen on a real PC): agentCommand (an ACP-only override) is dropped, and a
+  # command pointing into a version-numbered folder (e.g. VS Code's ...\claude-code-2.1.325\claude.exe) goes back to the plain name.
   $cfg = $Agent.adapterConfig
-  if (-not (Test-WantsCliEngine ([string]$Agent.adapterType)) -or -not $cfg -or -not $cfg.cwd -or $cfg.engine -eq 'cli') { return $false }
-  $new = [ordered]@{}; foreach ($p in $cfg.PSObject.Properties) { $new[$p.Name] = $p.Value }; $new['engine'] = 'cli'
+  if (-not (Test-WantsCliEngine ([string]$Agent.adapterType)) -or -not $cfg -or -not $cfg.cwd) { return $false }
+  $new = [ordered]@{}; $changed = ($cfg.engine -ne 'cli')
+  foreach ($p in $cfg.PSObject.Properties) {
+    if ($p.Name -eq 'agentCommand') { $changed = $true; continue }
+    $new[$p.Name] = $p.Value
+  }
+  $new['engine'] = 'cli'
+  if ($new.Contains('command') -and ([string]$new['command']) -match '[\\/][^\\/]*\d+\.\d+\.\d+[^\\/]*[\\/]') {
+    $new['command'] = 'claude'; if ($Agent.adapterType -eq 'codex_local') { $new['command'] = 'codex' }; $changed = $true
+  }
+  if (-not $changed) { return $false }
   $r = Invoke-Pc -Arguments @('agent', 'update', [string]$Agent.id, '--payload-json', (@{ adapterConfig = $new } | ConvertTo-Json -Compress -Depth 8), '--json') -TimeoutSec 60
   return ($r.ExitCode -eq 0)
 }
