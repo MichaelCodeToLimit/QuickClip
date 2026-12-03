@@ -22,7 +22,7 @@ test('detect: an installed CLI is available, a missing one says how to get it, r
 
 test('buildAdapterConfig: local CLI needs an absolute cwd and keeps the model', () => {
   const abs = process.platform === 'win32' ? 'C:\\work\\a' : '/work/a';
-  assert.deepEqual(buildAdapterConfig(adapterByKey('codex'), { cwd: abs, model: 'o4-mini' }), { config: { cwd: abs, model: 'o4-mini' } });
+  assert.deepEqual(buildAdapterConfig(adapterByKey('codex'), { cwd: abs, model: 'o4-mini' }), { config: { cwd: abs, model: 'o4-mini', ...(process.platform === 'win32' ? { engine: 'cli' } : {}) } }); // Codex on Windows: Paperclip's CLI engine
   assert.match(buildAdapterConfig(adapterByKey('codex'), { cwd: 'relative/dir' }).error, /full path/i);
   assert.match(buildAdapterConfig(adapterByKey('codex'), {}).error, /folder/i);
 });

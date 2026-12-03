@@ -222,6 +222,7 @@ export async function customizeFlow() {
       else say('Paperclip refused to remove it (an agent with cost history is kept). You can terminate it from Paperclip instead.');
     } else if (c === 4) {
       if (!agents.length) { say('There are no agents to test.'); continue; }
+      for (const a of agents) if (await pc.ensureCliEngine(a)) out(`  ${a.name}: ${getText("switched to Paperclip's CLI engine (its default engine fails to start agents on Windows)")}\n`);
       await prove(co.id, agents.map((a) => ({ ag: { name: String(a.name), type: a.adapterType }, id: a.id, pending: /pending/i.test(String(a.status || '')) })));
     }
   }

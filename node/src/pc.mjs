@@ -306,6 +306,15 @@ export async function hireAgent(companyId, { name, role, title = '', adapterType
 }
 export async function listAgents(companyId) { const r = await pcJson(['agent', 'list', '-C', companyId, '--json']); return Array.isArray(r.data) ? r.data : []; }
 export const approveAgent = async (id) => (await pcRun(['agent', 'approve', id], 60)).code === 0;
+// Moves an existing Claude Code / Codex agent on Windows to Paperclip's "cli" engine (see adapters.wantsCliEngine). Sends the agent's
+// current settings plus engine, so nothing else changes; an agent whose settings are not readable is left alone. -> true when changed
+export async function ensureCliEngine(agent) {
+  const { wantsCliEngine } = await import('./adapters.mjs');
+  const cfg = agent && agent.adapterConfig;
+  if (!wantsCliEngine(agent?.adapterType) || !cfg || typeof cfg !== 'object' || !cfg.cwd || cfg.engine === 'cli') return false;
+  const r = await pcRun(['agent', 'update', String(agent.id), '--payload-json', JSON.stringify({ adapterConfig: { ...cfg, engine: 'cli' } }), '--json'], 60);
+  return r.code === 0;
+}
 // Paperclip's own `agent pause <id>` / `agent resume <id>` (its CLI lists them next to approve and terminate). -> boolean
 export const setAgentPaused = async (id, paused) => (await pcRun(['agent', paused ? 'pause' : 'resume', id], 60)).code === 0;
 export const deleteAgent = async (id) => (await pcRun(['agent', 'delete', id, '--yes'], 60)).code === 0;

@@ -18,6 +18,20 @@ function Test-AdapterAvailable {
 # Turns the answers into Paperclip's adapterConfig. -> @{ Config; Error }
 # assumption: config keys are cwd/model (local), command/args (process) and url (http, gateway); unknown keys would be
 # rejected by Paperclip's own validation, which New-PcAgent reports.
+# Windows: Paperclip's default engine for local agents (ACP) failed to start them in a real test with "ACP agent exited before
+# initialize completed (exit=1)" (Paperclip issues #9941 and #5932). Its docs: engine "cli" is "always the classic Claude CLI" /
+# "classic Codex CLI" and skips ACP. Documented for claude_local and codex_local only, so only those get it. This edition is Windows-only.
+function Test-WantsCliEngine { param([string]$Type) return ($Type -in 'claude_local', 'codex_local') }
+# Moves an existing Claude Code / Codex agent to the "cli" engine. Sends its current settings plus engine, so nothing else changes; an
+# agent whose settings are not readable is left alone. -> $true when changed
+function Set-PcAgentCliEngine {
+  param($Agent)
+  $cfg = $Agent.adapterConfig
+  if (-not (Test-WantsCliEngine ([string]$Agent.adapterType)) -or -not $cfg -or -not $cfg.cwd -or $cfg.engine -eq 'cli') { return $false }
+  $new = [ordered]@{}; foreach ($p in $cfg.PSObject.Properties) { $new[$p.Name] = $p.Value }; $new['engine'] = 'cli'
+  $r = Invoke-Pc -Arguments @('agent', 'update', [string]$Agent.id, '--payload-json', (@{ adapterConfig = $new } | ConvertTo-Json -Compress -Depth 8), '--json') -TimeoutSec 60
+  return ($r.ExitCode -eq 0)
+}
 function New-AdapterConfig {
   param($A, [hashtable]$Answers = @{})
   function Fail([string]$m) { return [pscustomobject]@{ Config = $null; Error = (Get-Text $m) } }
@@ -29,6 +43,7 @@ function New-AdapterConfig {
     if (-not $cwd) { return (Fail 'Choose a work folder for this agent.') }
     if (-not [IO.Path]::IsPathRooted($cwd)) { return (Fail 'Give the full path of the folder (for example C:\Users\you\work).') }
     $c = @{ cwd = $cwd }; if ($model) { $c['model'] = $model }
+    if (Test-WantsCliEngine $A.Type) { $c['engine'] = 'cli' }
     return (Ok $c)
   }
   if ($A.Kind -eq 'process') {

@@ -205,6 +205,21 @@ Describe 'PowerShell flows' {
       @((Get-FakeState $script:H).agents).Count | Should -Be 3
       Test-Path "$env:CLIP_HOME\agents\Extra.conf" | Should -BeTrue
     }
+    It "testing again moves an existing Claude Code agent to Paperclip's CLI engine and keeps its other settings" {
+      (Setup $script:Happy).Code | Should -Be 0
+      (@((Get-FakeState $script:H).agents) | Where-Object { $_.name -eq 'Boss' }).adapterConfig.engine | Should -Be 'cli' # new agents get it
+      # an agent made before this change: no engine in its settings
+      $sf = Join-Path $script:H '.paperclip\fake-state.json'
+      $s = Get-Content -Raw $sf | ConvertFrom-Json
+      ($s.agents | Where-Object { $_.name -eq 'Boss' }).adapterConfig.PSObject.Properties.Remove('engine')
+      [IO.File]::WriteAllText($sf, ($s | ConvertTo-Json -Depth 10))
+      $r = Cust "4`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match "Boss: switched to Paperclip's CLI engine"
+      $boss = @((Get-FakeState $script:H).agents) | Where-Object { $_.name -eq 'Boss' }
+      $boss.adapterConfig.engine | Should -Be 'cli'
+      $boss.adapterConfig.cwd | Should -Not -BeNullOrEmpty
+    }
     It 'removing an agent backs up the database first and needs a yes' {
       (Setup $script:Happy).Code | Should -Be 0
       (Cust "3`n1`nn`n9`n").Code | Should -Be 0

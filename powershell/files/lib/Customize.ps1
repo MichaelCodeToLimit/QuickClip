@@ -259,6 +259,7 @@ function Invoke-CustomizeFlow {
       else { Write-Say 'Paperclip refused to remove it (an agent with cost history is kept). You can terminate it from Paperclip instead.' }
     } elseif ($c -eq 4) {
       if ($agents.Count -eq 0) { Write-Say 'There are no agents to test.'; continue }
+      foreach ($a in $agents) { if (Set-PcAgentCliEngine $a) { Write-Host "  $($a.name): $(Get-Text "switched to Paperclip's CLI engine (its default engine fails to start agents on Windows)")" } }
       Show-Proof -CompanyId $co.Id -Created @($agents | ForEach-Object { [pscustomobject]@{ Ag = [pscustomobject]@{ Name = [string]$_.name; Type = [string]$_.adapterType }; Id = [string]$_.id; Pending = ([string]$_.status -match 'pending') } }) | Out-Null
     }
   }

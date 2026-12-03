@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { runWith, restoreEnv, seed, log } from './flowhelpers.mjs';
+import { runWith, restoreEnv, seed, log, pc } from './flowhelpers.mjs';
 
 const { customizeFlow } = await import('../src/customize.mjs');
 const flow = (answers, before = seed) => runWith(customizeFlow, answers, before);
@@ -297,5 +297,22 @@ test('customise: turning the login off also sets the saved sign-in aside', async
   try {
     assert.equal(r.code, 0, r.out);
     assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(saved, 'utf8')).credentials), []);
+  } finally { restoreEnv(r.tmp); }
+});
+
+// ---- Windows: Paperclip's default (ACP) engine failed to start a Claude Code agent in a real test ("ACP agent exited before
+// initialize completed"). New Claude Code / Codex agents get engine "cli" there, and "Test the agents again" moves existing ones.
+test('customise: on Windows, testing again moves an existing Claude Code agent to the CLI engine and keeps its other settings', async () => {
+  const r = await flow(['4', '9'], async () => {
+    const { companyId } = await seed();
+    await pc.hireAgent(companyId, { name: 'Ceo', role: 'ceo', adapterType: 'claude_local', adapterConfig: { cwd: 'C:\work\ceo', model: 'm1' } });
+    process.env.CLIP_PLATFORM = 'win32';
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    const ceo = r.state.agents.find((a) => a.name === 'Ceo');
+    assert.deepEqual(ceo.adapterConfig, { cwd: 'C:\work\ceo', model: 'm1', engine: 'cli' });
+    assert.match(r.out, /Ceo: switched to Paperclip's CLI engine/);
+    assert.equal(r.state.agents.find((a) => a.name === 'Boss').adapterConfig.engine, undefined); // a custom-command agent is left alone
   } finally { restoreEnv(r.tmp); }
 });

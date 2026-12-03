@@ -120,6 +120,8 @@ Describe 'Adapters and preflight' {
     (New-AdapterConfig (Get-AdapterByKey 'codex') @{}).Error | Should -Match 'folder'
     $ok = New-AdapterConfig (Get-AdapterByKey 'codex') @{ cwd = 'C:\work\a'; model = 'o4-mini' }
     $ok.Config.cwd | Should -Be 'C:\work\a'; $ok.Config.model | Should -Be 'o4-mini'
+    $ok.Config.engine | Should -Be 'cli' # Codex on Windows: Paperclip's CLI engine (its default ACP engine failed to start agents)
+    (New-AdapterConfig (Get-AdapterByKey 'gemini') @{ cwd = 'C:\work\g' }).Config.ContainsKey('engine') | Should -BeFalse
     $p = New-AdapterConfig (Get-AdapterByKey 'process') @{ command = 'node script.js --fast' }
     $p.Config.command | Should -Be 'node'; ($p.Config.args -join ' ') | Should -Be 'script.js --fast'
     (New-AdapterConfig (Get-AdapterByKey 'process') @{ command = 'node a.js & calc' }).Error | Should -Match 'not allowed'
