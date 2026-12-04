@@ -29,6 +29,6 @@ Give agents a real project to work in, such as a code repository, so their chang
 ## Activity log
 Every event in the company, in order: useful to see who did what and when. [Guide](https://docs.paperclip.ing/guides/day-to-day/activity-log/)
 
-**From QuickClip:** the [Paperclip terminal](Customise-Tool) can start, stop, restart and open Paperclip, list agents, pause or resume them, wake one, and make a backup.
+**From QuickClip:** the [Paperclip Terminal](Customise-Tool#paperclip-terminal) can start, stop, restart and open Paperclip, list agents, pause or resume them, wake one, and make a backup.
 
 Next: [Going Further](Going-Further).

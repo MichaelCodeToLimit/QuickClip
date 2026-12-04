@@ -17,5 +17,6 @@ Set up [Paperclip](https://github.com/paperclipai/paperclip) and hire your AI ag
 - [Paperclip Basics](Paperclip-Basics): the seven ideas and your first five minutes
 - [Running Your Company](Running-Your-Company): dashboard, tasks, approvals, budgets, scheduling
 - [Going Further](Going-Further): connectors, skills, plugins, other devices, servers
+- [Paperclip CLI](Paperclip-CLI): what you can do from the command line
 
 QuickClip was made with AI (Claude) and comes with no warranty. It is not affiliated with Paperclip.

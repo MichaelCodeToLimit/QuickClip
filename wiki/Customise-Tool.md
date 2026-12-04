@@ -70,3 +70,20 @@ node node/bin/quickclip.mjs add-agent --type claude --name Writer
 ```
 
 Flags: type, name, role, command (for `process`), url (for `http` / `openclaw`), cwd and model (for local agents). Agent types: claude, codex, gemini, cursor, opencode, pi, hermes, grok, kimi, openclaw, process, http. The launcher files are `Add an agent.bat` (PowerShell download) and `clip-add-agent.bat` / `clip-add-agent.command` (Node.js download).
+
+## Paperclip Terminal
+
+A small prompt for quick everyday control. Open it with `Paperclip Terminal.bat` (PowerShell download) or `clip-terminal.bat` / `clip-terminal.command` (Node.js download), then type a command and press Enter.
+
+| Command | What it does |
+|---|---|
+| `status` | Is Paperclip running? Its address and login mode |
+| `start` / `stop` / `restart` | Start, stop, or stop and start Paperclip |
+| `open` | Open Paperclip in your browser |
+| `agents` | List the agents |
+| `pause <name\|all>` / `resume <name\|all>` | Pause or resume one agent, or all of them |
+| `wake <name>` | Wake an agent now (a quick test run) |
+| `backup` | Save a copy of Paperclip's data (Paperclip's own backup) |
+| `help` / `exit` | Show the list / close the terminal |
+
+For everything else, Paperclip has its own, much bigger command line: see [Paperclip's CLI](Paperclip-CLI).

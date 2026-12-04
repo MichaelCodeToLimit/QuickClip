@@ -18,3 +18,4 @@
 - [Paperclip Basics](Paperclip-Basics)
 - [Running Your Company](Running-Your-Company)
 - [Going Further](Going-Further)
+- [Paperclip CLI](Paperclip-CLI)

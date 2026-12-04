@@ -12,7 +12,7 @@ Things to try once the basics work. All of these are Paperclip features; QuickCl
 | **Several people** | Turn on login so other people get their own accounts. QuickClip can switch this on and off: see [Customise Tool](Customise-Tool). | [Multi-user login](https://docs.paperclip.ing/how-to/enable-multi-user-login/) |
 | **Use it from other devices** | Reach Paperclip from your phone or another computer. QuickClip sets this up with Tailscale: see [Customise Tool](Customise-Tool). | [Deployment](https://docs.paperclip.ing/reference/deploy/overview/) |
 | **Run it on a server** | Docker or a server, so it keeps running when your computer is off. QuickClip has guides for Render and Oracle Cloud. | [Deployment](https://docs.paperclip.ing/reference/deploy/overview/) |
-| **Command line and API** | Script everything Paperclip does: companies, agents, tasks, approvals, costs. | [CLI](https://docs.paperclip.ing/reference/cli/overview/), [API](https://docs.paperclip.ing/reference/api/overview/) |
+| **Command line and API** | Script everything Paperclip does: companies, agents, tasks, approvals, costs. | [CLI](Paperclip-CLI), [API](https://docs.paperclip.ing/reference/api/overview/) |
 | **Experimental features** | Opt-in features behind switches. | [Experimental](https://docs.paperclip.ing/experimental/overview/) |
 
 **Field-tested recipes** for specific problems are in Paperclip's [How-to guides](https://docs.paperclip.ing/how-to/enable-multi-user-login/).
