@@ -187,7 +187,14 @@ export async function prove(companyId, created) {
   let failed = 0; const watched = [];
   for (const { ag, id, pending } of created) {
     if (pending) { out(`  - ${ag.name}: ${getText('waiting for approval in Paperclip (the agent was created, but has not been tested)')}\n`); continue; }
-    const t = await pc.testAgent(companyId, id);
+    let t = await pc.testAgent(companyId, id);
+    if (!t.ok) {
+      // Try to fix it first (CLI engine, newest Claude Code / Codex), then test once more; the error shows only if that fails too.
+      if (['claude_local', 'codex_local'].includes(ag.adapter?.type || ag.type)) out(`  ${ag.name}: ${getText('the test failed, trying to fix it (this can take a few minutes)...')}\n`);
+      const done = await pc.repairAgent(companyId, id);
+      for (const d of done) out(`    ${d}\n`);
+      if (done.length) t = await pc.testAgent(companyId, id);
+    }
     if (!t.ok) { failed++; out(`  x ${ag.name}: ${t.reason}\n`); } else if (isLocalAgent(ag)) watched.push(ag.name);
     else out(`  + ${ag.name}: ${getText('woke OK')}\n`);
   }

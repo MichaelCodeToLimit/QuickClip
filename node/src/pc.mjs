@@ -323,6 +323,20 @@ export async function ensureCliEngine(agent) {
   const r = await pcRun(['agent', 'update', String(agent.id), '--payload-json', JSON.stringify({ adapterConfig: next }), '--json'], 60);
   return r.code === 0;
 }
+// Tries to fix a Claude Code / Codex agent whose test failed, before QuickClip shows the error: Paperclip's CLI engine without
+// broken paths, then the newest program. `claude update` updates an installed Claude Code; npm installs or updates the rest
+// (official packages: @anthropic-ai/claude-code, @openai/codex). -> list of what was done (empty when nothing applied)
+export async function repairAgent(companyId, agentId) {
+  const a = (await listAgents(companyId)).find((x) => x.id === agentId);
+  const pkg = { claude_local: ['claude', '@anthropic-ai/claude-code'], codex_local: ['codex', '@openai/codex'] }[a?.adapterType];
+  if (!pkg) return [];
+  const done = [];
+  if (await ensureCliEngine(a)) done.push(getText("switched to Paperclip's CLI engine"));
+  const [exe, name] = pkg;
+  const r = exe === 'claude' && findExe('claude') ? await runCapture('claude', ['update'], 300) : await runCapture('npm', ['install', '-g', `${name}@latest`], 600);
+  done.push(r.code === 0 ? `${getText('updated')} ${exe}` : `${getText('could not update')} ${exe}: ${lastLine(r.out)}`);
+  return done;
+}
 // Paperclip's own `agent pause <id>` / `agent resume <id>` (its CLI lists them next to approve and terminate). -> boolean
 export const setAgentPaused = async (id, paused) => (await pcRun(['agent', paused ? 'pause' : 'resume', id], 60)).code === 0;
 export const deleteAgent = async (id) => (await pcRun(['agent', 'delete', id, '--yes'], 60)).code === 0;

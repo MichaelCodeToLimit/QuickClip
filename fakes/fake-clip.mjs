@@ -34,6 +34,7 @@ if (prog === '__serve') {
     .listen(port, '127.0.0.1');
   setTimeout(() => process.exit(0), 30000);
 } else if (prog === 'npm') {
+  if (args[0] === 'install') log(`npm ${args.join(' ')}`);
   if (args.join(' ') === 'config get registry') console.log(env.STUB_NPM_REGISTRY || 'https://registry.npmjs.org/');
   process.exit(0);
 } else if (prog !== 'paperclipai') {
@@ -138,6 +139,9 @@ function startMain() {
     if (b === 'delete') { if (!args.includes('--yes')) fail('refusing without --yes'); s.agents = s.agents.filter((x) => x.id !== args[2]); save(s); process.exit(0); }
     if (b === 'wake') {
       if (env.STUB_WAKE_FAIL) fail('adapter environment check failed: harness not logged in');
+      // STUB_WAKE_FAIL_ONCE: the first wake of a local CLI agent fails (QuickClip should repair the agent and test again)
+      const g1 = s.agents.find((x) => x.id === args[2]);
+      if (env.STUB_WAKE_FAIL_ONCE && !s.wokeFailed && g1 && /_local$/.test(g1.adapterType || '')) { s.wokeFailed = true; save(s); fail('ACP agent exited before initialize completed (exit=1)'); }
       // Real Paperclip (2026.1117.0, Windows): waking a local CLI agent crashed the server. STUB_CRASH_ON_WAKE mimics that.
       const g = s.agents.find((x) => x.id === args[2]);
       if (env.STUB_CRASH_ON_WAKE && g && /_local$/.test(g.adapterType || '')) { try { process.kill(Number(fs.readFileSync(pidFile, 'utf8'))); } catch { /* already gone */ } }

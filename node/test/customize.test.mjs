@@ -331,3 +331,20 @@ test('customise: testing again also removes hand-made version-numbered paths (VS
     assert.deepEqual(r.state.agents.find((a) => a.name === 'Shlomow').adapterConfig, { cwd: 'C:/work/s', engine: 'cli', command: 'claude' });
   } finally { restoreEnv(r.tmp); }
 });
+
+// A failed test is not shown straight away: QuickClip first repairs a Claude Code / Codex agent (CLI engine, newest program) and tests again.
+test('customise: a failed Claude Code test is repaired (CLI engine, claude update) and passes on the second try', async () => {
+  const r = await flow(['4', '9'], async () => {
+    const { companyId } = await seed();
+    await pc.hireAgent(companyId, { name: 'Ceo', role: 'ceo', adapterType: 'claude_local', adapterConfig: { cwd: 'C:/work/ceo' } });
+    process.env.CLIP_PLATFORM = 'win32'; process.env.STUB_WAKE_FAIL_ONCE = '1';
+  });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Ceo: the test failed, trying to fix it/);
+    assert.match(r.out, /updated claude/);
+    assert.match(r.out, /\+ Ceo: woke OK/);
+    assert.doesNotMatch(r.out, /x Ceo:/);
+    assert.match(log(), /^claude update$/m);
+  } finally { restoreEnv(r.tmp); }
+});

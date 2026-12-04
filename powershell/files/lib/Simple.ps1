@@ -189,6 +189,14 @@ function Show-Proof {
   foreach ($x in @($Created)) {
     if ($x.Pending) { Write-Host "  - $($x.Ag.Name): $(Get-Text 'waiting for approval in Paperclip (the agent was created, but has not been tested)')"; continue }
     $t = Test-PcAgent -CompanyId $CompanyId -AgentId $x.Id
+    if (-not $t.Ok) {
+      # Try to fix it first (CLI engine, newest Claude Code / Codex), then test once more; the error shows only if that fails too.
+      $type = if ($x.Ag.Adapter) { $x.Ag.Adapter.Type } else { $x.Ag.Type }
+      if ($type -in 'claude_local', 'codex_local') { Write-Host "  $($x.Ag.Name): $(Get-Text 'the test failed, trying to fix it (this can take a few minutes)...')" }
+      $done = @(Repair-PcAgent -CompanyId $CompanyId -AgentId $x.Id)
+      foreach ($d in $done) { Write-Host "    $d" }
+      if ($done.Count -gt 0) { $t = Test-PcAgent -CompanyId $CompanyId -AgentId $x.Id }
+    }
     if (-not $t.Ok) { $failed++; Write-Host "  x $($x.Ag.Name): $($t.Reason)" }
     elseif (Test-LocalAgent $x.Ag) { $watched += $x.Ag.Name }
     else { Write-Host "  + $($x.Ag.Name): $(Get-Text 'woke OK')" }

@@ -43,6 +43,23 @@ function Set-PcAgentCliEngine {
   $r = Invoke-Pc -Arguments @('agent', 'update', [string]$Agent.id, '--payload-json', (@{ adapterConfig = $new } | ConvertTo-Json -Compress -Depth 8), '--json') -TimeoutSec 60
   return ($r.ExitCode -eq 0)
 }
+# Tries to fix a Claude Code / Codex agent whose test failed, before QuickClip shows the error: Paperclip's CLI engine without
+# broken paths, then the newest program. `claude update` updates an installed Claude Code; npm installs or updates the rest
+# (official packages: @anthropic-ai/claude-code, @openai/codex). -> list of what was done (empty when nothing applied)
+function Repair-PcAgent {
+  param([string]$CompanyId, [string]$AgentId)
+  $a = Get-PcAgents -CompanyId $CompanyId | Where-Object { [string]$_.id -eq $AgentId } | Select-Object -First 1
+  $pkg = @{ claude_local = @('claude', '@anthropic-ai/claude-code'); codex_local = @('codex', '@openai/codex') }[[string]$a.adapterType]
+  if (-not $pkg) { return @() }
+  $done = @()
+  if (Set-PcAgentCliEngine $a) { $done += (Get-Text "switched to Paperclip's CLI engine") }
+  $exe = $pkg[0]; $claude = Get-Exe 'claude'; $npm = Get-Exe 'npm'
+  if ($exe -eq 'claude' -and $claude) { $r = Invoke-Capture -Exe $claude -Arguments @('update') -TimeoutSec 300 }
+  elseif ($npm) { $r = Invoke-Capture -Exe $npm -Arguments @('install', '-g', "$($pkg[1])@latest") -TimeoutSec 600 }
+  else { return @($done + "$(Get-Text 'could not update') ${exe}: $(Get-Text 'npm was not found')") }
+  if ($r.ExitCode -eq 0) { $done += "$(Get-Text 'updated') $exe" } else { $done += "$(Get-Text 'could not update') ${exe}: $(Get-Last ([string]$r.Output) 1)" }
+  return $done
+}
 function New-AdapterConfig {
   param($A, [hashtable]$Answers = @{})
   function Fail([string]$m) { return [pscustomobject]@{ Config = $null; Error = (Get-Text $m) } }

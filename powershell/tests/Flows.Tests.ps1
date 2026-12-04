@@ -126,6 +126,15 @@ Describe 'PowerShell flows' {
       $r.Out | Should -Match 'not logged in'
       $r.Out | Should -Match 'need attention'
     }
+    It 'a failed Claude Code test is repaired first (claude update) and passes on the second try' {
+      $env:STUB_WAKE_FAIL_ONCE = '1'
+      $r = Setup $script:Happy
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'Boss: the test failed, trying to fix it'
+      $r.Out | Should -Match 'updated claude'
+      $r.Out | Should -Match 'Boss: woke OK'
+      (Get-Content -Raw $env:STUB_LOG) | Should -Match '(?m)^claude update\r?$'
+    }
     It 'a local agent whose wake takes Paperclip down is reported as stopped, not OK, and exits 1' {
       $env:STUB_CRASH_ON_WAKE = '1'
       $r = Setup $script:Happy
