@@ -4,7 +4,7 @@ Set up [Paperclip](https://github.com/paperclipai/paperclip) and hire your AI ag
 
 QuickClip installs Paperclip, creates your company, and hires agents of any kind Paperclip supports: Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Pi, Hermes, Grok, Kimi, an OpenClaw gateway, any command you can run, or a webhook. It then wakes every agent once and tells you which ones answered.
 
-> **Status: v0.2.0.** Run against a real Paperclip (2026.1117.0, Windows 11) and found working; most of the rest is tested only against fake `paperclipai` programs built from Paperclip's documentation. See [What Is Verified](wiki/What-Is-Verified.md). Please read it before relying on this.
+> **Status: v0.2.1.** Run against a real Paperclip (2026.1117.0, Windows 11) and found working; most of the rest is tested only against fake `paperclipai` programs built from Paperclip's documentation. See [What Is Verified](wiki/What-Is-Verified.md). Please read it before relying on this.
 
 > **AI disclaimer.** QuickClip was made with AI (Claude). It may contain mistakes and comes with no warranty. Read the code, keep backups, and use it at your own risk.
 
