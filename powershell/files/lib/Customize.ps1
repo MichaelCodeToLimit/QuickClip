@@ -71,7 +71,6 @@ function Invoke-AccountFlow {
     Write-Host "  2. $(Get-Text 'After the account is created, open a NEW browser tab and paste the link you copied.')"
     Write-Host "  3. $(Get-Text 'Accept the invitation there.')"
     Write-Host (Get-Text 'The link works once and expires in 24 hours.')
-    Write-Say 'If Paperclip then says "No organization access", the account is not yet an owner of your company. Run this item again after restarting Paperclip, or add the account as a member in Paperclip.'
     Write-Host ''
   }
   Read-Text (Get-Text 'Press Enter after you have created the account') '' | Out-Null
@@ -81,8 +80,24 @@ function Invoke-AccountFlow {
     if ((Invoke-PcAuthLogin) -and (Test-PcSignedIn)) { Write-Say 'Done. QuickClip is connected to your login.' }
     else { Write-Say 'QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)' }
   }
+  # An account made from an invite link is not a member of the company ("No organization access"); the claim link fixes that.
+  if ((Test-PcSignedIn) -and -not (Test-OwnsCompany)) {
+    Write-Say 'Your account is not the owner of your company yet. One more step:'
+    if (-not $claimUrl -and (Stop-PcServer) -and (Start-PcServer -Log $log)) { $claimUrl = Read-BoardClaimUrl -Log $log }
+    if (-not $claimUrl) { Write-Say 'Paperclip did not offer an owner-claim link, so QuickClip cannot finish this. In Paperclip, an owner can add your account as a member of the company.' }
+    else {
+      Write-Host "  1. $(Get-Text 'In the browser where you are signed in, open this link:')"
+      Write-Host "     $claimUrl"
+      Write-Host "  2. $(Get-Text 'Press Claim.')"
+      Read-Text (Get-Text 'Press Enter after you have pressed Claim') '' | Out-Null
+      if (Test-OwnsCompany) { Write-Say 'Done. Your account is now the owner of your company.' }
+      else { Write-Say 'Your account still cannot see the company. Check that you pressed Claim while signed in with your new account, then run this item again.' }
+    }
+  }
   Write-Host "$(Get-Text 'Sign in at') $(Get-ClipBaseUrl)"
 }
+
+function Test-OwnsCompany { $r = Invoke-PcJson -Arguments @('company', 'list', '--json') -TimeoutSec 60; return ($r.Ok -and @($r.Data | Where-Object { $null -ne $_ }).Count -gt 0) }
 
 # Optional: guided steps to host Paperclip on Render. QuickClip never touches the person's Render account, password or API key:
 # it prints what to click, and writes the two secrets Paperclip needs to a private file (not to the screen).

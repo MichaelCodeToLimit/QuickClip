@@ -61,9 +61,7 @@ export async function accountFlow() {
     say('Paperclip did not offer an owner-claim link (an owner may already exist). QuickClip makes an invite link instead.');
     const inv = await pc.ownerInvite(24);
     if (!inv.ok) { say('Could not get an owner invite link from Paperclip:'); out(inv.out.trim().split(/\r?\n/).slice(-3).join('\n') + '\n'); return; }
-    out(`\n${getText('Copy this link first (select it and copy it)')}:\n  ${inv.url}\n\n${getText('Then:')}\n  1. ${getText('Open Paperclip in your browser')} (${pc.baseUrl()}) ${getText('and create your account with your own email and a password.')}\n  2. ${getText('After the account is created, open a NEW browser tab and paste the link you copied.')}\n  3. ${getText('Accept the invitation there.')}\n${getText('The link works once and expires in 24 hours.')}\n`);
-    say('If Paperclip then says "No organization access", the account is not yet an owner of your company. Run this item again after restarting Paperclip, or add the account as a member in Paperclip.');
-  }
+    out(`\n${getText('Copy this link first (select it and copy it)')}:\n  ${inv.url}\n\n${getText('Then:')}\n  1. ${getText('Open Paperclip in your browser')} (${pc.baseUrl()}) ${getText('and create your account with your own email and a password.')}\n  2. ${getText('After the account is created, open a NEW browser tab and paste the link you copied.')}\n  3. ${getText('Accept the invitation there.')}\n${getText('The link works once and expires in 24 hours.')}\n`);  }
   await text(getText('Press Enter after you have created the account'), '');
   if (await pc.whoami()) say('QuickClip is already connected to your login.');
   else {
@@ -71,7 +69,24 @@ export async function accountFlow() {
     if ((await pc.authLogin()) && (await pc.whoami())) say('Done. QuickClip is connected to your login.');
     else say('QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)');
   }
+  // Seen on a real PC: an account made through the invite link signed in fine but got "No organization access". Only Paperclip's
+  // board claim makes an account an owner, so QuickClip checks (a connected owner sees the company) and finishes that step itself.
+  if ((await pc.whoami()) && !(await ownsCompany())) {
+    say('Your account is not the owner of your company yet. One more step:');
+    if (!claimUrl && (await pc.stopServer()) && (await pc.startServer(undefined, { log }))) claimUrl = await pc.readBoardClaimUrl(log);
+    if (!claimUrl) say('Paperclip did not offer an owner-claim link, so QuickClip cannot finish this. In Paperclip, an owner can add your account as a member of the company.');
+    else {
+      out(`  1. ${getText('In the browser where you are signed in, open this link:')}\n     ${claimUrl}\n  2. ${getText('Press Claim.')}\n`);
+      await text(getText('Press Enter after you have pressed Claim'), '');
+      say((await ownsCompany()) ? 'Done. Your account is now the owner of your company.' : 'Your account still cannot see the company. Check that you pressed Claim while signed in with your new account, then run this item again.');
+    }
+  }
   out(`${getText('Sign in at')} ${pc.baseUrl()}\n`);
+}
+// Does the signed-in account see at least one company? An account without access gets an empty list or an error.
+async function ownsCompany() {
+  const r = await pc.pcJson(['company', 'list', '--json'], 60);
+  return Array.isArray(r.data) && r.data.length > 0;
 }
 
 // The way back from the owner login: Paperclip's local mode again (no password, only this computer can open it). The company, agents and

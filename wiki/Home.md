@@ -19,4 +19,8 @@ Set up [Paperclip](https://github.com/paperclipai/paperclip) and hire your AI ag
 - [Going Further](Going-Further): connectors, skills, plugins, other devices, servers
 - [Paperclip CLI](Paperclip-CLI): what you can do from the command line
 
+**Videos**
+
+- [you need to try Paperclip RIGHT NOW!](https://www.youtube.com/watch?v=7RVf25Rg0Mc) by NetworkChuck (28 min): what Paperclip is and how a company of AI agents works. He sets Paperclip up by hand; QuickClip does those steps for you.
+
 QuickClip was made with AI (Claude) and comes with no warranty. It is not affiliated with Paperclip.

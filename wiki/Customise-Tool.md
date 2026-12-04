@@ -54,7 +54,7 @@ What QuickClip does, in order:
 6. Copy the link. Open Paperclip, create your account, then open the copied link in a **new browser tab** (you are signed in there) and press **Claim** (accept the invitation). That is Paperclip's own step for handing an existing company to a new owner: your account becomes the instance admin and an active **owner of every existing company**. QuickClip never sees or types your password.
 7. QuickClip then runs `paperclipai auth login --no-browser`, which prints a link you approve in the browser, so the tools keep working.
 
-If Paperclip prints no claim link (for example an owner already exists), QuickClip falls back to `paperclipai auth bootstrap-ceo --force` and shows a one-time invite link instead. An invite alone may leave the account without access to your company ("No organization access"); see Troubleshooting.
+If Paperclip prints no claim link (for example an owner already exists), QuickClip falls back to `paperclipai auth bootstrap-ceo --force` and shows a one-time invite link instead. An invite alone leaves the account without access to your company ("No organization access"). So at the end QuickClip checks whether your account can see the company; if it cannot, it shows the board-claim link as one more step (restarting Paperclip to get a fresh one if needed) and checks again after you press Claim.
 
 Already in login mode? Running the item again asks to restart Paperclip, because the claim link is only printed at start-up. `server.log` can hold that one-time link, so keep it private; "Remove everything" in the uninstall tool deletes it.
 

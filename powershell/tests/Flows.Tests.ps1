@@ -282,14 +282,28 @@ Describe 'PowerShell flows' {
       $log | Should -Not -Match 'bootstrap-ceo'
       $log | Should -Match 'auth login'
     }
-    It 'without a claim link from Paperclip it falls back to the invite link and says what to do if access is missing' {
+    It 'without a claim link from Paperclip it falls back to the invite link' {
       (Setup $script:Happy).Code | Should -Be 0
       $env:STUB_NO_CLAIM = '1'
       $r = Cust "5`ny`n`n9`n"
       $r.Code | Should -Be 0
       $r.Out | Should -Match 'invite/FAKETOKEN'
-      $r.Out | Should -Match 'No organization access'
       Get-StubLog -Tmp $script:Tmp | Should -Match 'auth bootstrap-ceo --force'
+    }
+    It 'when the new account cannot see the company, the claim link is shown as one more step' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $env:STUB_NOT_OWNER = '1'
+      $r = Cust "5`ny`n`n`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Match 'not the owner of your company yet'
+      $r.Out | Should -Match 'open this link:\s+http://\S+/board-claim/FAKETOKEN\?code=FAKECODE'
+      $r.Out | Should -Match 'still cannot see the company'
+    }
+    It 'an account that already owns the company gets no extra claim step' {
+      (Setup $script:Happy).Code | Should -Be 0
+      $r = Cust "5`ny`n`n9`n"
+      $r.Code | Should -Be 0
+      $r.Out | Should -Not -Match 'not the owner of your company yet'
     }
     It 'Render hosting prints the account steps and Paperclip settings, and keeps the secrets off the screen' {
       (Setup $script:Happy).Code | Should -Be 0

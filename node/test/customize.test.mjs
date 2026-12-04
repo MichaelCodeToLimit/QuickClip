@@ -83,14 +83,29 @@ test('customise: owner login switches to login mode and shows Paperclip\'s board
   } finally { restoreEnv(r.tmp); }
 });
 
-test('customise: without a claim link from Paperclip it falls back to the invite link and says what to do if access is missing', async () => {
+test('customise: without a claim link from Paperclip it falls back to the invite link', async () => {
   const r = await flow(['5', 'y', '', '9'], async () => { await seed(); process.env.STUB_NO_CLAIM = '1'; });
   try {
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /http:\/\/127\.0\.0\.1:\d+\/invite\/FAKETOKEN/);
     assert.match(log(), /auth bootstrap-ceo --force/);
-    assert.match(r.out, /No organization access/);
   } finally { restoreEnv(r.tmp); }
+});
+
+// Seen on a real PC: the new account signed in but had "No organization access". QuickClip now checks and shows the claim step.
+test('customise: when the new account cannot see the company, the claim link is shown as one more step', async () => {
+  const r = await flow(['5', 'y', '', '', '9'], async () => { await seed(); process.env.STUB_NOT_OWNER = '1'; });
+  try {
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /not the owner of your company yet/);
+    assert.match(r.out, /open this link:\s+http:\/\/\S+\/board-claim\/FAKETOKEN\?code=FAKECODE/);
+    assert.match(r.out, /still cannot see the company/); // the fake never lets the claim happen
+  } finally { restoreEnv(r.tmp); }
+});
+
+test('customise: an account that already owns the company gets no extra claim step', async () => {
+  const r = await flow(['5', 'y', '', '9']);
+  try { assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /not the owner of your company yet/); } finally { restoreEnv(r.tmp); }
 });
 
 test('customise: declining the owner login changes nothing', async () => {

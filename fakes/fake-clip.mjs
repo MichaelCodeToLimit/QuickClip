@@ -123,7 +123,8 @@ function startMain() {
   }
   // Real (seen on a Windows PC): local mode, but a saved sign-in from login mode whose account is no member of the company.
   if ((a === 'company' || a === 'agent') && env.STUB_SAVED_USER_NO_ACCESS && modeNow() !== 'authenticated' && savedSignIn()) fail('API error 403: User does not have access to this company');
-  if (a === 'company' && b === 'list') { print(s.companies); process.exit(0); }
+  // STUB_NOT_OWNER: in login mode the signed-in account is not a member of any company (real Paperclip: "No organization access").
+  if (a === 'company' && b === 'list') { print(env.STUB_NOT_OWNER && modeNow() === 'authenticated' ? [] : s.companies); process.exit(0); }
   if (a === 'agent') {
     const co = after('-C', '--company-id');
     if (b === 'create' || b === 'hire') {
