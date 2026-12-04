@@ -2,7 +2,19 @@
 
 Downloads for every version are on the [GitHub releases page](https://github.com/MichaelCodeToLimit/QuickClip/releases). The newest zips are also on the [QuickClip website](https://quickclip-hqh8.onrender.com).
 
-## v0.2.1 (2026-12-04): latest
+## v0.3.0 (2026-12-04): latest
+
+QuickClip now **speaks your language**, and owner login finishes the "No organization access" step for you.
+
+**New**
+- **13 languages:** English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell), for example `-Lang ja`.
+- **Owner login checks that your account can see the company.** If it cannot ("No organization access"), QuickClip shows the owner-claim link as one more step and checks again. See [Troubleshooting](Troubleshooting).
+
+**Good to know:** the translations were written by AI and not checked by native speakers; some messages with a name or address in them are still English; Arabic and Hebrew may show in the wrong direction in most terminals.
+
+**Not yet verified:** the owner-claim step has not been run against a real Paperclip. See [What Is Verified](What-Is-Verified).
+
+## v0.2.1 (2026-12-04)
 
 Fixes from real runs on Windows: **agents that would not start now get fixed automatically.**
 
