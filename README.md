@@ -40,7 +40,7 @@ Other commands: `clip-start` (start Paperclip when its page says "Paperclip is o
 
 - Reaching Paperclip from other devices works through Tailscale only (see [Customise Tool](wiki/Customise-Tool.md)); QuickClip does not open Paperclip to the public internet. Render and Oracle Cloud hosting are printed steps that you follow yourself.
 - Embedded database only.
-- Screen text in 13 languages: English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell). Translations are machine-written and not checked by native speakers, some messages are still English, and Arabic and Hebrew may show in the wrong direction because most terminals do not support right-to-left text.
+- Screen text in 13 languages: English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell). Translations are machine-written and not checked by native speakers, some messages are still English. Windows terminals cannot show right-to-left text, so on Windows QuickClip prints Arabic and Hebrew already in display order (with Arabic letters joined); many Mac and Linux terminals do this themselves. If yours shows them backwards, set `CLIP_RTL=visual` (or `logical` to turn the Windows fix off).
 
 ## Develop
 

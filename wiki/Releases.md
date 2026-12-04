@@ -10,7 +10,7 @@ QuickClip now **speaks your language**, and owner login finishes the "No organiz
 - **13 languages:** English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell), for example `-Lang ja`.
 - **Owner login checks that your account can see the company.** If it cannot ("No organization access"), QuickClip shows the owner-claim link as one more step and checks again. See [Troubleshooting](Troubleshooting).
 
-**Good to know:** the translations were written by AI and not checked by native speakers; some messages with a name or address in them are still English; Arabic and Hebrew may show in the wrong direction in most terminals.
+**Good to know:** the translations were written by AI and not checked by native speakers; some messages with a name or address in them are still English; on Windows, Arabic and Hebrew are printed already in display order because Windows terminals cannot show right-to-left text (set `CLIP_RTL=logical` to turn this off, or `CLIP_RTL=visual` on a Mac or Linux terminal that shows them backwards).
 
 **Not yet verified:** the owner-claim step has not been run against a real Paperclip. See [What Is Verified](What-Is-Verified).
 

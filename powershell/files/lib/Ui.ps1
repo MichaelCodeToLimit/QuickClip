@@ -12,7 +12,10 @@ function Get-Text {
   param([string]$En)
   $lang = Get-ClipLang
   if ($lang -and $lang -ne 'en') {
-    $f = Join-Path (Join-Path (Get-ClipRoot) 'lang') "$lang.txt"
+    # Windows terminals draw left to right only, so Arabic and Hebrew use a copy already in display order (tools/lang-visual.mjs).
+    if ($env:CLIP_RTL) { $visual = $env:CLIP_RTL -eq 'visual' } else { $visual = -not ($IsLinux -or $IsMacOS) }
+    $f = Join-Path (Join-Path (Get-ClipRoot) 'lang') "$lang.visual.txt"
+    if (-not ($visual -and (Test-Path -LiteralPath $f))) { $f = Join-Path (Join-Path (Get-ClipRoot) 'lang') "$lang.txt" }
     if (Test-Path -LiteralPath $f) {
       # Windows PowerShell 5.1 consoles print non-Latin letters as ? unless the output is UTF-8.
       if (-not $script:Utf8Out) { $script:Utf8Out = $true; try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { } }

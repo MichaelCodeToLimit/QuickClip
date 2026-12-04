@@ -14,7 +14,10 @@ export const currentLang = () => process.env.CLIP_LANG || (process.env.CLIP_TEST
 export function getText(en) {
   const lang = currentLang();
   if (lang && lang !== 'en') {
-    const f = path.join(clipRoot(), 'lang', `${lang}.txt`);
+    // Windows terminals draw left to right only, so Arabic and Hebrew use a copy already in display order (tools/lang-visual.mjs).
+    const visual = process.env.CLIP_RTL ? process.env.CLIP_RTL === 'visual' : process.platform === 'win32';
+    const v = path.join(clipRoot(), 'lang', `${lang}.visual.txt`);
+    const f = visual && fs.existsSync(v) ? v : path.join(clipRoot(), 'lang', `${lang}.txt`);
     if (fs.existsSync(f)) {
       for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
         const i = line.indexOf('\t');
