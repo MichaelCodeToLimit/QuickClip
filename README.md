@@ -17,7 +17,7 @@ You need [Node.js 24.11 or newer](https://nodejs.org) (Paperclip needs it too). 
 | Node.js (Windows, Mac, Linux) | `node node/bin/quickclip.mjs setup` or double-click `node/clip-setup.bat` / `node/clip-setup.command` |
 | PowerShell (Windows) | double-click `powershell/Setup.bat` (the download has `Setup.bat`, `Customise.bat`, `Add an agent.bat`, `Start Paperclip.bat`, `Uninstall.bat`) |
 
-Other commands: `clip-start` (start Paperclip when its page says "Paperclip is offline"; setup can also make it start by itself when you sign in), `clip-add-agent` (add one agent), `clip-customize` (add, remove, re-test agents; optional owner login with your own email and password) and `clip-uninstall` (stop Paperclip, or reset it).
+Other commands: `clip-start` (start Paperclip when its page says "Paperclip is offline"; setup can also make it start by itself when you sign in), `clip-add-agent` (add one agent), `clip-customize` (add, remove, re-test agents; optional owner login with your own email and password; use Paperclip from your phone with Tailscale; guided hosting on Render or Oracle Cloud) and `clip-uninstall` (stop Paperclip, or reset it).
 
 ## What it does
 
@@ -36,9 +36,9 @@ Other commands: `clip-start` (start Paperclip when its page says "Paperclip is o
 - QuickClip never reads, stores or forwards API keys. Agents use the keys already in your environment.
 - Text with `& | % < > ^` or a backtick is refused in names and commands (Windows shells treat them specially).
 
-## Limits (v0.1)
+## Limits
 
-- Local setup only. Opening Paperclip to your network needs a browser sign-in that QuickClip does not do yet.
+- Reaching Paperclip from other devices works through Tailscale only (see [Customise Tool](wiki/Customise-Tool.md)); QuickClip does not open Paperclip to the public internet. Render and Oracle Cloud hosting are printed steps that you follow yourself.
 - Embedded database only. English only.
 
 ## Develop
