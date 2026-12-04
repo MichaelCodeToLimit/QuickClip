@@ -1,6 +1,7 @@
 **QuickClip**
 
 - [Home](Home)
+- [Releases](Releases)
 - [Installation](Installation)
 - [Simple Setup](Simple-Setup)
 - [Advanced Setup](Advanced-Setup)

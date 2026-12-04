@@ -2,6 +2,7 @@
 
 Set up [Paperclip](https://github.com/paperclipai/paperclip) and hire your AI agents from the terminal.
 
+- [Releases](Releases): what is new in each version (latest: v0.2.1)
 - [Installation](Installation)
 - [Simple Setup](Simple-Setup) and [Advanced Setup](Advanced-Setup)
 - [Agent Types](Agent-Types)

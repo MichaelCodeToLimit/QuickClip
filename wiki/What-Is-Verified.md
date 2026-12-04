@@ -45,6 +45,7 @@ What this means: **`woke OK` alone only means Paperclip accepted the request.** 
 ## NOT verified
 
 - **Still unverified on a real Paperclip:** Claude Code, Codex and the other agent types actually doing work; how a pending hire (board approval) is reported; the private-registry `E404` retry; the Customise backup fallback; `--install-service` on Mac and Linux. Everything in the table above was seen working once, on one machine.
+- The automatic fix when an agent test fails (v0.2.1: CLI engine, `claude update` or npm install, test again) is tested only against fake `claude` and `npm` programs, not real Claude Code.
 - `woke OK` means Paperclip accepted the wake request. It is not a full task test.
 - Pressing Ctrl+C mid-setup restores your data in the code, but this is **not tested**.
 - macOS and Linux have not been run. The Windows edition was written and tested on Windows 11.
