@@ -8,8 +8,11 @@ const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 export const clipRoot = () => process.env.CLIP_ROOT || PKG_ROOT;
 export const userHome = () => process.env.USERPROFILE || process.env.HOME || '.';
 
+// No --lang given: use the computer's display language (not in test mode, so tests always see English).
+export const currentLang = () => process.env.CLIP_LANG || (process.env.CLIP_TEST === '1' ? 'en' : (Intl.DateTimeFormat().resolvedOptions().locale || 'en').split('-')[0].toLowerCase());
+
 export function getText(en) {
-  const lang = process.env.CLIP_LANG;
+  const lang = currentLang();
   if (lang && lang !== 'en') {
     const f = path.join(clipRoot(), 'lang', `${lang}.txt`);
     if (fs.existsSync(f)) {

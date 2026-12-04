@@ -1,0 +1,225 @@
+A backup copy was saved to	备份副本已保存到
+Accept the invitation there.	请在那里接受邀请。
+Add QuickClip to the Start menu, with icons?	将 QuickClip 添加到开始菜单（带图标）？
+Add an agent	添加智能体
+Add another agent?	再添加一个智能体？
+Add the agent name, or all. Type agents to see the names.	输入智能体名称，或输入 all。输入 agents 查看名称。
+Advanced	高级
+After the account is created, open a NEW browser tab and paste the link you copied.	账户创建后，打开一个新的浏览器标签页，粘贴你复制的链接。
+Agent	智能体
+Also put the shortcuts on the Desktop?	也把快捷方式放到桌面上？
+An old saved sign-in (from when the login was on) was set aside, so QuickClip works as this computer again (a copy is kept as auth.json.quickclip-old).	一个旧的已保存登录（来自开启登录时）已被移到一旁，QuickClip 重新以本机身份工作（副本保存为 auth.json.quickclip-old）。
+An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).	此地址的一个旧的已保存登录已被移到一旁（副本保存在旁边，名为 auth.json.quickclip-old）。
+Back	返回
+Backup saved (Paperclip keeps it in its data folder).	备份已保存（Paperclip 将其保存在自己的数据文件夹中）。
+Cancel	取消
+Cancelled. Nothing was changed.	已取消。未做任何更改。
+Checking each agent...	正在检查每个智能体...
+Choose a work folder for this agent.	为此智能体选择一个工作文件夹。
+Choose one of	请选择以下之一
+Command to run (for example: node worker.js)	要运行的命令（例如：node worker.js）
+Company	公司
+Copy this link first (select it and copy it)	请先复制此链接（选中并复制）
+Could not change the setting, so nothing was changed.	无法更改设置，因此未做任何更改。
+Could not create the agent	无法创建智能体
+Could not create the agent:	无法创建智能体：
+Could not create the company:	无法创建公司：
+Could not get an owner invite link from Paperclip:	无法从 Paperclip 获取所有者邀请链接：
+Could not make the shortcuts. You can still double-click the .bat files.	无法创建快捷方式。你仍可以双击 .bat 文件。
+Could not read usable answers for that agent, so it was skipped.	无法读取该智能体的有效答案，已跳过。
+Could not set up the automatic start. You can start Paperclip with the start script instead.	无法设置自动启动。你可以用启动脚本启动 Paperclip。
+Create an owner login (email and password)	创建所有者登录（邮箱和密码）
+Custom (type your own title)	自定义（输入你自己的头衔）
+Custom title (for example: Head of Growth)	自定义头衔（例如：Head of Growth）
+Delete it yourself when you are sure you do not need it.	确定不再需要时，请自行删除。
+Done! Your company is ready.	完成！你的公司已准备就绪。
+Done. On your phone or other computer, with Tailscale on, open	完成。在你的手机或其他电脑上打开 Tailscale，然后打开
+Done. QuickClip is connected to your login.	完成。QuickClip 已连接到你的登录。
+Done. The login is off. Open Paperclip on this computer at	完成。登录已关闭。在本机打开 Paperclip：
+Done. Your account is now the owner of your company.	完成。你的账户现在是公司的所有者。
+First install Tailscale (free) on this computer and on your phone	请先在本机和手机上安装 Tailscale（免费）
+Give the full path of the folder (for example C:\Users\you\work).	请输入文件夹的完整路径（例如 C:\Users\you\work）。
+Host Paperclip on Oracle Cloud (guided, free tier, credit card required)	在 Oracle Cloud 上托管 Paperclip（引导式，免费套餐，需要信用卡）
+Host Paperclip on Render (guided, costs money)	在 Render 上托管 Paperclip（引导式，收费）
+How do you want to set up?	你想如何设置？
+In the browser where you are signed in, open this link:	在你已登录的浏览器中，打开此链接：
+Installing Paperclip failed:	安装 Paperclip 失败：
+Installing Paperclip. The first time this downloads it and can take a few minutes...	正在安装 Paperclip。首次需要下载，可能需要几分钟...
+Keep Paperclip running in the background, starting when you sign in?	让 Paperclip 在后台运行，并在你登录时启动？
+List the agents	列出智能体
+Login is on. What do you want to do?	登录已开启。你想做什么？
+Login was not turned on, so nothing more was changed.	登录未开启，因此未做其他更改。
+Make a QuickClip copy of the data instead? Paperclip stops for a moment.	改为用 QuickClip 复制数据？Paperclip 会暂停片刻。
+Model (leave empty for the default)	模型（留空使用默认模型）
+My Tailscale network	我的 Tailscale 网络
+Name this agent	为此智能体命名
+Name your company	为你的公司命名
+No Paperclip company was found. Run the setup first.	未找到 Paperclip 公司。请先运行设置。
+No agent called	找不到智能体：
+No agents chosen. Nothing was changed.	未选择智能体。未做任何更改。
+No more agents were added.	没有再添加智能体。
+No usable company name. Nothing was changed.	没有可用的公司名称。未做任何更改。
+Node.js was not found. Install the current LTS from https://nodejs.org, open a new terminal window, and run QuickClip again.	未找到 Node.js。请从 https://nodejs.org 安装当前的 LTS 版本，打开新的终端窗口，然后再次运行 QuickClip。
+Not checked by QuickClip: Oracle's exact screen names, free capacity in your region, and Paperclip running on that server. The image, data folder, secrets and claim step follow Paperclip's Docker docs. QuickClip's own tools still manage only the Paperclip on this computer.	QuickClip 未检查：Oracle 的确切界面名称、你所在区域的免费容量，以及 Paperclip 能否在该服务器上运行。镜像、数据文件夹、密钥和认领步骤遵循 Paperclip 的 Docker 文档。QuickClip 自己的工具仍只管理本机上的 Paperclip。
+Not checked by QuickClip: the exact Render screen names, the right instance size, and the price. QuickClip's own tools (setup, add agent, customise) still work only with the Paperclip on this computer.	QuickClip 未检查：Render 的确切界面名称、合适的实例规格和价格。QuickClip 自己的工具（设置、添加智能体、自定义）仍只适用于本机上的 Paperclip。
+Nothing more was changed.	未做其他更改。
+Nothing to remove: no Paperclip data was found.	没有可删除的内容：未找到 Paperclip 数据。
+Nothing was changed.	未做任何更改。
+Nothing was removed.	未删除任何内容。
+Now QuickClip asks Paperclip to approve it. Follow the link it prints:	现在 QuickClip 请求 Paperclip 批准它。请打开它显示的链接：
+Only stop Paperclip and remove its background service (keeps all your data)	仅停止 Paperclip 并移除其后台服务（保留你的所有数据）
+Only this computer (recommended)	仅本机（推荐）
+Open Paperclip	打开 Paperclip
+Open Paperclip in your browser	在浏览器中打开 Paperclip
+Opening	正在打开
+Other computers on my network	我网络中的其他电脑
+Owner login: show the link again, or turn the login off	所有者登录：再次显示链接，或关闭登录
+Paperclip cannot run as a background service on Windows yet, so that option is not offered. Start it later with: npx paperclipai run	Paperclip 目前还不能在 Windows 上作为后台服务运行，因此不提供该选项。之后可用以下命令启动：npx paperclipai run
+Paperclip did not offer an owner-claim link (an owner may already exist). QuickClip makes an invite link instead.	Paperclip 没有提供所有者认领链接（可能已有所有者）。QuickClip 改为创建邀请链接。
+Paperclip did not offer an owner-claim link, so QuickClip cannot finish this. In Paperclip, an owner can add your account as a member of the company.	Paperclip 没有提供所有者认领链接，因此 QuickClip 无法完成此操作。在 Paperclip 中，所有者可以把你的账户添加为公司成员。
+Paperclip did not start in login mode, so the old settings were put back. Start it with: npx paperclipai run	Paperclip 未能以登录模式启动，因此已恢复旧设置。用以下命令启动：npx paperclipai run
+Paperclip did not start without the login, so the old settings were put back.	Paperclip 在关闭登录后未能启动，因此已恢复旧设置。
+Paperclip did not start. Start it by double-clicking Start Paperclip.bat.	Paperclip 未启动。请双击 Start Paperclip.bat 启动。
+Paperclip did not start. Start it with the start script (clip-start).	Paperclip 未启动。请用启动脚本（clip-start）启动。
+Paperclip did not start. Start it with: npx paperclipai run	Paperclip 未启动。请用以下命令启动：npx paperclipai run
+Paperclip did not start. Try again, or start it yourself with: npx paperclipai run	Paperclip 未启动。请重试，或自行用以下命令启动：npx paperclipai run
+Paperclip did not start. Try: npx paperclipai run	Paperclip 未启动。请尝试：npx paperclipai run
+Paperclip did not stop, so it was not restarted.	Paperclip 未停止，因此没有重新启动。
+Paperclip did not stop, so nothing was changed. Stop it yourself, then run QuickClip again.	Paperclip 未停止，因此未做任何更改。请自行停止它，然后再次运行 QuickClip。
+Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.	Paperclip 未停止，因此未做任何更改。请自行停止它，然后重试。
+Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.	Paperclip 未停止，因此未删除任何内容。请自行停止它，然后再次运行。
+Paperclip did not stop, so nothing was removed.	Paperclip 未停止，因此未移除任何内容。
+Paperclip did not stop.	Paperclip 未停止。
+Paperclip did not stop. Stop it yourself, then run this again.	Paperclip 未停止。请自行停止它，然后再次运行。
+Paperclip is already in login mode. To show your owner link, Paperclip restarts for a moment.	Paperclip 已处于登录模式。为了显示你的所有者链接，Paperclip 会重启片刻。
+Paperclip is already running. QuickClip stops it for a moment to back up its data safely, then starts it again.	Paperclip 已在运行。QuickClip 会暂停它片刻以安全备份数据，然后再次启动。
+Paperclip is in login mode, so QuickClip needs a one-time approval. Sign in to Paperclip in your browser, then follow the link below and approve QuickClip:	Paperclip 处于登录模式，因此 QuickClip 需要一次性批准。请在浏览器中登录 Paperclip，然后打开下面的链接并批准 QuickClip：
+Paperclip is not running now. Start it by double-clicking Start Paperclip.bat, or run: npx paperclipai run	Paperclip 当前未运行。请双击 Start Paperclip.bat 启动，或运行：npx paperclipai run
+Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run	Paperclip 当前未运行。请用启动脚本（clip-start）启动，或运行：npx paperclipai run
+Paperclip is not running.	Paperclip 未运行。
+Paperclip is not running. Type: start	Paperclip 未运行。输入：start
+Paperclip is running	Paperclip 正在运行
+Paperclip refused	Paperclip 拒绝了
+Paperclip refused to remove it (an agent with cost history is kept). You can terminate it from Paperclip instead.	Paperclip 拒绝删除它（有费用记录的智能体会被保留）。你可以改为在 Paperclip 中终止它。
+Paperclip stopped right after the wake, so the agent did not run. Start it again with: npx paperclipai run	Paperclip 在唤醒后立即停止，因此智能体没有运行。请用以下命令重新启动：npx paperclipai run
+Paperclip stopped.	Paperclip 已停止。
+Paperclip version to install (latest, canary, or a number like 2026.609.0)	要安装的 Paperclip 版本（latest、canary，或类似 2026.609.0 的版本号）
+Paperclip will start by itself when you sign in. Entry:	Paperclip 将在你登录时自动启动。条目：
+Paperclip's own backup failed	Paperclip 自己的备份失败
+Press Claim (accept the invitation). That makes your account the owner of your Paperclip organisation.	点击 Claim（接受邀请）。这样你的账户就成为你的 Paperclip 组织的所有者。
+Press Claim.	点击 Claim。
+Press Enter after you have created the account	创建账户后按 Enter
+Press Enter after you have pressed Claim	点击 Claim 后按 Enter
+Press Enter when that is done	完成后按 Enter
+Press Enter when your Oracle account is ready	你的 Oracle 账户准备好后按 Enter
+Press Enter when your Render account is ready	你的 Render 账户准备好后按 Enter
+QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.	QuickClip 无法自行登录 Paperclip。当 Paperclip 设置为需要在浏览器中登录的模式时会出现这种情况。
+QuickClip could not sign in to Paperclip. If it is in login mode, approve QuickClip in your browser (run: npx paperclipai auth login), then run this again. Nothing was changed.	QuickClip 无法登录 Paperclip。如果它处于登录模式，请在浏览器中批准 QuickClip（运行：npx paperclipai auth login），然后再次运行。未做任何更改。
+QuickClip could not sign in to Paperclip. If it is in login mode, run: npx paperclipai auth login	QuickClip 无法登录 Paperclip。如果它处于登录模式，请运行：npx paperclipai auth login
+QuickClip is already connected to your login.	QuickClip 已连接到你的登录。
+QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)	QuickClip 尚未连接到你的登录。请运行：npx paperclipai auth login   （之后此工具即可恢复使用）
+QuickClip signs in to Paperclip on its own, and that only works when Paperclip is limited to this computer. Opening it to other computers needs a browser sign-in, which QuickClip does not do yet. You can change this later with: npx paperclipai configure	QuickClip 会自行登录 Paperclip，这只在 Paperclip 仅限本机访问时有效。向其他电脑开放需要在浏览器中登录，QuickClip 目前还做不到。之后可用以下命令更改：npx paperclipai configure
+QuickClip still cannot find Tailscale on this computer. Install it, then choose this again. Nothing was changed.	QuickClip 仍然在本机上找不到 Tailscale。请安装后再次选择此项。未做任何更改。
+Quit	退出
+Ready to set up:	准备设置：
+Remove	删除
+Remove an agent	删除智能体
+Remove everything (Paperclip, all its companies, agents and data; a backup is saved first)	全部删除（Paperclip、其所有公司、智能体和数据；会先保存备份）
+Remove everything now?	现在全部删除？
+Removed	已删除
+Removed the QuickClip shortcuts (Start menu and Desktop).	已删除 QuickClip 快捷方式（开始菜单和桌面）。
+Removed the automatic start when you sign in.	已删除登录时自动启动。
+Restart Paperclip now so your other devices can reach it?	现在重启 Paperclip，让你的其他设备可以访问？
+Restart Paperclip now?	现在重启 Paperclip？
+Role	角色
+Role must be one of	角色必须是以下之一
+Send new agents to the board for approval instead of creating them right away?	将新智能体提交董事会审批，而不是立即创建？
+Set everything up now?	现在全部设置？
+Setup failed. Your previous Paperclip data was restored.	设置失败。你之前的 Paperclip 数据已恢复。
+Shortcuts added	已添加快捷方式
+Show the owner link again (if your account has no access yet)	再次显示所有者链接（如果你的账户还没有访问权限）
+Sign in at	请登录：
+Sign in there with your Paperclip email and password.	请在那里用你的 Paperclip 邮箱和密码登录。
+Sign in with the same account on both.	在两台设备上登录同一个账户。
+Simple (recommended)	简单（推荐）
+Something answered, but it does not look like Paperclip. Nothing more was done.	有程序响应了，但看起来不是 Paperclip。未做其他操作。
+Something else is already using port	另一个程序已在使用端口
+Start Paperclip automatically when you sign in to this computer?	登录本机时自动启动 Paperclip？
+Start menu > QuickClip	开始菜单 > QuickClip
+Starting Paperclip...	正在启动 Paperclip...
+Step 1: create your Oracle Cloud account (skip this if you have one)	第 1 步：创建你的 Oracle Cloud 账户（已有账户可跳过）
+Step 1: create your Render account (skip this if you have one)	第 1 步：创建你的 Render 账户（已有账户可跳过）
+Step 2: create the free server	第 2 步：创建免费服务器
+Step 2: create the service	第 2 步：创建服务
+Step 3: claim it	第 3 步：认领它
+Step 3: connect and install Docker and Tailscale	第 3 步：连接并安装 Docker 和 Tailscale
+Step 4: start Paperclip on the server	第 4 步：在服务器上启动 Paperclip
+Step 5: claim it	第 5 步：认领它
+Stop Paperclip now?	现在停止 Paperclip？
+Stopped Paperclip and removed its background service. Your companies, agents and data were kept.	已停止 Paperclip 并移除其后台服务。你的公司、智能体和数据均已保留。
+Stopped. Your previous Paperclip data was restored.	已停止。你之前的 Paperclip 数据已恢复。
+Switch Paperclip to login mode?	将 Paperclip 切换到登录模式？
+Tailscale is installed but not signed in here. Open the Tailscale app, sign in, then choose this again. Nothing was changed.	Tailscale 已安装，但此处尚未登录。请打开 Tailscale 应用并登录，然后再次选择此项。未做任何更改。
+Test the agents again	再次测试智能体
+The agent was created, but it needs attention (details above).	智能体已创建，但需要处理（详情见上文）。
+The link works once and expires in 24 hours.	此链接只能使用一次，24 小时后失效。
+The link works once. QuickClip never sees your password.	此链接只能使用一次。QuickClip 永远看不到你的密码。
+The login is off, but QuickClip could not sign in on its own yet. Close this tool and open it again.	登录已关闭，但 QuickClip 还无法自行登录。请关闭此工具后重新打开。
+Then:	然后：
+There are no agents to remove.	没有可删除的智能体。
+There are no agents to test.	没有可测试的智能体。
+There are no agents yet.	还没有智能体。
+This cannot be undone.	此操作无法撤销。
+This computer on Tailscale	Tailscale 上的本机
+This deletes every company, agent, task and secret key in this Paperclip instance. QuickClip saves a backup copy first.	这会删除此 Paperclip 实例中的所有公司、智能体、任务和密钥。QuickClip 会先保存备份副本。
+This guides you through running Paperclip all the time on a free Oracle Cloud server (Oracle's "Always Free" tier). Oracle asks for a card when you sign up, to check who you are. It is more technical than Render: you copy a few commands into the server. QuickClip does not touch your Oracle account.	本向导引导你在免费的 Oracle Cloud 服务器（Oracle 的 "Always Free" 套餐）上让 Paperclip 持续运行。Oracle 注册时会要求提供银行卡以核实身份。它比 Render 更技术化：你需要把几条命令复制到服务器上。QuickClip 不会访问你的 Oracle 账户。
+This guides you through running Paperclip on Render, so it is online all the time. It costs money: Render needs a paid service with a disk, because Paperclip keeps its data in one folder that must survive restarts. Check the price on https://render.com/pricing before you start. QuickClip does not touch your Render account.	本向导引导你在 Render 上运行 Paperclip，使其始终在线。这是收费的：Render 需要带磁盘的付费服务，因为 Paperclip 把数据保存在一个必须在重启后保留的文件夹中。开始前请在 https://render.com/pricing 查看价格。QuickClip 不会访问你的 Render 账户。
+This text is not allowed (it contains one of & | % < > ^ or a backtick)	不允许此文本（包含 & | % < > ^ 或反引号之一）
+This turns on login for Paperclip. Paperclip restarts for a moment and QuickClip backs up its data first. Then you create the owner account yourself, with your own email and a password. From then on QuickClip also needs a one-time approval in your browser.	这会为 Paperclip 开启登录。Paperclip 会重启片刻，QuickClip 会先备份数据。然后你自己用自己的邮箱和密码创建所有者账户。此后 QuickClip 也需要在浏览器中进行一次性批准。
+This turns the login off again. Paperclip goes back to the simple mode: no password, and only this computer can open it. Your company, agents and accounts are kept. Paperclip restarts for a moment and QuickClip backs up its data first. Using Paperclip from your other devices (Tailscale) stops working.	这会再次关闭登录。Paperclip 回到简单模式：无需密码，只有本机可以打开。你的公司、智能体和账户都会保留。Paperclip 会重启片刻，QuickClip 会先备份数据。从其他设备（Tailscale）使用 Paperclip 将不再可用。
+This wizard needs a terminal. Run it from a terminal window.	此向导需要终端。请从终端窗口运行。
+Turn the login off (no password, this computer only)	关闭登录（无密码，仅本机）
+Turn the login off?	关闭登录？
+Type a command and press Enter. Type help for the list, exit to close.	输入命令并按 Enter。输入 help 查看列表，输入 exit 关闭。
+Type agents to see the names.	输入 agents 查看名称。
+Type help for the list.	输入 help 查看列表。
+Type latest, canary, or a version number like 2026.609.0.	输入 latest、canary，或类似 2026.609.0 的版本号。
+Type the command to run.	输入要运行的命令。
+Unknown agent type	未知的智能体类型
+Unknown command	未知命令
+Use 1 to 60 characters.	请使用 1 到 60 个字符。
+Use Paperclip from your other devices (Tailscale, free)	从其他设备使用 Paperclip（Tailscale，免费）
+Use a title of up to 80 characters without & | % < > ^ or backticks.	请使用不超过 80 个字符的头衔，且不含 & | % < > ^ 或反引号。
+Use letters, numbers, spaces, - and _ (up to 40 characters).	请使用字母、数字、空格、- 和 _（最多 40 个字符）。
+Use your Paperclip from your phone or another computer, for free. It works while this computer is on.	免费从手机或其他电脑使用你的 Paperclip。只要本机开着就能使用。
+Wake one agent at a time: wake <name>.	一次唤醒一个智能体：wake <名称>。
+Warning: less than 1 GB of free disk space. Paperclip may not install.	警告：可用磁盘空间不足 1 GB。Paperclip 可能无法安装。
+Watching Paperclip for	正在观察 Paperclip，时长
+What do you want to do?	你想做什么？
+What kind of agent?	哪种智能体？
+Which agent?	哪个智能体？
+Which company?	哪家公司？
+Who should be able to reach Paperclip?	谁可以访问 Paperclip？
+Work folder (full path)	工作文件夹（完整路径）
+You already have an agent with that name.	你已经有一个同名的智能体。
+Your account is not the owner of your company yet. One more step:	你的账户还不是公司的所有者。还差一步：
+Your account still cannot see the company. Check that you pressed Claim while signed in with your new account, then run this item again.	你的账户仍然看不到公司。请确认你是在新账户登录的状态下点击了 Claim，然后再次运行此项。
+Your other devices need a Paperclip login (email and password). QuickClip sets that up first.	你的其他设备需要 Paperclip 登录（邮箱和密码）。QuickClip 会先进行设置。
+agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.	个智能体需要处理（详情见上文）。它们已创建，请修复原因后在自定义工具中重新测试。
+and create your account with your own email and a password.	并用你自己的邮箱和密码创建账户。
+could not update	无法更新
+failed	失败
+login on (email and password)	已开启登录（邮箱和密码）
+no login (this computer only)	无登录（仅本机）
+not installed	未安装
+npm could not find Paperclip on your registry. Trying again with the public registry (https://registry.npmjs.org)...	npm 在你的注册表中找不到 Paperclip。正在使用公共注册表重试（https://registry.npmjs.org）...
+npm was not found	未找到 npm
+recommended	推荐
+seconds to be sure it stays up after waking	秒，以确认唤醒后仍保持运行
+so Paperclip cannot start there. Close that program, then run QuickClip again.	因此 Paperclip 无法在那里启动。请关闭该程序，然后再次运行 QuickClip。
+switched to Paperclip's CLI engine	已切换到 Paperclip 的 CLI 引擎
+switched to Paperclip's CLI engine (its default engine fails to start agents on Windows)	已切换到 Paperclip 的 CLI 引擎（其默认引擎在 Windows 上无法启动智能体）
+the test failed, trying to fix it (this can take a few minutes)...	测试失败，正在尝试修复（可能需要几分钟）...
+updated	已更新
+waiting for approval in Paperclip (the agent was created, but has not been tested)	等待 Paperclip 中的批准（智能体已创建，但尚未测试）
+woke OK	唤醒成功

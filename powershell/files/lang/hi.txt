@@ -1,0 +1,225 @@
+A backup copy was saved to	बैकअप कॉपी यहाँ सहेजी गई:
+Accept the invitation there.	वहाँ आमंत्रण स्वीकार करें।
+Add QuickClip to the Start menu, with icons?	QuickClip को आइकन के साथ स्टार्ट मेन्यू में जोड़ें?
+Add an agent	एजेंट जोड़ें
+Add another agent?	एक और एजेंट जोड़ें?
+Add the agent name, or all. Type agents to see the names.	एजेंट का नाम लिखें, या all। नाम देखने के लिए agents लिखें।
+Advanced	उन्नत
+After the account is created, open a NEW browser tab and paste the link you copied.	खाता बनने के बाद, ब्राउज़र में एक नया टैब खोलें और कॉपी किया गया लिंक पेस्ट करें।
+Agent	एजेंट
+Also put the shortcuts on the Desktop?	शॉर्टकट डेस्कटॉप पर भी रखें?
+An old saved sign-in (from when the login was on) was set aside, so QuickClip works as this computer again (a copy is kept as auth.json.quickclip-old).	एक पुराना सहेजा गया साइन-इन (जब लॉगिन चालू था तब का) अलग रख दिया गया, ताकि QuickClip फिर से इस कंप्यूटर के रूप में काम करे (एक कॉपी auth.json.quickclip-old नाम से रखी गई है)।
+An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).	इस पते का एक पुराना सहेजा गया साइन-इन अलग रख दिया गया (एक कॉपी उसके पास auth.json.quickclip-old नाम से रखी गई है)।
+Back	वापस
+Backup saved (Paperclip keeps it in its data folder).	बैकअप सहेजा गया (Paperclip इसे अपने डेटा फ़ोल्डर में रखता है)।
+Cancel	रद्द करें
+Cancelled. Nothing was changed.	रद्द किया गया। कुछ नहीं बदला गया।
+Checking each agent...	हर एजेंट की जाँच हो रही है...
+Choose a work folder for this agent.	इस एजेंट के लिए एक कार्य फ़ोल्डर चुनें।
+Choose one of	इनमें से एक चुनें
+Command to run (for example: node worker.js)	चलाने के लिए कमांड (उदाहरण: node worker.js)
+Company	कंपनी
+Copy this link first (select it and copy it)	पहले यह लिंक कॉपी करें (इसे चुनें और कॉपी करें)
+Could not change the setting, so nothing was changed.	सेटिंग नहीं बदली जा सकी, इसलिए कुछ नहीं बदला गया।
+Could not create the agent	एजेंट नहीं बनाया जा सका
+Could not create the agent:	एजेंट नहीं बनाया जा सका:
+Could not create the company:	कंपनी नहीं बनाई जा सकी:
+Could not get an owner invite link from Paperclip:	Paperclip से मालिक आमंत्रण लिंक नहीं मिल सका:
+Could not make the shortcuts. You can still double-click the .bat files.	शॉर्टकट नहीं बनाए जा सके। आप अब भी .bat फ़ाइलों पर डबल-क्लिक कर सकते हैं।
+Could not read usable answers for that agent, so it was skipped.	उस एजेंट के लिए उपयोगी उत्तर नहीं पढ़े जा सके, इसलिए उसे छोड़ दिया गया।
+Could not set up the automatic start. You can start Paperclip with the start script instead.	अपने-आप शुरू होना सेट नहीं हो सका। आप स्टार्ट स्क्रिप्ट से Paperclip शुरू कर सकते हैं।
+Create an owner login (email and password)	मालिक लॉगिन बनाएँ (ईमेल और पासवर्ड)
+Custom (type your own title)	कस्टम (अपना शीर्षक लिखें)
+Custom title (for example: Head of Growth)	कस्टम शीर्षक (उदाहरण: Head of Growth)
+Delete it yourself when you are sure you do not need it.	जब पक्का हो जाए कि इसकी ज़रूरत नहीं है, तो इसे खुद हटा दें।
+Done! Your company is ready.	हो गया! आपकी कंपनी तैयार है।
+Done. On your phone or other computer, with Tailscale on, open	हो गया। अपने फ़ोन या दूसरे कंप्यूटर पर, Tailscale चालू रखकर, यह खोलें
+Done. QuickClip is connected to your login.	हो गया। QuickClip आपके लॉगिन से जुड़ गया है।
+Done. The login is off. Open Paperclip on this computer at	हो गया। लॉगिन बंद है। इस कंप्यूटर पर Paperclip यहाँ खोलें:
+Done. Your account is now the owner of your company.	हो गया। अब आपका खाता आपकी कंपनी का मालिक है।
+First install Tailscale (free) on this computer and on your phone	पहले इस कंप्यूटर और अपने फ़ोन पर Tailscale (मुफ़्त) इंस्टॉल करें
+Give the full path of the folder (for example C:\Users\you\work).	फ़ोल्डर का पूरा पाथ दें (उदाहरण: C:\Users\you\work)।
+Host Paperclip on Oracle Cloud (guided, free tier, credit card required)	Oracle Cloud पर Paperclip होस्ट करें (निर्देशित, मुफ़्त टियर, क्रेडिट कार्ड ज़रूरी)
+Host Paperclip on Render (guided, costs money)	Render पर Paperclip होस्ट करें (निर्देशित, पैसे लगते हैं)
+How do you want to set up?	आप सेटअप कैसे करना चाहते हैं?
+In the browser where you are signed in, open this link:	जिस ब्राउज़र में आप साइन इन हैं, उसमें यह लिंक खोलें:
+Installing Paperclip failed:	Paperclip इंस्टॉल नहीं हो सका:
+Installing Paperclip. The first time this downloads it and can take a few minutes...	Paperclip इंस्टॉल हो रहा है। पहली बार इसे डाउनलोड किया जाता है और कुछ मिनट लग सकते हैं...
+Keep Paperclip running in the background, starting when you sign in?	Paperclip को बैकग्राउंड में चलता रखें, और साइन इन करने पर शुरू करें?
+List the agents	एजेंट की सूची
+Login is on. What do you want to do?	लॉगिन चालू है। आप क्या करना चाहते हैं?
+Login was not turned on, so nothing more was changed.	लॉगिन चालू नहीं हुआ, इसलिए और कुछ नहीं बदला गया।
+Make a QuickClip copy of the data instead? Paperclip stops for a moment.	इसके बजाय QuickClip से डेटा की कॉपी बनाएँ? Paperclip थोड़ी देर के लिए रुकेगा।
+Model (leave empty for the default)	मॉडल (डिफ़ॉल्ट के लिए खाली छोड़ें)
+My Tailscale network	मेरा Tailscale नेटवर्क
+Name this agent	इस एजेंट को नाम दें
+Name your company	अपनी कंपनी को नाम दें
+No Paperclip company was found. Run the setup first.	कोई Paperclip कंपनी नहीं मिली। पहले सेटअप चलाएँ।
+No agent called	इस नाम का कोई एजेंट नहीं है:
+No agents chosen. Nothing was changed.	कोई एजेंट नहीं चुना गया। कुछ नहीं बदला गया।
+No more agents were added.	और कोई एजेंट नहीं जोड़ा गया।
+No usable company name. Nothing was changed.	कंपनी का कोई उपयोगी नाम नहीं है। कुछ नहीं बदला गया।
+Node.js was not found. Install the current LTS from https://nodejs.org, open a new terminal window, and run QuickClip again.	Node.js नहीं मिला। https://nodejs.org से मौजूदा LTS इंस्टॉल करें, नई टर्मिनल विंडो खोलें और QuickClip फिर से चलाएँ।
+Not checked by QuickClip: Oracle's exact screen names, free capacity in your region, and Paperclip running on that server. The image, data folder, secrets and claim step follow Paperclip's Docker docs. QuickClip's own tools still manage only the Paperclip on this computer.	QuickClip ने जाँच नहीं की: Oracle की स्क्रीन के सही नाम, आपके क्षेत्र में मुफ़्त क्षमता, और उस सर्वर पर Paperclip का चलना। इमेज, डेटा फ़ोल्डर, सीक्रेट और क्लेम का चरण Paperclip के Docker दस्तावेज़ों के अनुसार हैं। QuickClip के अपने टूल अब भी सिर्फ़ इस कंप्यूटर के Paperclip को संभालते हैं।
+Not checked by QuickClip: the exact Render screen names, the right instance size, and the price. QuickClip's own tools (setup, add agent, customise) still work only with the Paperclip on this computer.	QuickClip ने जाँच नहीं की: Render की स्क्रीन के सही नाम, सही इंस्टेंस साइज़ और कीमत। QuickClip के अपने टूल (सेटअप, एजेंट जोड़ना, कस्टमाइज़) अब भी सिर्फ़ इस कंप्यूटर के Paperclip के साथ काम करते हैं।
+Nothing more was changed.	और कुछ नहीं बदला गया।
+Nothing to remove: no Paperclip data was found.	हटाने को कुछ नहीं: Paperclip का कोई डेटा नहीं मिला।
+Nothing was changed.	कुछ नहीं बदला गया।
+Nothing was removed.	कुछ नहीं हटाया गया।
+Now QuickClip asks Paperclip to approve it. Follow the link it prints:	अब QuickClip, Paperclip से अपनी मंज़ूरी माँगता है। दिखाए गए लिंक पर जाएँ:
+Only stop Paperclip and remove its background service (keeps all your data)	सिर्फ़ Paperclip रोकें और उसकी बैकग्राउंड सेवा हटाएँ (आपका सारा डेटा रहेगा)
+Only this computer (recommended)	सिर्फ़ यह कंप्यूटर (सुझाया गया)
+Open Paperclip	Paperclip खोलें
+Open Paperclip in your browser	ब्राउज़र में Paperclip खोलें
+Opening	खोल रहे हैं
+Other computers on my network	मेरे नेटवर्क के दूसरे कंप्यूटर
+Owner login: show the link again, or turn the login off	मालिक लॉगिन: लिंक फिर से दिखाएँ, या लॉगिन बंद करें
+Paperclip cannot run as a background service on Windows yet, so that option is not offered. Start it later with: npx paperclipai run	Paperclip अभी Windows पर बैकग्राउंड सेवा के रूप में नहीं चल सकता, इसलिए यह विकल्प नहीं दिया गया। इसे बाद में इससे शुरू करें: npx paperclipai run
+Paperclip did not offer an owner-claim link (an owner may already exist). QuickClip makes an invite link instead.	Paperclip ने मालिकाना क्लेम लिंक नहीं दिया (शायद मालिक पहले से है)। इसके बजाय QuickClip एक आमंत्रण लिंक बनाता है।
+Paperclip did not offer an owner-claim link, so QuickClip cannot finish this. In Paperclip, an owner can add your account as a member of the company.	Paperclip ने मालिकाना क्लेम लिंक नहीं दिया, इसलिए QuickClip इसे पूरा नहीं कर सकता। Paperclip में, कोई मालिक आपके खाते को कंपनी के सदस्य के रूप में जोड़ सकता है।
+Paperclip did not start in login mode, so the old settings were put back. Start it with: npx paperclipai run	Paperclip लॉगिन मोड में शुरू नहीं हुआ, इसलिए पुरानी सेटिंग वापस लगा दी गईं। इसे इससे शुरू करें: npx paperclipai run
+Paperclip did not start without the login, so the old settings were put back.	लॉगिन के बिना Paperclip शुरू नहीं हुआ, इसलिए पुरानी सेटिंग वापस लगा दी गईं।
+Paperclip did not start. Start it by double-clicking Start Paperclip.bat.	Paperclip शुरू नहीं हुआ। Start Paperclip.bat पर डबल-क्लिक करके शुरू करें।
+Paperclip did not start. Start it with the start script (clip-start).	Paperclip शुरू नहीं हुआ। स्टार्ट स्क्रिप्ट (clip-start) से शुरू करें।
+Paperclip did not start. Start it with: npx paperclipai run	Paperclip शुरू नहीं हुआ। इससे शुरू करें: npx paperclipai run
+Paperclip did not start. Try again, or start it yourself with: npx paperclipai run	Paperclip शुरू नहीं हुआ। फिर से कोशिश करें, या खुद इससे शुरू करें: npx paperclipai run
+Paperclip did not start. Try: npx paperclipai run	Paperclip शुरू नहीं हुआ। आज़माएँ: npx paperclipai run
+Paperclip did not stop, so it was not restarted.	Paperclip नहीं रुका, इसलिए उसे फिर से शुरू नहीं किया गया।
+Paperclip did not stop, so nothing was changed. Stop it yourself, then run QuickClip again.	Paperclip नहीं रुका, इसलिए कुछ नहीं बदला गया। इसे खुद रोकें, फिर QuickClip दोबारा चलाएँ।
+Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.	Paperclip नहीं रुका, इसलिए कुछ नहीं बदला गया। इसे खुद रोकें, फिर दोबारा कोशिश करें।
+Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.	Paperclip नहीं रुका, इसलिए कुछ नहीं मिटाया गया। इसे खुद रोकें, फिर इसे दोबारा चलाएँ।
+Paperclip did not stop, so nothing was removed.	Paperclip नहीं रुका, इसलिए कुछ नहीं हटाया गया।
+Paperclip did not stop.	Paperclip नहीं रुका।
+Paperclip did not stop. Stop it yourself, then run this again.	Paperclip नहीं रुका। इसे खुद रोकें, फिर इसे दोबारा चलाएँ।
+Paperclip is already in login mode. To show your owner link, Paperclip restarts for a moment.	Paperclip पहले से लॉगिन मोड में है। आपका मालिक लिंक दिखाने के लिए Paperclip थोड़ी देर के लिए फिर से शुरू होगा।
+Paperclip is already running. QuickClip stops it for a moment to back up its data safely, then starts it again.	Paperclip पहले से चल रहा है। QuickClip डेटा का सुरक्षित बैकअप लेने के लिए इसे थोड़ी देर रोकता है, फिर से शुरू करता है।
+Paperclip is in login mode, so QuickClip needs a one-time approval. Sign in to Paperclip in your browser, then follow the link below and approve QuickClip:	Paperclip लॉगिन मोड में है, इसलिए QuickClip को एक बार की मंज़ूरी चाहिए। ब्राउज़र में Paperclip में साइन इन करें, फिर नीचे दिए लिंक पर जाकर QuickClip को मंज़ूरी दें:
+Paperclip is not running now. Start it by double-clicking Start Paperclip.bat, or run: npx paperclipai run	Paperclip अभी नहीं चल रहा। Start Paperclip.bat पर डबल-क्लिक करके शुरू करें, या चलाएँ: npx paperclipai run
+Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run	Paperclip अभी नहीं चल रहा। स्टार्ट स्क्रिप्ट (clip-start) से शुरू करें, या: npx paperclipai run
+Paperclip is not running.	Paperclip नहीं चल रहा।
+Paperclip is not running. Type: start	Paperclip नहीं चल रहा। लिखें: start
+Paperclip is running	Paperclip चल रहा है
+Paperclip refused	Paperclip ने मना किया
+Paperclip refused to remove it (an agent with cost history is kept). You can terminate it from Paperclip instead.	Paperclip ने इसे हटाने से मना किया (लागत इतिहास वाला एजेंट रखा जाता है)। इसके बजाय आप इसे Paperclip में समाप्त कर सकते हैं।
+Paperclip stopped right after the wake, so the agent did not run. Start it again with: npx paperclipai run	जगाने के तुरंत बाद Paperclip रुक गया, इसलिए एजेंट नहीं चला। इसे फिर से इससे शुरू करें: npx paperclipai run
+Paperclip stopped.	Paperclip रुक गया।
+Paperclip version to install (latest, canary, or a number like 2026.609.0)	इंस्टॉल करने के लिए Paperclip संस्करण (latest, canary, या 2026.609.0 जैसा नंबर)
+Paperclip will start by itself when you sign in. Entry:	साइन इन करने पर Paperclip अपने-आप शुरू होगा। प्रविष्टि:
+Paperclip's own backup failed	Paperclip का अपना बैकअप विफल रहा
+Press Claim (accept the invitation). That makes your account the owner of your Paperclip organisation.	Claim दबाएँ (आमंत्रण स्वीकार करें)। इससे आपका खाता आपके Paperclip संगठन का मालिक बन जाता है।
+Press Claim.	Claim दबाएँ।
+Press Enter after you have created the account	खाता बनाने के बाद Enter दबाएँ
+Press Enter after you have pressed Claim	Claim दबाने के बाद Enter दबाएँ
+Press Enter when that is done	काम हो जाने पर Enter दबाएँ
+Press Enter when your Oracle account is ready	आपका Oracle खाता तैयार होने पर Enter दबाएँ
+Press Enter when your Render account is ready	आपका Render खाता तैयार होने पर Enter दबाएँ
+QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.	QuickClip खुद Paperclip में साइन इन नहीं कर सका। ऐसा तब होता है जब Paperclip ऐसे मोड पर सेट हो जिसमें ब्राउज़र से साइन-इन चाहिए।
+QuickClip could not sign in to Paperclip. If it is in login mode, approve QuickClip in your browser (run: npx paperclipai auth login), then run this again. Nothing was changed.	QuickClip, Paperclip में साइन इन नहीं कर सका। अगर यह लॉगिन मोड में है, तो ब्राउज़र में QuickClip को मंज़ूरी दें (चलाएँ: npx paperclipai auth login), फिर इसे दोबारा चलाएँ। कुछ नहीं बदला गया।
+QuickClip could not sign in to Paperclip. If it is in login mode, run: npx paperclipai auth login	QuickClip, Paperclip में साइन इन नहीं कर सका। अगर यह लॉगिन मोड में है, तो चलाएँ: npx paperclipai auth login
+QuickClip is already connected to your login.	QuickClip पहले से आपके लॉगिन से जुड़ा है।
+QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)	QuickClip अभी आपके लॉगिन से नहीं जुड़ा है। चलाएँ: npx paperclipai auth login   (फिर यह टूल फिर से काम करेगा)
+QuickClip signs in to Paperclip on its own, and that only works when Paperclip is limited to this computer. Opening it to other computers needs a browser sign-in, which QuickClip does not do yet. You can change this later with: npx paperclipai configure	QuickClip खुद Paperclip में साइन इन करता है, और यह तभी काम करता है जब Paperclip सिर्फ़ इस कंप्यूटर तक सीमित हो। दूसरे कंप्यूटरों के लिए खोलने पर ब्राउज़र से साइन-इन चाहिए, जो QuickClip अभी नहीं करता। आप इसे बाद में इससे बदल सकते हैं: npx paperclipai configure
+QuickClip still cannot find Tailscale on this computer. Install it, then choose this again. Nothing was changed.	QuickClip को अब भी इस कंप्यूटर पर Tailscale नहीं मिल रहा। इसे इंस्टॉल करें, फिर यह विकल्प दोबारा चुनें। कुछ नहीं बदला गया।
+Quit	बाहर निकलें
+Ready to set up:	सेटअप के लिए तैयार:
+Remove	हटाएँ
+Remove an agent	एजेंट हटाएँ
+Remove everything (Paperclip, all its companies, agents and data; a backup is saved first)	सब कुछ हटाएँ (Paperclip, उसकी सभी कंपनियाँ, एजेंट और डेटा; पहले बैकअप सहेजा जाता है)
+Remove everything now?	अभी सब कुछ हटाएँ?
+Removed	हटाया गया
+Removed the QuickClip shortcuts (Start menu and Desktop).	QuickClip के शॉर्टकट हटा दिए गए (स्टार्ट मेन्यू और डेस्कटॉप)।
+Removed the automatic start when you sign in.	साइन इन करने पर अपने-आप शुरू होना हटा दिया गया।
+Restart Paperclip now so your other devices can reach it?	Paperclip को अभी फिर से शुरू करें ताकि आपके दूसरे डिवाइस उस तक पहुँच सकें?
+Restart Paperclip now?	Paperclip को अभी फिर से शुरू करें?
+Role	भूमिका
+Role must be one of	भूमिका इनमें से एक होनी चाहिए
+Send new agents to the board for approval instead of creating them right away?	नए एजेंट तुरंत बनाने के बजाय बोर्ड की मंज़ूरी के लिए भेजें?
+Set everything up now?	अभी सब कुछ सेट करें?
+Setup failed. Your previous Paperclip data was restored.	सेटअप विफल रहा। आपका पिछला Paperclip डेटा वापस लाया गया।
+Shortcuts added	शॉर्टकट जोड़े गए
+Show the owner link again (if your account has no access yet)	मालिक लिंक फिर से दिखाएँ (अगर आपके खाते को अभी पहुँच नहीं है)
+Sign in at	यहाँ साइन इन करें:
+Sign in there with your Paperclip email and password.	वहाँ अपने Paperclip ईमेल और पासवर्ड से साइन इन करें।
+Sign in with the same account on both.	दोनों पर एक ही खाते से साइन इन करें।
+Simple (recommended)	सरल (सुझाया गया)
+Something answered, but it does not look like Paperclip. Nothing more was done.	किसी ने जवाब दिया, पर वह Paperclip जैसा नहीं लगता। और कुछ नहीं किया गया।
+Something else is already using port	कोई दूसरा प्रोग्राम पहले से इस पोर्ट का उपयोग कर रहा है:
+Start Paperclip automatically when you sign in to this computer?	इस कंप्यूटर में साइन इन करने पर Paperclip अपने-आप शुरू करें?
+Start menu > QuickClip	स्टार्ट मेन्यू > QuickClip
+Starting Paperclip...	Paperclip शुरू हो रहा है...
+Step 1: create your Oracle Cloud account (skip this if you have one)	चरण 1: अपना Oracle Cloud खाता बनाएँ (अगर पहले से है तो छोड़ दें)
+Step 1: create your Render account (skip this if you have one)	चरण 1: अपना Render खाता बनाएँ (अगर पहले से है तो छोड़ दें)
+Step 2: create the free server	चरण 2: मुफ़्त सर्वर बनाएँ
+Step 2: create the service	चरण 2: सेवा बनाएँ
+Step 3: claim it	चरण 3: इसे क्लेम करें
+Step 3: connect and install Docker and Tailscale	चरण 3: कनेक्ट करें और Docker और Tailscale इंस्टॉल करें
+Step 4: start Paperclip on the server	चरण 4: सर्वर पर Paperclip शुरू करें
+Step 5: claim it	चरण 5: इसे क्लेम करें
+Stop Paperclip now?	Paperclip को अभी रोकें?
+Stopped Paperclip and removed its background service. Your companies, agents and data were kept.	Paperclip रोका गया और उसकी बैकग्राउंड सेवा हटा दी गई। आपकी कंपनियाँ, एजेंट और डेटा रखे गए।
+Stopped. Your previous Paperclip data was restored.	रोका गया। आपका पिछला Paperclip डेटा वापस लाया गया।
+Switch Paperclip to login mode?	Paperclip को लॉगिन मोड में बदलें?
+Tailscale is installed but not signed in here. Open the Tailscale app, sign in, then choose this again. Nothing was changed.	Tailscale इंस्टॉल है पर यहाँ साइन इन नहीं है। Tailscale ऐप खोलें, साइन इन करें, फिर यह विकल्प दोबारा चुनें। कुछ नहीं बदला गया।
+Test the agents again	एजेंट फिर से जाँचें
+The agent was created, but it needs attention (details above).	एजेंट बन गया, पर उस पर ध्यान देने की ज़रूरत है (विवरण ऊपर)।
+The link works once and expires in 24 hours.	यह लिंक एक बार काम करता है और 24 घंटे में समाप्त हो जाता है।
+The link works once. QuickClip never sees your password.	यह लिंक एक बार काम करता है। QuickClip आपका पासवर्ड कभी नहीं देखता।
+The login is off, but QuickClip could not sign in on its own yet. Close this tool and open it again.	लॉगिन बंद है, पर QuickClip अभी खुद साइन इन नहीं कर सका। यह टूल बंद करके फिर से खोलें।
+Then:	फिर:
+There are no agents to remove.	हटाने के लिए कोई एजेंट नहीं है।
+There are no agents to test.	जाँचने के लिए कोई एजेंट नहीं है।
+There are no agents yet.	अभी कोई एजेंट नहीं है।
+This cannot be undone.	इसे पूर्ववत नहीं किया जा सकता।
+This computer on Tailscale	Tailscale पर यह कंप्यूटर
+This deletes every company, agent, task and secret key in this Paperclip instance. QuickClip saves a backup copy first.	यह इस Paperclip इंस्टेंस की हर कंपनी, एजेंट, कार्य और गुप्त कुंजी मिटा देता है। QuickClip पहले बैकअप कॉपी सहेजता है।
+This guides you through running Paperclip all the time on a free Oracle Cloud server (Oracle's "Always Free" tier). Oracle asks for a card when you sign up, to check who you are. It is more technical than Render: you copy a few commands into the server. QuickClip does not touch your Oracle account.	यह आपको एक मुफ़्त Oracle Cloud सर्वर (Oracle का "Always Free" टियर) पर Paperclip को हर समय चलाने में मार्गदर्शन देता है। साइन अप करते समय Oracle आपकी पहचान जाँचने के लिए कार्ड माँगता है। यह Render से ज़्यादा तकनीकी है: आप सर्वर में कुछ कमांड कॉपी करते हैं। QuickClip आपके Oracle खाते को नहीं छूता।
+This guides you through running Paperclip on Render, so it is online all the time. It costs money: Render needs a paid service with a disk, because Paperclip keeps its data in one folder that must survive restarts. Check the price on https://render.com/pricing before you start. QuickClip does not touch your Render account.	यह आपको Render पर Paperclip चलाने में मार्गदर्शन देता है, ताकि यह हर समय ऑनलाइन रहे। इसमें पैसे लगते हैं: Render को डिस्क वाली पेड सेवा चाहिए, क्योंकि Paperclip अपना डेटा एक ऐसे फ़ोल्डर में रखता है जिसे रीस्टार्ट के बाद भी बचे रहना चाहिए। शुरू करने से पहले https://render.com/pricing पर कीमत देखें। QuickClip आपके Render खाते को नहीं छूता।
+This text is not allowed (it contains one of & | % < > ^ or a backtick)	इस टेक्स्ट की अनुमति नहीं है (इसमें & | % < > ^ या बैकटिक में से कोई है)
+This turns on login for Paperclip. Paperclip restarts for a moment and QuickClip backs up its data first. Then you create the owner account yourself, with your own email and a password. From then on QuickClip also needs a one-time approval in your browser.	यह Paperclip के लिए लॉगिन चालू करता है। Paperclip थोड़ी देर के लिए फिर से शुरू होगा और QuickClip पहले उसका डेटा बैकअप करता है। फिर आप खुद अपने ईमेल और पासवर्ड से मालिक खाता बनाते हैं। तब से QuickClip को भी ब्राउज़र में एक बार की मंज़ूरी चाहिए।
+This turns the login off again. Paperclip goes back to the simple mode: no password, and only this computer can open it. Your company, agents and accounts are kept. Paperclip restarts for a moment and QuickClip backs up its data first. Using Paperclip from your other devices (Tailscale) stops working.	यह लॉगिन फिर से बंद करता है। Paperclip सरल मोड में लौट आता है: कोई पासवर्ड नहीं, और सिर्फ़ यह कंप्यूटर इसे खोल सकता है। आपकी कंपनी, एजेंट और खाते रखे जाते हैं। Paperclip थोड़ी देर के लिए फिर से शुरू होगा और QuickClip पहले उसका डेटा बैकअप करता है। आपके दूसरे डिवाइस (Tailscale) से Paperclip का उपयोग बंद हो जाएगा।
+This wizard needs a terminal. Run it from a terminal window.	इस विज़ार्ड को टर्मिनल चाहिए। इसे टर्मिनल विंडो से चलाएँ।
+Turn the login off (no password, this computer only)	लॉगिन बंद करें (कोई पासवर्ड नहीं, सिर्फ़ यह कंप्यूटर)
+Turn the login off?	लॉगिन बंद करें?
+Type a command and press Enter. Type help for the list, exit to close.	एक कमांड लिखें और Enter दबाएँ। सूची के लिए help, बंद करने के लिए exit लिखें।
+Type agents to see the names.	नाम देखने के लिए agents लिखें।
+Type help for the list.	सूची के लिए help लिखें।
+Type latest, canary, or a version number like 2026.609.0.	latest, canary, या 2026.609.0 जैसा संस्करण नंबर लिखें।
+Type the command to run.	चलाने के लिए कमांड लिखें।
+Unknown agent type	अज्ञात एजेंट प्रकार
+Unknown command	अज्ञात कमांड
+Use 1 to 60 characters.	1 से 60 अक्षर इस्तेमाल करें।
+Use Paperclip from your other devices (Tailscale, free)	अपने दूसरे डिवाइस से Paperclip इस्तेमाल करें (Tailscale, मुफ़्त)
+Use a title of up to 80 characters without & | % < > ^ or backticks.	& | % < > ^ या बैकटिक के बिना, 80 अक्षरों तक का शीर्षक इस्तेमाल करें।
+Use letters, numbers, spaces, - and _ (up to 40 characters).	अक्षर, अंक, स्पेस, - और _ इस्तेमाल करें (40 अक्षरों तक)।
+Use your Paperclip from your phone or another computer, for free. It works while this computer is on.	अपने फ़ोन या दूसरे कंप्यूटर से अपना Paperclip मुफ़्त में इस्तेमाल करें। यह तब तक काम करता है जब तक यह कंप्यूटर चालू है।
+Wake one agent at a time: wake <name>.	एक बार में एक एजेंट जगाएँ: wake <नाम>।
+Warning: less than 1 GB of free disk space. Paperclip may not install.	चेतावनी: डिस्क पर 1 GB से कम खाली जगह है। हो सकता है Paperclip इंस्टॉल न हो।
+Watching Paperclip for	Paperclip पर नज़र रखी जा रही है:
+What do you want to do?	आप क्या करना चाहते हैं?
+What kind of agent?	किस तरह का एजेंट?
+Which agent?	कौन-सा एजेंट?
+Which company?	कौन-सी कंपनी?
+Who should be able to reach Paperclip?	Paperclip तक कौन पहुँच सके?
+Work folder (full path)	कार्य फ़ोल्डर (पूरा पाथ)
+You already have an agent with that name.	इस नाम का एजेंट आपके पास पहले से है।
+Your account is not the owner of your company yet. One more step:	आपका खाता अभी आपकी कंपनी का मालिक नहीं है। एक और चरण:
+Your account still cannot see the company. Check that you pressed Claim while signed in with your new account, then run this item again.	आपके खाते को अब भी कंपनी नहीं दिख रही। जाँचें कि आपने नए खाते से साइन इन रहते हुए Claim दबाया था, फिर यह विकल्प दोबारा चलाएँ।
+Your other devices need a Paperclip login (email and password). QuickClip sets that up first.	आपके दूसरे डिवाइस को Paperclip लॉगिन (ईमेल और पासवर्ड) चाहिए। QuickClip पहले इसे सेट करता है।
+agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.	एजेंट पर ध्यान देने की ज़रूरत है (विवरण ऊपर)। वे बन चुके हैं, इसलिए कारण ठीक करें और कस्टमाइज़ टूल से फिर से जाँचें।
+and create your account with your own email and a password.	और अपने ईमेल और पासवर्ड से अपना खाता बनाएँ।
+could not update	अपडेट नहीं हो सका
+failed	विफल
+login on (email and password)	लॉगिन चालू (ईमेल और पासवर्ड)
+no login (this computer only)	कोई लॉगिन नहीं (सिर्फ़ यह कंप्यूटर)
+not installed	इंस्टॉल नहीं है
+npm could not find Paperclip on your registry. Trying again with the public registry (https://registry.npmjs.org)...	npm को आपकी रजिस्ट्री में Paperclip नहीं मिला। सार्वजनिक रजिस्ट्री (https://registry.npmjs.org) से फिर कोशिश की जा रही है...
+npm was not found	npm नहीं मिला
+recommended	सुझाया गया
+seconds to be sure it stays up after waking	सेकंड, यह पक्का करने के लिए कि जगाने के बाद भी यह चलता रहे
+so Paperclip cannot start there. Close that program, then run QuickClip again.	इसलिए Paperclip वहाँ शुरू नहीं हो सकता। उस प्रोग्राम को बंद करें, फिर QuickClip दोबारा चलाएँ।
+switched to Paperclip's CLI engine	Paperclip के CLI इंजन पर बदला गया
+switched to Paperclip's CLI engine (its default engine fails to start agents on Windows)	Paperclip के CLI इंजन पर बदला गया (इसका डिफ़ॉल्ट इंजन Windows पर एजेंट शुरू नहीं कर पाता)
+the test failed, trying to fix it (this can take a few minutes)...	जाँच विफल रही, ठीक करने की कोशिश हो रही है (इसमें कुछ मिनट लग सकते हैं)...
+updated	अपडेट किया गया
+waiting for approval in Paperclip (the agent was created, but has not been tested)	Paperclip में मंज़ूरी का इंतज़ार (एजेंट बन गया है, पर जाँचा नहीं गया)
+woke OK	जाग गया OK

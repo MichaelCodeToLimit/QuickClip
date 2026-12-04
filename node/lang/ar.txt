@@ -1,0 +1,225 @@
+A backup copy was saved to	تم حفظ نسخة احتياطية في
+Accept the invitation there.	اقبل الدعوة هناك.
+Add QuickClip to the Start menu, with icons?	إضافة QuickClip إلى قائمة ابدأ، مع أيقونات؟
+Add an agent	إضافة وكيل
+Add another agent?	إضافة وكيل آخر؟
+Add the agent name, or all. Type agents to see the names.	اكتب اسم الوكيل، أو all. اكتب agents لرؤية الأسماء.
+Advanced	متقدم
+After the account is created, open a NEW browser tab and paste the link you copied.	بعد إنشاء الحساب، افتح علامة تبويب جديدة في المتصفح والصق الرابط الذي نسخته.
+Agent	وكيل
+Also put the shortcuts on the Desktop?	وضع الاختصارات على سطح المكتب أيضًا؟
+An old saved sign-in (from when the login was on) was set aside, so QuickClip works as this computer again (a copy is kept as auth.json.quickclip-old).	تم وضع تسجيل دخول قديم محفوظ (من وقت تفعيل تسجيل الدخول) جانبًا، ليعمل QuickClip مرة أخرى كهذا الكمبيوتر (احتُفظ بنسخة باسم auth.json.quickclip-old).
+An old saved sign-in for this address was set aside (a copy is kept as auth.json.quickclip-old next to it).	تم وضع تسجيل دخول قديم محفوظ لهذا العنوان جانبًا (احتُفظ بنسخة باسم auth.json.quickclip-old بجانبه).
+Back	رجوع
+Backup saved (Paperclip keeps it in its data folder).	تم حفظ النسخة الاحتياطية (يحتفظ بها Paperclip في مجلد بياناته).
+Cancel	إلغاء
+Cancelled. Nothing was changed.	تم الإلغاء. لم يتغير شيء.
+Checking each agent...	جارٍ فحص كل وكيل...
+Choose a work folder for this agent.	اختر مجلد عمل لهذا الوكيل.
+Choose one of	اختر واحدًا من
+Command to run (for example: node worker.js)	الأمر المراد تشغيله (مثال: node worker.js)
+Company	الشركة
+Copy this link first (select it and copy it)	انسخ هذا الرابط أولًا (حدده وانسخه)
+Could not change the setting, so nothing was changed.	تعذر تغيير الإعداد، لذلك لم يتغير شيء.
+Could not create the agent	تعذر إنشاء الوكيل
+Could not create the agent:	تعذر إنشاء الوكيل:
+Could not create the company:	تعذر إنشاء الشركة:
+Could not get an owner invite link from Paperclip:	تعذر الحصول على رابط دعوة المالك من Paperclip:
+Could not make the shortcuts. You can still double-click the .bat files.	تعذر إنشاء الاختصارات. لا يزال بإمكانك النقر المزدوج على ملفات .bat.
+Could not read usable answers for that agent, so it was skipped.	تعذرت قراءة إجابات صالحة لهذا الوكيل، لذلك تم تخطيه.
+Could not set up the automatic start. You can start Paperclip with the start script instead.	تعذر إعداد التشغيل التلقائي. يمكنك تشغيل Paperclip باستخدام سكربت التشغيل.
+Create an owner login (email and password)	إنشاء تسجيل دخول للمالك (بريد إلكتروني وكلمة مرور)
+Custom (type your own title)	مخصص (اكتب مسماك الخاص)
+Custom title (for example: Head of Growth)	مسمى مخصص (مثال: Head of Growth)
+Delete it yourself when you are sure you do not need it.	احذفه بنفسك عندما تتأكد أنك لا تحتاجه.
+Done! Your company is ready.	تم! شركتك جاهزة.
+Done. On your phone or other computer, with Tailscale on, open	تم. على هاتفك أو كمبيوتر آخر، مع تشغيل Tailscale، افتح
+Done. QuickClip is connected to your login.	تم. QuickClip متصل بتسجيل دخولك.
+Done. The login is off. Open Paperclip on this computer at	تم. تسجيل الدخول مُعطّل. افتح Paperclip على هذا الكمبيوتر على
+Done. Your account is now the owner of your company.	تم. حسابك الآن هو مالك شركتك.
+First install Tailscale (free) on this computer and on your phone	أولًا ثبّت Tailscale (مجاني) على هذا الكمبيوتر وعلى هاتفك
+Give the full path of the folder (for example C:\Users\you\work).	أدخل المسار الكامل للمجلد (مثال: C:\Users\you\work).
+Host Paperclip on Oracle Cloud (guided, free tier, credit card required)	استضافة Paperclip على Oracle Cloud (موجّه، الفئة المجانية، تتطلب بطاقة ائتمان)
+Host Paperclip on Render (guided, costs money)	استضافة Paperclip على Render (موجّه، مدفوع)
+How do you want to set up?	كيف تريد الإعداد؟
+In the browser where you are signed in, open this link:	في المتصفح الذي سجلت الدخول فيه، افتح هذا الرابط:
+Installing Paperclip failed:	فشل تثبيت Paperclip:
+Installing Paperclip. The first time this downloads it and can take a few minutes...	جارٍ تثبيت Paperclip. في المرة الأولى يتم تنزيله وقد يستغرق ذلك بضع دقائق...
+Keep Paperclip running in the background, starting when you sign in?	إبقاء Paperclip يعمل في الخلفية، ويبدأ عند تسجيل دخولك؟
+List the agents	عرض الوكلاء
+Login is on. What do you want to do?	تسجيل الدخول مُفعّل. ماذا تريد أن تفعل؟
+Login was not turned on, so nothing more was changed.	لم يتم تفعيل تسجيل الدخول، لذلك لم يتغير شيء آخر.
+Make a QuickClip copy of the data instead? Paperclip stops for a moment.	عمل نسخة من البيانات بواسطة QuickClip بدلًا من ذلك؟ سيتوقف Paperclip للحظة.
+Model (leave empty for the default)	النموذج (اتركه فارغًا لاستخدام الافتراضي)
+My Tailscale network	شبكة Tailscale الخاصة بي
+Name this agent	سمِّ هذا الوكيل
+Name your company	سمِّ شركتك
+No Paperclip company was found. Run the setup first.	لم يتم العثور على شركة Paperclip. شغّل الإعداد أولًا.
+No agent called	لا يوجد وكيل باسم
+No agents chosen. Nothing was changed.	لم يتم اختيار وكلاء. لم يتغير شيء.
+No more agents were added.	لم تتم إضافة وكلاء آخرين.
+No usable company name. Nothing was changed.	لا يوجد اسم شركة صالح. لم يتغير شيء.
+Node.js was not found. Install the current LTS from https://nodejs.org, open a new terminal window, and run QuickClip again.	لم يتم العثور على Node.js. ثبّت إصدار LTS الحالي من https://nodejs.org، وافتح نافذة طرفية جديدة، ثم شغّل QuickClip مرة أخرى.
+Not checked by QuickClip: Oracle's exact screen names, free capacity in your region, and Paperclip running on that server. The image, data folder, secrets and claim step follow Paperclip's Docker docs. QuickClip's own tools still manage only the Paperclip on this computer.	لم يتحقق منه QuickClip: أسماء شاشات Oracle الدقيقة، والسعة المجانية في منطقتك، وتشغيل Paperclip على ذلك الخادم. الصورة ومجلد البيانات والأسرار وخطوة المطالبة تتبع وثائق Docker الخاصة بـ Paperclip. أدوات QuickClip لا تزال تدير فقط Paperclip الموجود على هذا الكمبيوتر.
+Not checked by QuickClip: the exact Render screen names, the right instance size, and the price. QuickClip's own tools (setup, add agent, customise) still work only with the Paperclip on this computer.	لم يتحقق منه QuickClip: أسماء شاشات Render الدقيقة، وحجم المثيل المناسب، والسعر. أدوات QuickClip (الإعداد، إضافة وكيل، التخصيص) لا تزال تعمل فقط مع Paperclip الموجود على هذا الكمبيوتر.
+Nothing more was changed.	لم يتغير شيء آخر.
+Nothing to remove: no Paperclip data was found.	لا شيء لإزالته: لم يتم العثور على بيانات Paperclip.
+Nothing was changed.	لم يتغير شيء.
+Nothing was removed.	لم تتم إزالة شيء.
+Now QuickClip asks Paperclip to approve it. Follow the link it prints:	الآن يطلب QuickClip من Paperclip الموافقة عليه. اتبع الرابط الذي يظهر:
+Only stop Paperclip and remove its background service (keeps all your data)	إيقاف Paperclip وإزالة خدمة الخلفية فقط (تبقى جميع بياناتك)
+Only this computer (recommended)	هذا الكمبيوتر فقط (موصى به)
+Open Paperclip	فتح Paperclip
+Open Paperclip in your browser	فتح Paperclip في المتصفح
+Opening	جارٍ فتح
+Other computers on my network	أجهزة كمبيوتر أخرى على شبكتي
+Owner login: show the link again, or turn the login off	تسجيل دخول المالك: عرض الرابط مرة أخرى، أو تعطيل تسجيل الدخول
+Paperclip cannot run as a background service on Windows yet, so that option is not offered. Start it later with: npx paperclipai run	لا يمكن لـ Paperclip العمل كخدمة خلفية على Windows بعد، لذلك لا يُعرض هذا الخيار. شغّله لاحقًا باستخدام: npx paperclipai run
+Paperclip did not offer an owner-claim link (an owner may already exist). QuickClip makes an invite link instead.	لم يقدّم Paperclip رابط المطالبة بالملكية (ربما يوجد مالك بالفعل). ينشئ QuickClip رابط دعوة بدلًا من ذلك.
+Paperclip did not offer an owner-claim link, so QuickClip cannot finish this. In Paperclip, an owner can add your account as a member of the company.	لم يقدّم Paperclip رابط المطالبة بالملكية، لذلك لا يستطيع QuickClip إكمال هذا. في Paperclip، يمكن للمالك إضافة حسابك كعضو في الشركة.
+Paperclip did not start in login mode, so the old settings were put back. Start it with: npx paperclipai run	لم يبدأ Paperclip في وضع تسجيل الدخول، لذلك أُعيدت الإعدادات القديمة. شغّله باستخدام: npx paperclipai run
+Paperclip did not start without the login, so the old settings were put back.	لم يبدأ Paperclip بدون تسجيل الدخول، لذلك أُعيدت الإعدادات القديمة.
+Paperclip did not start. Start it by double-clicking Start Paperclip.bat.	لم يبدأ Paperclip. شغّله بالنقر المزدوج على Start Paperclip.bat.
+Paperclip did not start. Start it with the start script (clip-start).	لم يبدأ Paperclip. شغّله باستخدام سكربت التشغيل (clip-start).
+Paperclip did not start. Start it with: npx paperclipai run	لم يبدأ Paperclip. شغّله باستخدام: npx paperclipai run
+Paperclip did not start. Try again, or start it yourself with: npx paperclipai run	لم يبدأ Paperclip. حاول مرة أخرى، أو شغّله بنفسك باستخدام: npx paperclipai run
+Paperclip did not start. Try: npx paperclipai run	لم يبدأ Paperclip. جرّب: npx paperclipai run
+Paperclip did not stop, so it was not restarted.	لم يتوقف Paperclip، لذلك لم تتم إعادة تشغيله.
+Paperclip did not stop, so nothing was changed. Stop it yourself, then run QuickClip again.	لم يتوقف Paperclip، لذلك لم يتغير شيء. أوقفه بنفسك، ثم شغّل QuickClip مرة أخرى.
+Paperclip did not stop, so nothing was changed. Stop it yourself, then try again.	لم يتوقف Paperclip، لذلك لم يتغير شيء. أوقفه بنفسك، ثم حاول مرة أخرى.
+Paperclip did not stop, so nothing was deleted. Stop it yourself, then run this again.	لم يتوقف Paperclip، لذلك لم يُحذف شيء. أوقفه بنفسك، ثم شغّل هذا مرة أخرى.
+Paperclip did not stop, so nothing was removed.	لم يتوقف Paperclip، لذلك لم تتم إزالة شيء.
+Paperclip did not stop.	لم يتوقف Paperclip.
+Paperclip did not stop. Stop it yourself, then run this again.	لم يتوقف Paperclip. أوقفه بنفسك، ثم شغّل هذا مرة أخرى.
+Paperclip is already in login mode. To show your owner link, Paperclip restarts for a moment.	Paperclip في وضع تسجيل الدخول بالفعل. لعرض رابط المالك، سيُعاد تشغيل Paperclip للحظة.
+Paperclip is already running. QuickClip stops it for a moment to back up its data safely, then starts it again.	Paperclip يعمل بالفعل. يوقفه QuickClip للحظة لنسخ بياناته احتياطيًا بأمان، ثم يشغّله مرة أخرى.
+Paperclip is in login mode, so QuickClip needs a one-time approval. Sign in to Paperclip in your browser, then follow the link below and approve QuickClip:	Paperclip في وضع تسجيل الدخول، لذلك يحتاج QuickClip إلى موافقة لمرة واحدة. سجّل الدخول إلى Paperclip في متصفحك، ثم اتبع الرابط أدناه ووافق على QuickClip:
+Paperclip is not running now. Start it by double-clicking Start Paperclip.bat, or run: npx paperclipai run	Paperclip لا يعمل الآن. شغّله بالنقر المزدوج على Start Paperclip.bat، أو نفّذ: npx paperclipai run
+Paperclip is not running now. Start it with the start script (clip-start), or: npx paperclipai run	Paperclip لا يعمل الآن. شغّله باستخدام سكربت التشغيل (clip-start)، أو: npx paperclipai run
+Paperclip is not running.	Paperclip لا يعمل.
+Paperclip is not running. Type: start	Paperclip لا يعمل. اكتب: start
+Paperclip is running	Paperclip يعمل
+Paperclip refused	رفض Paperclip
+Paperclip refused to remove it (an agent with cost history is kept). You can terminate it from Paperclip instead.	رفض Paperclip إزالته (يُحتفظ بالوكيل الذي لديه سجل تكاليف). يمكنك إنهاؤه من Paperclip بدلًا من ذلك.
+Paperclip stopped right after the wake, so the agent did not run. Start it again with: npx paperclipai run	توقف Paperclip مباشرة بعد الإيقاظ، لذلك لم يعمل الوكيل. شغّله مرة أخرى باستخدام: npx paperclipai run
+Paperclip stopped.	توقف Paperclip.
+Paperclip version to install (latest, canary, or a number like 2026.609.0)	إصدار Paperclip المراد تثبيته (latest أو canary أو رقم مثل 2026.609.0)
+Paperclip will start by itself when you sign in. Entry:	سيبدأ Paperclip تلقائيًا عند تسجيل دخولك. الإدخال:
+Paperclip's own backup failed	فشل النسخ الاحتياطي الخاص بـ Paperclip
+Press Claim (accept the invitation). That makes your account the owner of your Paperclip organisation.	اضغط Claim (اقبل الدعوة). بذلك يصبح حسابك مالك مؤسسة Paperclip الخاصة بك.
+Press Claim.	اضغط Claim.
+Press Enter after you have created the account	اضغط Enter بعد إنشاء الحساب
+Press Enter after you have pressed Claim	اضغط Enter بعد الضغط على Claim
+Press Enter when that is done	اضغط Enter عند الانتهاء
+Press Enter when your Oracle account is ready	اضغط Enter عندما يكون حساب Oracle جاهزًا
+Press Enter when your Render account is ready	اضغط Enter عندما يكون حساب Render جاهزًا
+QuickClip could not sign in to Paperclip on its own. This happens when Paperclip is set to a mode that needs a browser sign-in.	لم يتمكن QuickClip من تسجيل الدخول إلى Paperclip بنفسه. يحدث هذا عندما يكون Paperclip مضبوطًا على وضع يتطلب تسجيل الدخول من المتصفح.
+QuickClip could not sign in to Paperclip. If it is in login mode, approve QuickClip in your browser (run: npx paperclipai auth login), then run this again. Nothing was changed.	لم يتمكن QuickClip من تسجيل الدخول إلى Paperclip. إذا كان في وضع تسجيل الدخول، وافق على QuickClip في متصفحك (نفّذ: npx paperclipai auth login)، ثم شغّل هذا مرة أخرى. لم يتغير شيء.
+QuickClip could not sign in to Paperclip. If it is in login mode, run: npx paperclipai auth login	لم يتمكن QuickClip من تسجيل الدخول إلى Paperclip. إذا كان في وضع تسجيل الدخول، نفّذ: npx paperclipai auth login
+QuickClip is already connected to your login.	QuickClip متصل بالفعل بتسجيل دخولك.
+QuickClip is not connected to your login yet. Run: npx paperclipai auth login   (then this tool works again)	QuickClip غير متصل بتسجيل دخولك بعد. نفّذ: npx paperclipai auth login   (بعدها تعمل هذه الأداة مرة أخرى)
+QuickClip signs in to Paperclip on its own, and that only works when Paperclip is limited to this computer. Opening it to other computers needs a browser sign-in, which QuickClip does not do yet. You can change this later with: npx paperclipai configure	يسجّل QuickClip الدخول إلى Paperclip بنفسه، وهذا يعمل فقط عندما يكون Paperclip مقصورًا على هذا الكمبيوتر. فتحه لأجهزة أخرى يتطلب تسجيل الدخول من المتصفح، وهو ما لا يفعله QuickClip بعد. يمكنك تغيير ذلك لاحقًا باستخدام: npx paperclipai configure
+QuickClip still cannot find Tailscale on this computer. Install it, then choose this again. Nothing was changed.	لا يزال QuickClip لا يجد Tailscale على هذا الكمبيوتر. ثبّته، ثم اختر هذا مرة أخرى. لم يتغير شيء.
+Quit	خروج
+Ready to set up:	جاهز للإعداد:
+Remove	إزالة
+Remove an agent	إزالة وكيل
+Remove everything (Paperclip, all its companies, agents and data; a backup is saved first)	إزالة كل شيء (Paperclip وكل شركاته ووكلائه وبياناته؛ تُحفظ نسخة احتياطية أولًا)
+Remove everything now?	إزالة كل شيء الآن؟
+Removed	تمت الإزالة
+Removed the QuickClip shortcuts (Start menu and Desktop).	تمت إزالة اختصارات QuickClip (قائمة ابدأ وسطح المكتب).
+Removed the automatic start when you sign in.	تمت إزالة التشغيل التلقائي عند تسجيل الدخول.
+Restart Paperclip now so your other devices can reach it?	إعادة تشغيل Paperclip الآن حتى تتمكن أجهزتك الأخرى من الوصول إليه؟
+Restart Paperclip now?	إعادة تشغيل Paperclip الآن؟
+Role	الدور
+Role must be one of	يجب أن يكون الدور واحدًا من
+Send new agents to the board for approval instead of creating them right away?	إرسال الوكلاء الجدد إلى مجلس الإدارة للموافقة بدلًا من إنشائهم مباشرة؟
+Set everything up now?	إعداد كل شيء الآن؟
+Setup failed. Your previous Paperclip data was restored.	فشل الإعداد. تمت استعادة بيانات Paperclip السابقة.
+Shortcuts added	تمت إضافة الاختصارات
+Show the owner link again (if your account has no access yet)	عرض رابط المالك مرة أخرى (إذا لم يكن لحسابك وصول بعد)
+Sign in at	سجّل الدخول على
+Sign in there with your Paperclip email and password.	سجّل الدخول هناك ببريدك الإلكتروني وكلمة مرور Paperclip.
+Sign in with the same account on both.	سجّل الدخول بالحساب نفسه على الجهازين.
+Simple (recommended)	بسيط (موصى به)
+Something answered, but it does not look like Paperclip. Nothing more was done.	استجاب شيء ما، لكنه لا يبدو أنه Paperclip. لم يتم فعل أي شيء آخر.
+Something else is already using port	برنامج آخر يستخدم المنفذ بالفعل
+Start Paperclip automatically when you sign in to this computer?	تشغيل Paperclip تلقائيًا عند تسجيل الدخول إلى هذا الكمبيوتر؟
+Start menu > QuickClip	قائمة ابدأ > QuickClip
+Starting Paperclip...	جارٍ تشغيل Paperclip...
+Step 1: create your Oracle Cloud account (skip this if you have one)	الخطوة 1: أنشئ حساب Oracle Cloud (تخطَّ إن كان لديك حساب)
+Step 1: create your Render account (skip this if you have one)	الخطوة 1: أنشئ حساب Render (تخطَّ إن كان لديك حساب)
+Step 2: create the free server	الخطوة 2: أنشئ الخادم المجاني
+Step 2: create the service	الخطوة 2: أنشئ الخدمة
+Step 3: claim it	الخطوة 3: طالِب به
+Step 3: connect and install Docker and Tailscale	الخطوة 3: اتصل وثبّت Docker وTailscale
+Step 4: start Paperclip on the server	الخطوة 4: شغّل Paperclip على الخادم
+Step 5: claim it	الخطوة 5: طالِب به
+Stop Paperclip now?	إيقاف Paperclip الآن؟
+Stopped Paperclip and removed its background service. Your companies, agents and data were kept.	تم إيقاف Paperclip وإزالة خدمة الخلفية. تم الاحتفاظ بشركاتك ووكلائك وبياناتك.
+Stopped. Your previous Paperclip data was restored.	تم الإيقاف. تمت استعادة بيانات Paperclip السابقة.
+Switch Paperclip to login mode?	تحويل Paperclip إلى وضع تسجيل الدخول؟
+Tailscale is installed but not signed in here. Open the Tailscale app, sign in, then choose this again. Nothing was changed.	Tailscale مثبّت لكنك لم تسجل الدخول هنا. افتح تطبيق Tailscale، وسجّل الدخول، ثم اختر هذا مرة أخرى. لم يتغير شيء.
+Test the agents again	اختبار الوكلاء مرة أخرى
+The agent was created, but it needs attention (details above).	تم إنشاء الوكيل، لكنه يحتاج إلى انتباه (التفاصيل أعلاه).
+The link works once and expires in 24 hours.	يعمل الرابط مرة واحدة وتنتهي صلاحيته خلال 24 ساعة.
+The link works once. QuickClip never sees your password.	يعمل الرابط مرة واحدة. لا يرى QuickClip كلمة مرورك أبدًا.
+The login is off, but QuickClip could not sign in on its own yet. Close this tool and open it again.	تسجيل الدخول مُعطّل، لكن QuickClip لم يتمكن بعد من تسجيل الدخول بنفسه. أغلق هذه الأداة وافتحها مرة أخرى.
+Then:	ثم:
+There are no agents to remove.	لا يوجد وكلاء لإزالتهم.
+There are no agents to test.	لا يوجد وكلاء لاختبارهم.
+There are no agents yet.	لا يوجد وكلاء بعد.
+This cannot be undone.	لا يمكن التراجع عن هذا.
+This computer on Tailscale	هذا الكمبيوتر على Tailscale
+This deletes every company, agent, task and secret key in this Paperclip instance. QuickClip saves a backup copy first.	يحذف هذا كل شركة ووكيل ومهمة ومفتاح سري في مثيل Paperclip هذا. يحفظ QuickClip نسخة احتياطية أولًا.
+This guides you through running Paperclip all the time on a free Oracle Cloud server (Oracle's "Always Free" tier). Oracle asks for a card when you sign up, to check who you are. It is more technical than Render: you copy a few commands into the server. QuickClip does not touch your Oracle account.	يرشدك هذا إلى تشغيل Paperclip طوال الوقت على خادم Oracle Cloud مجاني (فئة "Always Free" من Oracle). تطلب Oracle بطاقة عند التسجيل للتحقق من هويتك. وهو أكثر تقنية من Render: تنسخ بعض الأوامر إلى الخادم. لا يلمس QuickClip حساب Oracle الخاص بك.
+This guides you through running Paperclip on Render, so it is online all the time. It costs money: Render needs a paid service with a disk, because Paperclip keeps its data in one folder that must survive restarts. Check the price on https://render.com/pricing before you start. QuickClip does not touch your Render account.	يرشدك هذا إلى تشغيل Paperclip على Render، ليكون متصلًا طوال الوقت. هذا مدفوع: يحتاج Render إلى خدمة مدفوعة مع قرص، لأن Paperclip يحفظ بياناته في مجلد يجب أن يبقى بعد إعادة التشغيل. تحقق من السعر على https://render.com/pricing قبل أن تبدأ. لا يلمس QuickClip حساب Render الخاص بك.
+This text is not allowed (it contains one of & | % < > ^ or a backtick)	هذا النص غير مسموح (يحتوي على أحد & | % < > ^ أو علامة backtick)
+This turns on login for Paperclip. Paperclip restarts for a moment and QuickClip backs up its data first. Then you create the owner account yourself, with your own email and a password. From then on QuickClip also needs a one-time approval in your browser.	يفعّل هذا تسجيل الدخول لـ Paperclip. يُعاد تشغيل Paperclip للحظة ويأخذ QuickClip نسخة احتياطية من بياناته أولًا. ثم تنشئ حساب المالك بنفسك، ببريدك الإلكتروني وكلمة مرور. من بعدها يحتاج QuickClip أيضًا إلى موافقة لمرة واحدة في متصفحك.
+This turns the login off again. Paperclip goes back to the simple mode: no password, and only this computer can open it. Your company, agents and accounts are kept. Paperclip restarts for a moment and QuickClip backs up its data first. Using Paperclip from your other devices (Tailscale) stops working.	يعطّل هذا تسجيل الدخول مرة أخرى. يعود Paperclip إلى الوضع البسيط: بلا كلمة مرور، ولا يفتحه إلا هذا الكمبيوتر. تبقى شركتك ووكلاؤك وحساباتك. يُعاد تشغيل Paperclip للحظة ويأخذ QuickClip نسخة احتياطية من بياناته أولًا. يتوقف استخدام Paperclip من أجهزتك الأخرى (Tailscale).
+This wizard needs a terminal. Run it from a terminal window.	يحتاج هذا المعالج إلى طرفية. شغّله من نافذة طرفية.
+Turn the login off (no password, this computer only)	تعطيل تسجيل الدخول (بلا كلمة مرور، هذا الكمبيوتر فقط)
+Turn the login off?	تعطيل تسجيل الدخول؟
+Type a command and press Enter. Type help for the list, exit to close.	اكتب أمرًا واضغط Enter. اكتب help للقائمة، وexit للإغلاق.
+Type agents to see the names.	اكتب agents لرؤية الأسماء.
+Type help for the list.	اكتب help للقائمة.
+Type latest, canary, or a version number like 2026.609.0.	اكتب latest أو canary أو رقم إصدار مثل 2026.609.0.
+Type the command to run.	اكتب الأمر المراد تشغيله.
+Unknown agent type	نوع وكيل غير معروف
+Unknown command	أمر غير معروف
+Use 1 to 60 characters.	استخدم من 1 إلى 60 حرفًا.
+Use Paperclip from your other devices (Tailscale, free)	استخدام Paperclip من أجهزتك الأخرى (Tailscale، مجاني)
+Use a title of up to 80 characters without & | % < > ^ or backticks.	استخدم مسمى لا يزيد على 80 حرفًا دون & | % < > ^ أو علامات backtick.
+Use letters, numbers, spaces, - and _ (up to 40 characters).	استخدم أحرفًا وأرقامًا ومسافات و- و_ (حتى 40 حرفًا).
+Use your Paperclip from your phone or another computer, for free. It works while this computer is on.	استخدم Paperclip من هاتفك أو كمبيوتر آخر مجانًا. يعمل ما دام هذا الكمبيوتر قيد التشغيل.
+Wake one agent at a time: wake <name>.	أيقظ وكيلًا واحدًا في كل مرة: wake <الاسم>.
+Warning: less than 1 GB of free disk space. Paperclip may not install.	تحذير: أقل من 1 GB من المساحة الحرة على القرص. قد لا يتم تثبيت Paperclip.
+Watching Paperclip for	مراقبة Paperclip لمدة
+What do you want to do?	ماذا تريد أن تفعل؟
+What kind of agent?	ما نوع الوكيل؟
+Which agent?	أي وكيل؟
+Which company?	أي شركة؟
+Who should be able to reach Paperclip?	من يجب أن يتمكن من الوصول إلى Paperclip؟
+Work folder (full path)	مجلد العمل (المسار الكامل)
+You already have an agent with that name.	لديك بالفعل وكيل بهذا الاسم.
+Your account is not the owner of your company yet. One more step:	حسابك ليس مالك شركتك بعد. خطوة أخرى:
+Your account still cannot see the company. Check that you pressed Claim while signed in with your new account, then run this item again.	لا يزال حسابك لا يرى الشركة. تأكد أنك ضغطت Claim وأنت مسجّل الدخول بحسابك الجديد، ثم شغّل هذا البند مرة أخرى.
+Your other devices need a Paperclip login (email and password). QuickClip sets that up first.	تحتاج أجهزتك الأخرى إلى تسجيل دخول Paperclip (بريد إلكتروني وكلمة مرور). يعدّه QuickClip أولًا.
+agent(s) need attention (details above). They are created, so fix the cause and test again from the Customise tool.	وكيل/وكلاء يحتاجون إلى انتباه (التفاصيل أعلاه). تم إنشاؤهم، لذا أصلح السبب واختبر مرة أخرى من أداة التخصيص.
+and create your account with your own email and a password.	وأنشئ حسابك ببريدك الإلكتروني وكلمة مرور.
+could not update	تعذر التحديث
+failed	فشل
+login on (email and password)	تسجيل الدخول مُفعّل (بريد إلكتروني وكلمة مرور)
+no login (this computer only)	بلا تسجيل دخول (هذا الكمبيوتر فقط)
+not installed	غير مثبّت
+npm could not find Paperclip on your registry. Trying again with the public registry (https://registry.npmjs.org)...	لم يجد npm برنامج Paperclip في السجل الخاص بك. جارٍ إعادة المحاولة مع السجل العام (https://registry.npmjs.org)...
+npm was not found	لم يتم العثور على npm
+recommended	موصى به
+seconds to be sure it stays up after waking	ثانية للتأكد من أنه يبقى يعمل بعد الإيقاظ
+so Paperclip cannot start there. Close that program, then run QuickClip again.	لذلك لا يمكن تشغيل Paperclip هناك. أغلق ذلك البرنامج، ثم شغّل QuickClip مرة أخرى.
+switched to Paperclip's CLI engine	تم التحويل إلى محرك CLI الخاص بـ Paperclip
+switched to Paperclip's CLI engine (its default engine fails to start agents on Windows)	تم التحويل إلى محرك CLI الخاص بـ Paperclip (محركه الافتراضي يفشل في تشغيل الوكلاء على Windows)
+the test failed, trying to fix it (this can take a few minutes)...	فشل الاختبار، جارٍ محاولة الإصلاح (قد يستغرق ذلك بضع دقائق)...
+updated	تم التحديث
+waiting for approval in Paperclip (the agent was created, but has not been tested)	بانتظار الموافقة في Paperclip (تم إنشاء الوكيل، لكن لم يُختبر)
+woke OK	استيقظ بنجاح

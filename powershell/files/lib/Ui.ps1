@@ -2,11 +2,20 @@
 function Get-UserHome { if ($env:USERPROFILE) { return $env:USERPROFILE } else { return $env:HOME } }
 function Get-ClipRoot { if ($env:CLIP_ROOT) { return $env:CLIP_ROOT } else { return (Split-Path -Parent $PSScriptRoot) } }
 
+# No -Lang given: use the computer's display language (not in test mode, so tests always see English).
+function Get-ClipLang {
+  if ($env:CLIP_LANG) { return $env:CLIP_LANG }
+  if ($env:CLIP_TEST -eq '1') { return 'en' }
+  return (Get-UICulture).TwoLetterISOLanguageName
+}
 function Get-Text {
   param([string]$En)
-  if ($env:CLIP_LANG -and $env:CLIP_LANG -ne 'en') {
-    $f = Join-Path (Join-Path (Get-ClipRoot) 'lang') "$($env:CLIP_LANG).txt"
+  $lang = Get-ClipLang
+  if ($lang -and $lang -ne 'en') {
+    $f = Join-Path (Join-Path (Get-ClipRoot) 'lang') "$lang.txt"
     if (Test-Path -LiteralPath $f) {
+      # Windows PowerShell 5.1 consoles print non-Latin letters as ? unless the output is UTF-8.
+      if (-not $script:Utf8Out) { $script:Utf8Out = $true; try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { } }
       foreach ($line in [IO.File]::ReadAllLines($f)) {
         $parts = $line -split "`t", 2
         if ($parts.Count -eq 2 -and $parts[0] -eq $En) { return $parts[1] }
