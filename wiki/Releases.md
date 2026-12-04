@@ -9,6 +9,7 @@ QuickClip now **speaks your language**, and owner login finishes the "No organiz
 **New**
 - **13 languages:** English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell), for example `-Lang ja`.
 - **Owner login checks that your account can see the company.** If it cannot ("No organization access"), QuickClip shows the owner-claim link as one more step and checks again. See [Troubleshooting](Troubleshooting).
+- **Updater:** `QuickClip-Update.bat` (Windows) and `quickclip-update.command` (Mac, Linux) download the latest release and put it over your QuickClip folder, keeping your settings and agents. Older folders can download it on its own; see [Installation](Installation#updating).
 
 **Good to know:** the translations were written by AI and not checked by native speakers; some messages with a name or address in them are still English; on Windows, Arabic and Hebrew are printed already in display order because Windows terminals cannot show right-to-left text (set `CLIP_RTL=logical` to turn this off, or `CLIP_RTL=visual` on a Mac or Linux terminal that shows them backwards).
 
@@ -43,4 +44,4 @@ Fixes from real runs on Windows: **agents that would not start now get fixed aut
 
 ## How a release is made
 
-Pushing a version tag (for example `v0.2.1`) makes GitHub Actions publish the release by itself, with the notes from `RELEASE_NOTES-<version>.md` and the four zips. The notes can be edited on GitHub afterwards.
+Pushing a version tag (for example `v0.2.1`) makes GitHub Actions publish the release by itself, with the notes from `RELEASE_NOTES-<version>.md`, the four zips and the two updaters. The notes can be edited on GitHub afterwards.

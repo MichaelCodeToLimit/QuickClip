@@ -5,6 +5,7 @@ QuickClip v0.3.0. QuickClip now speaks your language, and owner login finishes t
 New
 - **13 languages:** English, Arabic, Chinese (Simplified), French, German, Hebrew, Hindi, Italian, Japanese, Korean, Portuguese, Russian and Spanish. QuickClip uses your computer's display language; choose another with `--lang xx` (Node.js) or `-Lang xx` (PowerShell), for example `-Lang ja`. On Windows PowerShell 5.1 the console is switched to UTF-8 so non-Latin letters show correctly.
 - **Owner login checks that your account can see the company.** If it cannot (Paperclip shows "No organization access", for example after signing up from an invite link), QuickClip shows the owner-claim link as one more step and checks again after you press Claim.
+- **Update without unzipping again.** Double-click `QuickClip-Update.bat` (Windows) or `quickclip-update.command` (Mac, Linux) in your QuickClip folder: it downloads the latest release for your edition and puts it over the old files, keeping your settings and agents. For a folder from v0.2.1 or older, download `QuickClip-Update.bat` or `quickclip-update.command` from this page; the wiki page "Installation" explains how to run it.
 
 Changed
 - README: the limits now describe Tailscale access and the Render and Oracle Cloud guides.

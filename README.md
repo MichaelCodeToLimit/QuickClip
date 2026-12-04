@@ -19,6 +19,8 @@ You need [Node.js 24.11 or newer](https://nodejs.org) (Paperclip needs it too). 
 
 Other commands: `clip-start` (start Paperclip when its page says "Paperclip is offline"; setup can also make it start by itself when you sign in), `clip-add-agent` (add one agent), `clip-customize` (add, remove, re-test agents; optional owner login with your own email and password; use Paperclip from your phone with Tailscale; guided hosting on Render or Oracle Cloud) and `clip-uninstall` (stop Paperclip, or reset it).
 
+**Update** without downloading the whole zip by hand: double-click `QuickClip-Update.bat` (Windows) or `quickclip-update.command` (Mac, Linux) in your QuickClip folder. It downloads the latest release and puts its files over the old ones; your settings and agents are not touched. Folders from v0.2.1 or older do not have it yet: download it from the [latest release](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest) and see [Installation](wiki/Installation.md#updating).
+
 ## What it does
 
 1. **Checks** your Node.js version and npm registry.

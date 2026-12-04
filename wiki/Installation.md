@@ -9,3 +9,14 @@
 You do not install Paperclip yourself: QuickClip runs `npx paperclipai@latest onboard --yes` for you. The first run downloads Paperclip, so it needs internet and can take a few minutes.
 
 Agents need their own programs. For example a Claude Code agent needs the `claude` command installed and signed in. QuickClip lists which are missing.
+
+## Updating
+
+Your settings, agents and Paperclip itself are kept in your user folder, not in the QuickClip folder, so updating only replaces QuickClip's own files.
+
+- **v0.3.0 and newer:** double-click `QuickClip-Update.bat` (Windows) or `quickclip-update.command` (Mac, Linux) in your QuickClip folder. It downloads the latest release from GitHub for your edition and copies it over the old files.
+- **v0.2.1 and older:** download the updater on its own from the [latest release](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest): `QuickClip-Update.bat` (Windows) or `quickclip-update.command` (Mac, Linux).
+  - **Windows:** put it in your QuickClip folder and double-click it. Run from anywhere else, it asks you to drag your QuickClip folder into its window.
+  - **Mac, Linux:** a downloaded `.command` file cannot be double-clicked, so open Terminal, type `bash `, drag the file in, press Enter, then drag your QuickClip folder in when it asks.
+
+Files that a newer version no longer uses stay in the folder; they do nothing. If the update stops halfway, download the zip from the release page and unzip it over the folder.
