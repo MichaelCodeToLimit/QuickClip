@@ -2,7 +2,11 @@
 
 Downloads for every version are on the [GitHub releases page](https://github.com/MichaelCodeToLimit/QuickClip/releases). The newest zips are also on the [QuickClip website](https://quickclip-hqh8.onrender.com).
 
-## v0.3.0 (2026-12-04): latest
+## v0.3.1 (2026-12-04): latest
+
+A **faster install on Windows**: [`QuickClip-Install.bat`](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest/download/QuickClip-Install.bat) downloads the PowerShell edition and unpacks it in about a second, instead of unzipping in Windows Explorer. It puts it in a `QuickClip` folder next to itself and offers to start setup; run it again later to update. The updater (`QuickClip-Update.bat`) does the same when it is not inside a QuickClip folder. See [Installation](Installation).
+
+## v0.3.0 (2026-12-04)
 
 QuickClip now **speaks your language**, and owner login finishes the "No organization access" step for you.
 

@@ -2,6 +2,7 @@
 
 1. Install [Node.js](https://nodejs.org) **24.11 or newer** (check with `node --version`). Paperclip needs it as well.
 2. Download QuickClip and unzip it. Keep the folder together.
+   - **Faster on Windows:** unzipping in Windows Explorer is slow. Download [`QuickClip-Install.bat`](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest/download/QuickClip-Install.bat) instead and double-click it. It downloads the PowerShell edition, unpacks it in a second into a `QuickClip` folder next to itself, and offers to start setup. Your browser may ask whether to keep a .bat file: choose Keep.
 3. Start it:
    - **Windows, PowerShell edition:** unzip, then double-click `Setup.bat`. The other double-click files are `Customise.bat`, `Add an agent.bat`, `Start Paperclip.bat` and `Uninstall.bat`; the `files` folder holds the scripts they use.
    - **Any system, Node.js edition:** `node node/bin/quickclip.mjs setup`, or double-click `node/clip-setup.bat` (Windows) or `node/clip-setup.command` (Mac; if it says the file cannot be opened, right-click it, choose Open, then Open again).

@@ -1,6 +1,6 @@
 {
   "name": "quickclip",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Terminal wizard that installs Paperclip and hires your AI agents",
   "type": "module",
   "bin": { "quickclip": "bin/quickclip.mjs" },

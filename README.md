@@ -4,7 +4,7 @@ Set up [Paperclip](https://github.com/paperclipai/paperclip) and hire your AI ag
 
 QuickClip installs Paperclip, creates your company, and hires agents of any kind Paperclip supports: Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Pi, Hermes, Grok, Kimi, an OpenClaw gateway, any command you can run, or a webhook. It then wakes every agent once and tells you which ones answered.
 
-> **Status: v0.3.0.** Run against a real Paperclip (2026.1117.0, Windows 11) and found working; most of the rest is tested only against fake `paperclipai` programs built from Paperclip's documentation. See [What Is Verified](wiki/What-Is-Verified.md). Please read it before relying on this.
+> **Status: v0.3.1.** Run against a real Paperclip (2026.1117.0, Windows 11) and found working; most of the rest is tested only against fake `paperclipai` programs built from Paperclip's documentation. See [What Is Verified](wiki/What-Is-Verified.md). Please read it before relying on this.
 
 > **AI disclaimer.** QuickClip was made with AI (Claude). It may contain mistakes and comes with no warranty. Read the code, keep backups, and use it at your own risk.
 
@@ -20,6 +20,8 @@ You need [Node.js 24.11 or newer](https://nodejs.org) (Paperclip needs it too). 
 Other commands: `clip-start` (start Paperclip when its page says "Paperclip is offline"; setup can also make it start by itself when you sign in), `clip-add-agent` (add one agent), `clip-customize` (add, remove, re-test agents; optional owner login with your own email and password; use Paperclip from your phone with Tailscale; guided hosting on Render or Oracle Cloud) and `clip-uninstall` (stop Paperclip, or reset it).
 
 **Update** without downloading the whole zip by hand: double-click `QuickClip-Update.bat` (Windows) or `quickclip-update.command` (Mac, Linux) in your QuickClip folder. It downloads the latest release and puts its files over the old ones; your settings and agents are not touched. Folders from v0.2.1 or older do not have it yet: download it from the [latest release](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest) and see [Installation](wiki/Installation.md#updating).
+
+**Faster install on Windows:** unzipping in Windows Explorer is slow. Instead, download [`QuickClip-Install.bat`](https://github.com/MichaelCodeToLimit/QuickClip/releases/latest/download/QuickClip-Install.bat) and double-click it: it downloads the PowerShell edition, unpacks it in a second into a `QuickClip` folder next to itself, and offers to start setup. Run it again later to update.
 
 ## What it does
 

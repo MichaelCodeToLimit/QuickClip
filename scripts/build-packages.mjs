@@ -4,6 +4,7 @@
 //   site/downloads/quickclip-mac.zip          Node.js edition for Mac (no .bat files, Mac README)
 //   site/downloads/quickclip.zip              everything (both editions, docs, wiki, tests)
 //   site/downloads/QuickClip-Update.bat, quickclip-update.command   the updaters (Windows, Mac/Linux)
+//   site/downloads/QuickClip-Install.bat      the Windows updater again, for a fresh install without unzipping by hand
 // Usage (from the repo root, after committing): node scripts/build-packages.mjs
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,6 +25,8 @@ function archive(file, args) {
 // The updater goes in each edition's folder, and next to the zips for folders unzipped from an older version.
 const updaters = ['QuickClip-Update.bat', 'quickclip-update.command'];
 for (const f of updaters) fs.copyFileSync(path.join(root, 'scripts', 'update', f), path.join(outDir, f));
+// The same Windows script, named for people who have not got QuickClip yet: it installs a fresh copy, unzipped fast.
+fs.copyFileSync(path.join(root, 'scripts', 'update', 'QuickClip-Update.bat'), path.join(outDir, 'QuickClip-Install.bat'));
 const [winUpdate, macUpdate] = updaters.map((f) => '--add-file=' + path.join(root, 'scripts', 'update', f));
 
 // Each edition on its own, without its tests (they need the shared fake programs), plus the licence.
