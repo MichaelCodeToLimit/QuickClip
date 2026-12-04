@@ -12,3 +12,9 @@
 - [Troubleshooting](Troubleshooting)
 - [What Is Verified](What-Is-Verified)
 - [Development](Development)
+
+**Using Paperclip**
+
+- [Paperclip Basics](Paperclip-Basics)
+- [Running Your Company](Running-Your-Company)
+- [Going Further](Going-Further)
