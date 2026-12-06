@@ -75,6 +75,7 @@ function Update-QuickClip {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     # shortcut: files a newer version no longer has stay in the folder; nothing loads them.
     Copy-Item -Path (Join-Path $new '*') -Destination $dir -Recurse -Force
+    if ($zipName -eq 'quickclip-powershell.zip') { attrib +h (Join-Path $dir 'files') } # the support scripts; only the launchers should show
   } catch {
     Write-Host "The $verb did not finish, and the folder may be partly written: $($_.Exception.Message)"
     Write-Host "Download the zip yourself from $repo/releases/latest and unzip it there."
