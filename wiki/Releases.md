@@ -2,7 +2,11 @@
 
 Downloads for every version are on the [GitHub releases page](https://github.com/MichaelCodeToLimit/QuickClip/releases). The newest zips are also on the [QuickClip website](https://quickclip-hqh8.onrender.com).
 
-## v0.3.2 (2026-12-04): latest
+## v0.3.3 (2026-12-06): latest
+
+**Tidier Windows folder:** in the PowerShell edition the `files` folder (the scripts the launchers run) is now hidden, so the folder shows only the launchers, the README and the licence. The launchers, the installer and the updater hide it automatically; to see it, turn on "Hidden items" in the Explorer View menu.
+
+## v0.3.2 (2026-12-04)
 
 **Install on Mac or Linux from Terminal**, without downloading and unzipping: paste the command below into Terminal. It installs QuickClip in a `QuickClip` folder in your home folder and offers to start setup; run it again later to update. See [Installation](Installation).
 
